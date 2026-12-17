@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 166 166" width="166" height="166" role="img" aria-label="התלמוד שלי">
+  <!-- סמל התלמוד שלי: חלון ויטראז׳ כמו בהתנ״ך שלי, עם שש זגוגיות לשישה סדרי משנה, וירח קטן לצידו: הגמרא -->
+  <g stroke="#2a2a33" stroke-width="8" stroke-linejoin="round">
+    <path d="M0 60 A60 60 0 0 1 120 60 Z" fill="#d2a03a"/>
+    <rect x="100" y="60" width="20" height="90" fill="#7f9a7c"/>
+    <rect x="80" y="60" width="20" height="90" fill="#d2a03a"/>
+    <rect x="60" y="60" width="20" height="90" fill="#b9603f"/>
+    <rect x="40" y="60" width="20" height="90" fill="#3f6688"/>
+    <rect x="20" y="60" width="20" height="90" fill="#6d3b57"/>
+    <rect x="0" y="60" width="20" height="90" fill="#8fa9c0"/>
+    <circle cx="140" cy="18" r="11" fill="#f1dfb4"/>
+  </g>
+</svg>

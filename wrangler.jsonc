@@ -1,0 +1,20 @@
+// Cloudflare Workers — אתר סטטי, ולפניו רק שער הסיסמה (worker/gate.js, אותו קובץ בכל אתרי ציון). השם חייב להתאים לשם ה-Worker בלוח הבקרה.
+{
+  "name": "my-talmud",
+  "compatibility_date": "2026-10-08",
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "mytalmud.d-zion.org", "custom_domain": true }
+  ],
+  // the password gate; password = secret GATE_PASSWORD (no secret = the site shows "closed"). To open to the public: variable GATE_OFF = "true".
+  "main": "worker/gate.js",
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "directory": "./",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "previews": {}
+}

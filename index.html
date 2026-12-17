@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>התלמוד שלי · My Talmud</title>
+<meta name="claude:search" content="התלמוד שלי: דף בית למפות המשנה והגמרא, מקביל להתנ״ך שלי. מפה של כל ששת סדרי המשנה עם שכבות, וירחי התלמוד, סוגיות שנלמדות הרבה כמסלולים סביב המשנה. עיצוב נייר בהיר בשפת ציון עם צבע לכל סדר.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/talmud.css">
+<style>
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
+.mast{border-bottom:1px solid var(--rule)}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mast nav{display:flex;gap:22px;font:600 15px var(--f-ui)}
+.mast nav a{text-decoration:none;color:var(--ink-2)}.mast nav a:hover{color:var(--accent-deep)}
+.hero{padding-block:clamp(32px,5vw,72px) clamp(28px,4vw,48px)}
+.hero h1{font-weight:300;font-size:clamp(46px,7vw,88px);line-height:1.08}
+.hero h1 span{display:block;color:var(--ink-3);font-size:.42em;line-height:1.4;margin-top:.4em}
+.hero .lead{margin:28px 0 0;max-width:36em;font-size:clamp(18px,1.6vw,21px);line-height:1.75}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.mapsec{padding-bottom:clamp(40px,6vw,80px)}
+.mini{display:flex;gap:clamp(4px,1vw,10px);height:clamp(320px,46vw,480px);direction:rtl}
+.sd{display:flex;flex-direction:column;min-width:0}
+.sd h3{font:400 clamp(14px,1.6vw,19px) var(--f-disp);padding:0 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl{flex:1;display:flex;flex-direction:column;gap:2px;min-height:0}
+.tr{position:relative;flex-basis:0;min-height:2px;border-radius:1px;text-decoration:none;color:#fff;font:600 12px var(--f-ui);display:flex;align-items:center;padding:0 6px;overflow:visible;white-space:nowrap}
+.tr span{overflow:hidden;text-overflow:ellipsis}
+.tr:hover,.tr:focus-visible{filter:brightness(1.12);outline-offset:1px}
+.tr.tiny span{display:none}
+.tr .mn{position:absolute;left:-9px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbf1dc,#e9cf9c 60%,#b98a46);box-shadow:0 0 0 3px rgba(185,138,70,.25)}
+.peek{font:17px var(--f-gloss);color:var(--gloss);min-height:1.7em;margin:14px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);padding-bottom:clamp(48px,7vw,96px)}
+.card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink-2);padding:clamp(22px,3vw,36px);border:1px solid transparent}
+.card.a{background:var(--accent-wash)}
+.card.b{background:#1f2227;color:#d8d3c8}
+.card.b .ct{color:#f4f2ed}
+.card:hover{border-color:var(--accent-line)}
+.card .ct{font:300 clamp(28px,3vw,38px)/1.15 var(--f-disp);color:var(--ink)}
+.card .go{margin-top:8px;font-weight:600;color:var(--accent-deep)}
+.card.b .go{color:#E3AE80}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,52px);padding-bottom:clamp(48px,7vw,96px)}
+.three div{border-top:1px solid var(--rule);padding-top:20px}
+.three h3{font-size:clamp(21px,2vw,25px);margin:0 0 8px}
+.three p{margin:0;font-size:16.5px;line-height:1.8}
+.three b{font:500 clamp(34px,3.6vw,46px)/1 var(--f-disp);color:var(--accent-deep);display:block;margin-bottom:8px}
+footer{border-top:1px solid var(--rule);padding:26px 0 40px;font-size:14px;color:var(--gloss)}
+@media (max-width:760px){.two,.three{grid-template-columns:1fr}.tr{font-size:10px;padding:0 3px}.tr .mn{width:10px;height:10px;left:-6px}}
+@media (prefers-reduced-motion:no-preference){.hero h1,.hero .lead,.hero .cta{animation:rise .9s ease-out both}.hero .lead{animation-delay:.25s}.hero .cta{animation-delay:.45s}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="./"><img src="assets/talmud-mark.svg" alt="" width="24" height="24"><span class="wm">התלמוד שלי</span><span class="tag">מבית ציון</span></a>
+  <nav><a href="map.html">מפת המשנה</a><a href="sugyot.html">ירחי התלמוד</a><a href="https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa">התנ״ך שלי</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>התלמוד שלי<span>ששה סדרים על מפה אחת, והגמרא כירחים סביבם</span></h1>
+    <p class="lead">כמו מפת התנ״ך, גם כאן הטקסט עצמו הוא המפה: כל 4,192 המשניות פרוסות ברצף, מזרעים ועד טהרות, ואפשר להתקרב עד המילה. סביב המשנה סובבות סוגיות התלמוד שנלמדות הרבה, כל אחת במסלול משלה.</p>
+    <div class="cta"><a class="btn primary" href="map.html">לפתוח את מפת המשנה</a><a class="btn" href="sugyot.html">לירחי התלמוד</a></div>
+  </section>
+  <section class="mapsec" aria-label="ששת הסדרים">
+    <div class="mini" id="mini"></div>
+    <p class="peek" id="peek">גובה כל מסכת לפי מספר המשניות בה. הירחים מסמנים מסכתות שיש בהן סוגיה על המפה.</p>
+  </section>
+  <section class="two">
+    <a class="card a" href="map.html"><span class="ct">מפת המשנה</span><span>63 מסכתות, 525 פרקים ו־4,192 משניות כטקסט רציף. שכבות לסוג המשנה, לחכמים, לבבלי ולירושלמי, להיקף הגמרא ולנושאים, וחיפוש בכל המשנה.</span><span class="go">לפתוח את המפה ←</span></a>
+    <a class="card b" href="sugyot.html"><span class="ct">ירחי התלמוד</span><span>שבע סוגיות מן הבבלי, ממאימתי ועד תנורו של עכנאי. במרכז כל אחת המשנה, ומסביב מהלכי הגמרא בצבעי סוג, דור והלכה ואגדה.</span><span class="go">להיכנס למסלול ←</span></a>
+  </section>
+  <section class="three">
+    <div><b>6</b><h3>סדרים, טור אחר טור</h3><p>כל סדר מתחיל טור חדש בצבע משלו, וכל מסכת ופרק מסומנים בתוך הטקסט.</p></div>
+    <div><b>6</b><h3>שכבות על אותו טקסט</h3><p>מחלוקת, מעשה ומקרא; רבי עקיבא, רבי מאיר ועוד; איפה יש גמרא וכמה ממנה.</p></div>
+    <div><b>7</b><h3>ירחים במסלול</h3><p>כל ירח מופיע גם על מפת המשנה, ליד המשנה שעליה הוא נשען, ונפתח למפה משלו.</p></div>
+  </section>
+</main>
+<footer><div class="wrap">התלמוד שלי מבית ציון. נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. תקצירי הסוגיות בניסוח שלנו.</div></footer>
+<script src="assets/meta.js"></script>
+<script>
+{
+const T=[["Berakhot","ברכות",0,9,57],["Peah","פאה",0,8,69],["Demai","דמאי",0,7,53],["Kilayim","כלאים",0,9,77],["Sheviit","שביעית",0,10,89],["Terumot","תרומות",0,11,101],["Maasrot","מעשרות",0,5,40],["Maaser Sheni","מעשר שני",0,5,57],["Challah","חלה",0,4,38],["Orlah","ערלה",0,3,35],["Bikkurim","ביכורים",0,4,39],["Shabbat","שבת",1,24,139],["Eruvin","עירובין",1,10,96],["Pesachim","פסחים",1,10,89],["Shekalim","שקלים",1,8,52],["Yoma","יומא",1,8,61],["Sukkah","סוכה",1,5,53],["Beitzah","ביצה",1,5,42],["Rosh Hashanah","ראש השנה",1,4,35],["Taanit","תענית",1,4,34],["Megillah","מגילה",1,4,33],["Moed Katan","מועד קטן",1,3,24],["Chagigah","חגיגה",1,3,23],["Yevamot","יבמות",2,16,128],["Ketubot","כתובות",2,13,111],["Nedarim","נדרים",2,11,90],["Nazir","נזיר",2,9,60],["Sotah","סוטה",2,9,67],["Gittin","גיטין",2,9,75],["Kiddushin","קידושין",2,4,47],["Bava Kamma","בבא קמא",3,10,79],["Bava Metzia","בבא מציעא",3,10,101],["Bava Batra","בבא בתרא",3,10,86],["Sanhedrin","סנהדרין",3,11,71],["Makkot","מכות",3,3,34],["Shevuot","שבועות",3,8,62],["Eduyot","עדיות",3,8,74],["Avodah Zarah","עבודה זרה",3,5,50],["Pirkei Avot","אבות",3,6,108],["Horayot","הוריות",3,3,20],["Zevachim","זבחים",4,14,101],["Menachot","מנחות",4,13,93],["Chullin","חולין",4,12,74],["Bekhorot","בכורות",4,9,73],["Arakhin","ערכין",4,9,50],["Temurah","תמורה",4,7,35],["Keritot","כריתות",4,6,43],["Meilah","מעילה",4,6,38],["Tamid","תמיד",4,7,34],["Middot","מדות",4,5,34],["Kinnim","קינים",4,3,15],["Kelim","כלים",5,30,254],["Oholot","אהלות",5,18,134],["Negaim","נגעים",5,14,115],["Parah","פרה",5,12,96],["Tahorot","טהרות",5,10,92],["Mikvaot","מקואות",5,10,71],["Niddah","נדה",5,10,79],["Makhshirin","מכשירין",5,6,54],["Zavim","זבים",5,5,32],["Tevul Yom","טבול יום",5,4,26],["Yadayim","ידים",5,4,22],["Oktzim","עוקצים",5,3,28]];
+const MOON=new Set(['Berakhot','Shabbat','Pesachim','Gittin','Kiddushin','Bava Kamma','Bava Metzia']);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tot=SEDER_NAMES.map((_,s)=>T.filter(t=>t[2]===s).reduce((a,t)=>a+t[4],0));
+document.getElementById('mini').innerHTML=SEDER_NAMES.map((n,s)=>`<div class="sd" style="flex:1"><h3 style="color:${SEDER_COLORS[s]}">${n}</h3><div class="bl">${
+  T.filter(t=>t[2]===s).map((t,i)=>`<a class="tr${t[4]/tot[s]<.045?' tiny':''}" href="map.html#m-${slug(t[0])}-1-1" style="flex-grow:${t[4]};background:${SEDER_COLORS[s]};opacity:${i%2?.82:1}" data-i="${T.indexOf(t)}"><span>${esc(t[1])}</span>${MOON.has(t[0])?'<i class="mn"></i>':''}</a>`).join('')}</div></div>`).join('');
+const peek=document.getElementById('peek'), base=peek.textContent;
+const show=e=>{ const a=e.target.closest('[data-i]'); if(!a) return; const t=T[+a.dataset.i];
+  peek.textContent=`מסכת ${t[1]} · סדר ${SEDER_NAMES[t[2]]} · ${t[3]} פרקים, ${t[4]} משניות${BAVLI[t[0]]?' · גמרא בבלי':''}`; };
+document.getElementById('mini').addEventListener('mouseover',show);
+document.getElementById('mini').addEventListener('focusin',show);
+document.getElementById('mini').addEventListener('mouseleave',()=>peek.textContent=base);
+}
+</script>
+</body>
+</html>

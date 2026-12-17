@@ -1,0 +1,7 @@
+.git
+.wrangler
+wrangler.jsonc
+CLAUDE.md
+README.md
+worker
+.dev.vars

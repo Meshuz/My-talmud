@@ -1,0 +1,28 @@
+/* התלמוד שלי · שפת העיצוב של סטודיו ציון, כמו בהתנ״ך שלי:
+   נייר בהיר, דיו בגווני גרפיט, נחושת במשורה, וצבע לכל סדר. */
+:root{
+  --paper:#FAFAF8; --cream:#F4F2ED; --white:#fff;
+  --ink:#1E2125; --ink-2:#3B3F45; --ink-3:#55595F; --gloss:#6A6F76; --rule:#E3E1DD; --action:#2A2E33;
+  --accent:#B06A3B; --accent-deep:#874A24; --accent-soft:#E3AE80; --accent-wash:#F6ECE3; --accent-line:rgba(176,106,59,.6);
+  --sheen:linear-gradient(120deg,#A25D30 0%,#B96F3D 38%,#CF8C5C 52%,#B96F3D 66%,#9C5629 100%);
+  --zer:#7f9a7c; --moed:#d2a03a; --nash:#b9603f; --nez:#3f6688; --kod:#6d3b57; --tah:#8fa9c0; --lead:#2a2a33;
+  --f-disp:'Noto Serif Hebrew',Georgia,serif; --f-ui:'Assistant',system-ui,sans-serif; --f-gloss:'Frank Ruhl Libre','Noto Serif Hebrew',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:17px/1.7 var(--f-ui);color:var(--ink-2);background:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:var(--f-disp);font-weight:400;line-height:1.15;color:var(--ink);text-wrap:balance;margin:0}
+a{color:var(--action);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:5px}
+a:hover{color:var(--accent-deep)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font-family:var(--f-ui)}
+.ring{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:var(--sheen);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border:1px solid var(--action);border-radius:2px;color:var(--action);background:none;text-decoration:none;font:600 16px var(--f-ui);cursor:pointer}
+.btn:hover{background:var(--action);color:#fff}
+.btn.primary{background:var(--action);color:#fff}
+.btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
+.brand img{width:24px;height:24px}
+.brand .wm{font:500 19px var(--f-disp)}
+.brand .tag{font:300 12px var(--f-ui);color:var(--gloss)}

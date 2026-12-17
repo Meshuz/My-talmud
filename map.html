@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>מפת המשנה שלי</title>
+<meta name="claude:search" content="מפה אינטראקטיבית של כל ששת סדרי המשנה: 63 מסכתות, 525 פרקים ו־4,192 משניות פרוסים כטקסט אחד על קנבס שאפשר להתקרב אליו עד המילה. שכבות צבע לסוג המשנה, לחכמים, לגמרא בבלי וירושלמי ולנושאים, וחיפוש מילים. ירחים קטנים מסמנים סוגיות תלמוד שנלמדות הרבה, כמו מפת התנ״ך שלי.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/talmud.css">
+<style>
+html,body{height:100%;overflow:hidden;background:var(--cream)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#cv.drag{cursor:grabbing}
+.float{position:fixed;z-index:5;background:rgba(250,250,248,.95);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:3px;box-shadow:0 2px 12px rgba(30,33,37,.16)}
+#top{top:14px;left:14px;display:flex;align-items:center;gap:10px;padding:0 14px;height:46px}
+#top a.home{font:600 13px var(--f-ui);color:var(--gloss);text-decoration:none;border-right:1px solid var(--rule);padding-right:10px}
+#panel{top:14px;right:14px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 28px);display:flex;flex-direction:column;overflow:hidden}
+#panel.shut #pbody{display:none}
+#phead{display:flex;align-items:center;gap:8px;padding:8px 10px}
+#q{flex:1;font:16px var(--f-ui);border:0;background:rgba(176,106,59,.07);border-radius:3px;padding:9px 12px;color:var(--ink);outline:none;min-height:40px}
+#q:focus{box-shadow:0 0 0 2px rgba(176,106,59,.35)}
+.ib{width:40px;height:40px;border:0;border-radius:3px;background:none;color:var(--ink-2);font-size:18px;cursor:pointer;flex:none}
+.ib:hover{background:rgba(0,0,0,.05)}
+#pbody{overflow-y:auto;padding:0 14px 14px;border-top:1px solid var(--rule)}
+.sec{padding-top:12px}
+.sec h3{font:500 15px var(--f-disp);margin:0 0 8px;color:var(--ink)}
+.note{font-size:12.5px;line-height:1.5;color:var(--gloss);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--rule);background:var(--white);border-radius:2px;padding:5px 10px;font:500 13.5px var(--f-ui);color:var(--ink-2);cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--action);color:#fff;border-color:var(--action)}
+.chip small{color:inherit;opacity:.65;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.grad{height:9px;border-radius:2px;margin-top:10px;background:linear-gradient(90deg,#f3e2d2,#B06A3B,#5a2e12)}
+.gradl{display:flex;justify-content:space-between;font-size:12px;color:var(--gloss)}
+.sed{margin-bottom:8px}
+.sed b{display:block;font:500 14px var(--f-disp);margin-bottom:4px}
+.sed .chip{font-size:12.5px;padding:3px 8px;min-height:30px}
+#results{margin-top:8px;display:none}
+#results.on{display:block}
+.hit{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--rule);background:none;padding:7px 2px;cursor:pointer;font:14px/1.5 var(--f-gloss);color:var(--ink-2)}
+.hit b{font:600 12.5px var(--f-ui);color:var(--accent-deep);margin-left:6px}
+.hit mark{background:rgba(176,106,59,.22);color:inherit}
+.moonrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;border:0;background:none;padding:6px 2px;cursor:pointer;border-bottom:1px solid var(--rule);color:var(--ink-2);font:14px var(--f-ui)}
+.moonrow .ring{font-size:30px;flex:none}
+.moonrow b{font:500 15px var(--f-disp);color:var(--ink);display:block}
+#zoom{left:14px;bottom:18px;display:flex;flex-direction:column}
+#zoom button{width:46px;height:44px;border:0;background:none;font-size:21px;color:var(--ink-2);cursor:pointer}
+#zoom button+button{border-top:1px solid var(--rule)}
+#card{left:14px;bottom:18px;width:min(430px,calc(100vw - 28px));max-height:min(62vh,560px);overflow:auto;padding:16px 18px 16px;display:none;margin-left:58px}
+#card.on{display:block}
+#card .x{position:absolute;top:6px;left:6px}
+#card .ref{font:600 13px var(--f-ui);color:var(--accent-deep)}
+#card h2{font-size:24px;margin:2px 0 6px}
+#card .tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+#card .tag{font:600 12px var(--f-ui);padding:2px 8px;border-radius:2px;background:var(--accent-wash);color:var(--accent-deep)}
+#card .txt{font:18px/1.85 var(--f-gloss);color:var(--ink)}
+#card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#card .acts .btn{min-height:40px;font-size:14.5px;padding:0 14px}
+#hint{left:50%;transform:translateX(-50%);bottom:18px;padding:8px 14px;font-size:13.5px;color:var(--ink-3);pointer-events:none;transition:opacity .6s}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--cream);z-index:20;font:300 15px var(--f-ui);color:var(--gloss)}
+#load h1{font-size:34px;font-weight:300}
+#bar{width:220px;height:3px;background:var(--rule)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
+@media (max-width:700px){
+  #top{top:auto;bottom:18px;left:auto;right:14px;height:44px}
+  #top .tag{display:none}
+  #panel{max-height:46vh}
+  #card{margin-left:0;bottom:80px;max-height:48vh}
+  #hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load"><img src="assets/talmud-mark.svg" width="54" height="54" alt=""><h1>מפת המשנה שלי</h1><div id="bar"><i></i></div><div id="lmsg">טוען את ששת הסדרים…</div></div>
+<canvas id="cv" aria-label="מפת ששת סדרי המשנה"></canvas>
+
+<div id="top" class="float">
+  <a class="brand" href="index.html"><img src="assets/talmud-mark.svg" alt=""><span class="wm">מפת המשנה שלי</span><span class="tag">התלמוד שלי</span></a>
+  <a class="home" href="sugyot.html">ירחי התלמוד</a>
+</div>
+
+<div id="panel" class="float">
+  <div id="phead">
+    <input id="q" type="search" placeholder="חיפוש מילה או ביטוי במשנה…" enterkeyhint="search" aria-label="חיפוש במשנה">
+    <button class="ib" id="ptog" title="פתיחה וסגירה של החלונית" aria-label="פתיחה וסגירה של החלונית">☰</button>
+  </div>
+  <div id="pbody">
+    <div id="results"></div>
+    <div class="sec"><h3>שכבות</h3><div class="chips" id="layers"></div><div id="lextra"></div></div>
+    <div class="sec"><h3>ירחי התלמוד</h3><div id="moons"></div>
+      <p class="note">כל ירח הוא סוגיה בתלמוד הבבלי, והוא סובב סביב המשנה שעליה היא נשענת. <a href="sugyot.html">למפת הירחים</a></p></div>
+    <div class="sec"><h3>מסכתות</h3><div id="nav"></div></div>
+    <p class="note">נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. הסיווגים בשכבות נעשו אוטומטית לפי מילות מפתח או ברמת מסכת, ואינם מדויקים בכל משנה.</p>
+  </div>
+</div>
+
+<div id="zoom" class="float">
+  <button id="zin" title="התקרבות" aria-label="התקרבות">+</button>
+  <button id="zout" title="התרחקות" aria-label="התרחקות">−</button>
+  <button id="zfit" title="מבט על" aria-label="מבט על">⤢</button>
+</div>
+<div id="card" class="float" role="dialog" aria-live="polite"></div>
+<div id="hint" class="float">גוללים או צובטים כדי להתקרב עד המילה · לוחצים על משנה או על ירח</div>
+
+<script src="assets/meta.js"></script>
+<script>
+{
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const FS=13, LH=20, CW=440, CG=40, SG=150, TH=58, CHH=26, MG=5;
+const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
+let D,SG_DATA,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],MOONS=[],WW=0,WH=0;
+let cam={x:0,y:0,k:.02}, W=0,H=0,dpr=1, need=true;
+let layer='none', sage=null, hits=null, sel=null, showMoons=true;
+
+/* ---------- טעינה עם התקדמות אמיתית ---------- */
+async function getJSON(url,approx,onp){
+  const r=await fetch(url); if(!r.ok) throw new Error(url+' '+r.status);
+  const rd=r.body.getReader(); const parts=[]; let got=0;
+  for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); got+=value.length; onp&&onp(got,approx); }
+  const buf=new Uint8Array(got); let o=0; for(const p of parts){buf.set(p,o);o+=p.length;}
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+const bar=document.querySelector('#bar i'), lmsg=document.getElementById('lmsg');
+Promise.all([
+  getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
+  getJSON('data/sugyot.json'),
+  document.fonts.load(FONT,'אבג').catch(()=>{})
+]).then(([m,s])=>{ D=m; SG_DATA=s; lmsg.textContent='פורס את הטקסט על המפה…'; setTimeout(boot,30); })
+ .catch(e=>{ lmsg.textContent='הטעינה נכשלה: '+e.message; });
+
+/* ---------- פריסה: כל המשנה כטקסט רציף בטורים, כל סדר מתחיל טור חדש ---------- */
+function layout(){
+  const m=document.createElement('canvas').getContext('2d'); m.font=FONT;
+  const wc=new Map(); const sp=m.measureText(' ').width;
+  const ww=w=>{let v=wc.get(w); if(v===undefined){v=m.measureText(w).width; wc.set(w,v);} return v;};
+  /* שלב א: שבירת שורות לכל משנה */
+  let total=0;
+  D.tractates.forEach((t,ti)=>{
+    const tr={ti,en:t.en,he:t.he,s:t.s,ch:[],nM:0};
+    t.ch.forEach((c,ci)=>{
+      const ch=[];
+      c.forEach((txt,mi)=>{
+        const words=txt.split(/\s+/); const lines=[]; let cur='',cw=0;
+        for(const w of words){ const x=ww(w); if(cur&&cw+sp+x>CW){lines.push([cur,cw]);cur=w;cw=x;} else {cur=cur?cur+' '+w:w; cw=cur===w?x:cw+sp+x;} }
+        if(cur) lines.push([cur,cw]);
+        const kind=t.k[ci][mi], sg=t.sg[ci][mi]?t.sg[ci][mi].split(','):[];
+        const mm={ti,ci,mi,txt,lines,kind,sg,plain:plainHe(txt),segs:[],idx:MISH.length};
+        MISH.push(mm); ch.push(mm); total+=lines.length*LH+MG; tr.nM++;
+      });
+      tr.ch.push(ch); total+=CHH;
+    });
+    total+=TH; TR.push(tr);
+  });
+  /* גובה טור כך שהמפה תהיה רחבה בערך פי 2.3 מגובהה */
+  const CH=Math.max(2400,Math.round(Math.sqrt(total*(CW+CG)/1.55)));
+  WH=CH;
+  /* שלב ב: זרימה לטורים */
+  let u=0, col=null;
+  const newCol=s=>{ if(col) u+=CW+CG; col={u,s,y:0,lines:[],segs:[]}; COLS.push(col); };
+  let s=-1;
+  const segAdd=(o,y0,y1)=>{ const l=o.segs[o.segs.length-1]; if(l&&l.c===COLS.length-1&&Math.abs(l.y1-y0)<CHH+MG+2) l.y1=y1; else o.segs.push({c:COLS.length-1,y0,y1}); };
+  TR.forEach(tr=>{
+    if(tr.s!==s){ if(col) u+=CW+SG; s=tr.s; col=null; newCol(s); }
+    if(col.y+TH+CHH+LH*3>CH) newCol(s);
+    tr.hc=COLS.length-1; tr.hy=col.y; tr.segs=[]; col.y+=TH;
+    tr.ch.forEach((ch,ci)=>{
+      if(col.y+CHH+LH*2>CH) newCol(s);
+      const co={ti:tr.ti,ci,segs:[],hc:COLS.length-1,hy:col.y,first:ch[0]}; col.y+=CHH;
+      ch.forEach(mm=>{
+        mm.lines.forEach((ln,li)=>{
+          if(col.y+LH>CH) newCol(s);
+          const L={c:COLS.length-1,y:col.y,t:ln[0],w:ln[1],m:mm,first:li===0};
+          col.lines.push(L); LINES.push(L);
+          segAdd(mm,col.y,col.y+LH); segAdd(co,col.y,col.y+LH); segAdd(tr,col.y,col.y+LH);
+          col.y+=LH;
+        });
+        col.y+=MG;
+      });
+      CHAPS.push(co);
+    });
+  });
+  WW=u+CW;
+  COLS.forEach(c=>{ c.x1=WW-c.u; c.x0=c.x1-CW; });   /* מימין לשמאל */
+  /* ירחים */
+  const byEn={}; TR.forEach(t=>byEn[t.en]=t);
+  SG_DATA.sugyot.forEach(sg=>{
+    const t=byEn[sg.anchor.t]; if(!t) return;
+    const mm=t.ch[sg.anchor.c-1]&&t.ch[sg.anchor.c-1][sg.anchor.m-1]; if(!mm) return;
+    MOONS.push({sg,mm});
+  });
+}
+
+/* ---------- צבעים לפי שכבה ---------- */
+const NEUTRAL='#d9d3c6';
+function rgba(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16},${n>>8&255},${n&255},${a})`; }
+function dens(t){ const d=BAVLI[t.en]; return d? (d-1)/t.nM : 0; }
+let DMAX=1;
+function shade(v){ /* 0..1 → נחושת */ const a=[243,226,210],b=[176,106,59],c=[90,46,18]; const f=v<.5?v*2:(v-.5)*2, p=v<.5?a:b, q=v<.5?b:c;
+  return '#'+[0,1,2].map(i=>Math.round(p[i]+(q[i]-p[i])*f).toString(16).padStart(2,'0')).join(''); }
+function mishColor(mm){
+  const t=TR[mm.ti], c=mm.ci+1;
+  if(hits) return hits.has(mm.idx)?'#B06A3B':null;
+  switch(layer){
+    case 'kind': return KINDS[mm.kind][1];
+    case 'sage': return sage&&mm.sg.includes(sage)?'#874A24':null;
+    case 'bavli': return hasBavli(t.en,c)?'#3f6688':null;
+    case 'yer': return hasYer(t.en,c)?'#7f9a7c':null;
+    case 'dens': return BAVLI[t.en]? shade(Math.min(1,dens(t)/DMAX)) : null;
+    case 'topic': return TOPICS[topicOf(t.en,t.s,c)][1];
+  }
+  return SEDER_COLORS[t.s];
+}
+const LAYERS=[['none','סדרים'],['kind','סוג משנה'],['sage','חכמים'],['bavli','תלמוד בבלי'],['yer','תלמוד ירושלמי'],['dens','היקף הגמרא'],['topic','נושא']];
+
+/* ---------- ציור ---------- */
+function resize(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; need=true; }
+const sx=x=>(x-cam.x)*cam.k+W/2, sy=y=>(y-cam.y)*cam.k+H/2;
+function draw(){
+  need=false;
+  const k=cam.k;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#F4F2ED'; ctx.fillRect(0,0,W,H);
+  /* מעבר לעולם */
+  ctx.setTransform(k*dpr,0,0,k*dpr,(W/2-cam.x*k)*dpr,(H/2-cam.y*k)*dpr);
+  const vx0=cam.x-W/2/k, vx1=cam.x+W/2/k, vy0=cam.y-H/2/k, vy1=cam.y+H/2/k;
+  /* רצועות הסדרים */
+  for(let s=0;s<6;s++){
+    const cs=COLS.filter(c=>c.s===s); if(!cs.length) continue;
+    const x0=Math.min(...cs.map(c=>c.x0))-CG*.5, x1=Math.max(...cs.map(c=>c.x1))+CG*.5;
+    ctx.fillStyle=rgba(SEDER_COLORS[s],.10); ctx.fillRect(x0,-120,x1-x0,WH+170);
+  }
+  const textOn=k*FS>=6.2, greek=k*LH>=2.4;
+  const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
+  /* דף לבן מאחורי כל טור */
+  for(const c of COLS){ if(c.x1<vx0||c.x0>vx1) continue; ctx.fillStyle='#FAFAF8'; ctx.fillRect(c.x0-6,-8,CW+12,c.y+16); }
+  /* גושי משניות בצבע השכבה */
+  const dimOthers=!!hits||layer==='sage';
+  for(const mm of MISH){
+    const col=mishColor(mm);
+    for(const g of mm.segs){
+      const c=COLS[g.c]; if(c.x1<vx0||c.x0>vx1||g.y1<vy0||g.y0>vy1) continue;
+      if(col){ ctx.fillStyle=rgba(col,greek?(textOn?.16:.30):(.55+ (mm.ci%2)*.12)); ctx.fillRect(c.x0,g.y0,CW,g.y1-g.y0); }
+      else if(!greek){ ctx.fillStyle=rgba('#cfc8bb',dimOthers?.35:.5); ctx.fillRect(c.x0,g.y0,CW,g.y1-g.y0); }
+    }
+  }
+  /* כותרות מסכת ופרק בתוך המפה */
+  ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.direction='rtl';
+  for(const t of TR){
+    const c=COLS[t.hc]; if(c.x1<vx0||c.x0>vx1||t.hy>vy1||t.hy+TH<vy0) continue;
+    ctx.fillStyle=SEDER_COLORS[t.s]; ctx.fillRect(c.x0,t.hy+8,CW,TH-16);
+    ctx.fillStyle='#fff'; ctx.font='500 30px "Noto Serif Hebrew",serif'; ctx.fillText('מסכת '+t.he,c.x1-14,t.hy+TH/2+1);
+    ctx.font='15px Assistant,sans-serif'; ctx.textAlign='left'; ctx.fillText(t.ch.length+' פרקים · '+t.nM+' משניות',c.x0+14,t.hy+TH/2+2); ctx.textAlign='right';
+  }
+  if(greek) for(const ch of CHAPS){
+    const c=COLS[ch.hc]; if(c.x1<vx0||c.x0>vx1||ch.hy>vy1||ch.hy+CHH<vy0) continue;
+    ctx.fillStyle=rgba(SEDER_COLORS[TR[ch.ti].s],.85); ctx.font='600 13px Assistant,sans-serif';
+    ctx.fillText('פרק '+heNum(ch.ci+1)+' · '+firstWords(ch.first.plain),c.x1,ch.hy+CHH/2+2);
+    ctx.fillStyle=rgba(SEDER_COLORS[TR[ch.ti].s],.4); ctx.fillRect(c.x0,ch.hy+CHH-4,CW,1);
+  }
+  /* שורות: פסים דקים במבט בינוני, טקסט אמיתי בקרוב */
+  if(greek){
+    for(const c of COLS){
+      if(c.x1<vx0||c.x0>vx1) continue;
+      const ls=c.lines; let lo=0,hi=ls.length; while(lo<hi){const mid=(lo+hi)>>1; if(ls[mid].y+LH<vy0) lo=mid+1; else hi=mid;}
+      if(textOn){ ctx.font=FONT; ctx.fillStyle='#1E2125'; }
+      for(let i=lo;i<ls.length&&ls[i].y<=vy1;i++){
+        const L=ls[i];
+        const hl=dimOthers? mishColor(L.m) : null;
+        if(textOn){
+          ctx.fillStyle=dimOthers&&!hl?'#8a8f96':'#1E2125';
+          ctx.fillText(L.t,c.x1,L.y+LH/2+1);
+          if(L.first){ ctx.fillStyle='#874A24'; ctx.font='600 10px Assistant,sans-serif'; ctx.fillText(heNum(L.m.mi+1),c.x1+22,L.y+LH/2+1); ctx.font=FONT; }
+        }
+        if(fade>0){
+          ctx.fillStyle=rgba(hl||'#3B3F45',(hl?.9:.38)*fade);
+          ctx.fillRect(c.x1-L.w,L.y+LH*.33,L.w,LH*.36);
+        }
+      }
+    }
+  }
+  /* בחירה */
+  if(sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,CW+8,g.y1-g.y0+4);} }
+
+  /* ---------- שכבת מסך: תוויות וירחים ---------- */
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let s=0;s<6;s++){
+    const cs=COLS.filter(c=>c.s===s); const x0=Math.min(...cs.map(c=>c.x0)), x1=Math.max(...cs.map(c=>c.x1));
+    const X=(sx(x0)+sx(x1))/2, Y=Math.max(22,sy(-95));
+    if(sx(x1)<0||sx(x0)>W) continue;
+    ctx.font='500 '+Math.max(16,Math.min(30,k*900))+'px "Noto Serif Hebrew",serif';
+    halo(SEDER_NAMES[s],X,Y,SEDER_COLORS[s]);
+  }
+  if(k*LH<7){
+    /* שמות מסכתות על הגושים */
+    for(const t of TR){
+      const g=t.segs.reduce((a,b)=>(b.y1-b.y0)>(a.y1-a.y0)?b:a); const c=COLS[g.c];
+      const h=(g.y1-g.y0)*k, w=CW*k; if(h<16||w<12) continue;
+      const X=sx((c.x0+c.x1)/2), Y=sy((g.y0+g.y1)/2); if(X<-80||X>W+80||Y<-20||Y>H+20) continue;
+      const fs=Math.max(10,Math.min(18,Math.max(w/4.2,11),h*.7));
+      ctx.font='600 '+fs+'px Assistant,sans-serif'; ctx.fillStyle='#1E2125'; halo(t.he,X,Y,'#1E2125',true);
+    }
+  }
+  if(showMoons) drawMoons();
+}
+function halo(txt,x,y,col,light){ ctx.lineWidth=light?3:4; ctx.strokeStyle=light?'rgba(250,250,248,.85)':'rgba(244,242,237,.92)'; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillStyle=col; ctx.fillText(txt,x,y); }
+function firstWords(p){ return p.split(/\s+/).slice(0,2).join(' ').replace(/[.,:;]+$/,''); }
+const moonPos=mo=>{ const g=mo.mm.segs[0], c=COLS[g.c]; return {x:sx(c.x1+CG/2), y:sy(g.y0+Math.min(40,(g.y1-g.y0)/2))}; };
+function drawMoons(){
+  const k=cam.k;
+  for(const mo of MOONS){
+    const p=moonPos(mo); if(p.x<-60||p.x>W+60||p.y<-40||p.y>H+40) continue;
+    const r=k>.2?11:8, orb=r+8;
+    ctx.setLineDash([2,3]); ctx.strokeStyle='rgba(135,74,36,.55)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(p.x,p.y,orb,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    const gr=ctx.createRadialGradient(p.x-r*.35,p.y-r*.35,1,p.x,p.y,r);
+    gr.addColorStop(0,'#fbf1dc'); gr.addColorStop(.6,'#e9cf9c'); gr.addColorStop(1,'#b98a46');
+    ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#874A24'; ctx.lineWidth=1.4; ctx.stroke();
+    if(sel&&sel.moon===mo){ ctx.strokeStyle='#1E2125'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x,p.y,orb+3,0,Math.PI*2); ctx.stroke(); }
+    ctx.font='500 13.5px "Noto Serif Hebrew",serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    halo(mo.sg.title,p.x+orb+5,p.y,'#5a2e12');
+    ctx.textAlign='center';
+    mo.sx=p.x; mo.sy=p.y; mo.r=orb+4;
+  }
+}
+function loop(){ if(need) draw(); requestAnimationFrame(loop); }
+
+/* ---------- מצלמה ---------- */
+const KMIN=()=>Math.min(W/WW,H/WH)*.4, KMAX=4;
+function clampK(k){ return Math.max(KMIN(),Math.min(KMAX,k)); }
+function fit(){ const P=W<700?0:420;
+  cam.k=Math.min((W-P-40)/WW,(H-110)/(WH+200)); if(W<700) cam.k*=1.8;
+  cam.x=WW/2+P/2/cam.k; cam.y=WH/2-50; if(W<700){cam.x=WW-W/2/cam.k+30/cam.k;} need=true; }
+let anim=null;
+function fly(x,y,k){
+  const a={...cam}, b={x,y,k:clampK(k)}, t0=performance.now(), dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:650;
+  cancelAnimationFrame(anim);
+  const step=now=>{ const t=dur?Math.min(1,(now-t0)/dur):1, e=t<.5?2*t*t:1-(-2*t+2)**2/2;
+    const lk=Math.log(a.k)+(Math.log(b.k)-Math.log(a.k))*e; cam.k=Math.exp(lk); cam.x=a.x+(b.x-a.x)*e; cam.y=a.y+(b.y-a.y)*e; need=true;
+    if(t<1) anim=requestAnimationFrame(step); };
+  anim=requestAnimationFrame(step);
+}
+function flyToMish(mm,kTarget){
+  const g=mm.segs[0], c=COLS[g.c];
+  fly((c.x0+c.x1)/2-(W<700?0:60/(kTarget||1.1)), g.y0+Math.min(120,(g.y1-g.y0)/2), kTarget||1.1);
+}
+function flyToTr(t){ const g=t.segs[0], c=COLS[t.hc]; const h=t.segs.reduce((a,b)=>a+(b.y1-b.y0),0);
+  const k=Math.min(H*.7/Math.min(h,WH),W*.5/CW); fly((c.x0+c.x1)/2, t.hy+Math.min(h,WH)/2, Math.min(k,1)); }
+function zoomAt(f,px,py){ const k=clampK(cam.k*f); const wx=cam.x+(px-W/2)/cam.k, wy=cam.y+(py-H/2)/cam.k; cam.k=k; cam.x=wx-(px-W/2)/k; cam.y=wy-(py-H/2)/k; need=true; }
+
+/* ---------- קלט ---------- */
+const ptrs=new Map(); let moved=0, pinch0=null;
+cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; cancelAnimationFrame(anim);
+  if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),k:cam.k}; } cv.classList.add('drag'); });
+cv.addEventListener('pointermove',e=>{ const p=ptrs.get(e.pointerId); if(!p) return;
+  const dx=e.clientX-p.x, dy=e.clientY-p.y; p.x=e.clientX; p.y=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===2&&pinch0){ const [a,b]=[...ptrs.values()]; const d=Math.hypot(a.x-b.x,a.y-b.y); zoomAt(pinch0.k*d/pinch0.d/cam.k,(a.x+b.x)/2,(a.y+b.y)/2); }
+  else if(ptrs.size===1){ cam.x-=dx/cam.k; cam.y-=dy/cam.k; need=true; hideHint(); } });
+const up=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch0=null; if(!ptrs.size) cv.classList.remove('drag'); if(moved<6&&e.type==='pointerup') tap(e.clientX,e.clientY); };
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{ e.preventDefault(); hideHint(); cancelAnimationFrame(anim);
+  if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){ cam.x+=e.deltaX/cam.k; need=true; }
+  else zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0022)),e.clientX,e.clientY);
+},{passive:false});
+document.getElementById('zin').onclick=()=>zoomAt(1.8,W/2,H/2);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.8,W/2,H/2);
+document.getElementById('zfit').onclick=()=>{ fit(); };
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
+  const s=80/cam.k; if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2,H/2); else if(e.key==='-') zoomAt(1/1.4,W/2,H/2);
+  else if(e.key==='ArrowLeft'){cam.x-=s;need=true;} else if(e.key==='ArrowRight'){cam.x+=s;need=true;}
+  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape') closeCard(); });
+addEventListener('resize',()=>{ resize(); });
+let hintT=null; function hideHint(){ document.getElementById('hint').style.opacity=0; }
+
+function tap(px,py){
+  if(showMoons) for(const mo of MOONS){ if(mo.sx!==undefined&&Math.hypot(px-mo.sx,py-mo.sy)<=mo.r){ openMoon(mo); return; } }
+  const wx=cam.x+(px-W/2)/cam.k, wy=cam.y+(py-H/2)/cam.k;
+  const c=COLS.findIndex(c=>wx>=c.x0-8&&wx<=c.x1+30); if(c<0){ closeCard(); return; }
+  for(const mm of MISH) for(const g of mm.segs) if(g.c===c&&wy>=g.y0-2&&wy<=g.y1+MG){ openMish(mm); return; }
+  /* כותרת מסכת */
+  const t=TR.find(t=>t.hc===c&&wy>=t.hy&&wy<=t.hy+TH); if(t){ flyToTr(t); return; }
+  closeCard();
+}
+
+/* ---------- כרטיסים ---------- */
+const card=document.getElementById('card');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function refOf(mm){ const t=TR[mm.ti]; return t.he+' '+heNum(mm.ci+1)+', '+heNum(mm.mi+1); }
+function openMish(mm){
+  sel={mm}; need=true; hideHint();
+  const t=TR[mm.ti], c=mm.ci+1, sages=D.sages.filter(([k])=>mm.sg.includes(k)).map(x=>x[1]);
+  const moon=MOONS.find(m=>m.mm===mm);
+  const tags=[KINDS[mm.kind][0], hasBavli(t.en,c)?'יש גמרא בבלי':'אין גמרא בבלי', hasYer(t.en,c)?'יש ירושלמי':null, TOPICS[topicOf(t.en,t.s,c)][0]].filter(Boolean);
+  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">סדר ${esc(SEDER_NAMES[t.s])} · מסכת ${esc(t.he)}</div>
+   <h2>${esc(refOf(mm))}</h2><div class="tags">${tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}${sages.map(x=>`<span class="tag" style="background:#EDF3F9;color:#285A85">${esc(x)}</span>`).join('')}</div>
+   <div class="txt">${esc(mm.txt)}</div>
+   <div class="acts">${moon?`<a class="btn primary" href="sugyot.html#${esc(moon.sg.id)}">לירח: ${esc(moon.sg.title)}</a>`:''}
+   <button class="btn" id="prevM">משנה קודמת</button><button class="btn" id="nextM">משנה הבאה</button></div>`;
+  card.classList.add('on');
+  card.querySelector('.x').onclick=closeCard;
+  card.querySelector('#prevM').onclick=()=>{ const p=MISH[mm.idx-1]; if(p){openMish(p); flyToMish(p,Math.max(cam.k,.9));} };
+  card.querySelector('#nextM').onclick=()=>{ const n=MISH[mm.idx+1]; if(n){openMish(n); flyToMish(n,Math.max(cam.k,.9));} };
+}
+function openMoon(mo){
+  sel={moon:mo,mm:mo.mm}; need=true; hideHint(); const s=mo.sg;
+  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">ירח · ${esc(s.daf)}</div><h2>${esc(s.title)}</h2>
+   <div class="tags"><span class="tag">${esc(s.sub)}</span><span class="tag">${s.steps.length} מהלכים</span><span class="tag">על ${esc(refOf(mo.mm))}</span></div>
+   <p style="margin:0;font-size:16px">${esc(s.intro)}</p>
+   <div class="acts"><a class="btn primary" href="sugyot.html#${esc(s.id)}">לפתוח את הירח</a><button class="btn" id="toM">למשנה</button></div>`;
+  card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
+  card.querySelector('#toM').onclick=()=>{ openMish(mo.mm); flyToMish(mo.mm,1.1); };
+}
+function closeCard(){ card.classList.remove('on'); sel=null; need=true; }
+
+/* ---------- חלונית: שכבות, ירחים, ניווט, חיפוש ---------- */
+const lh=document.getElementById('layers'), lx=document.getElementById('lextra');
+function renderLayers(){
+  lh.innerHTML=LAYERS.map(([k,n])=>`<button class="chip${layer===k?' on':''}" data-k="${k}">${n}</button>`).join('');
+  let h='';
+  if(layer==='none') h=`<div class="legend">${SEDER_NAMES.map((n,i)=>`<span><i style="background:${SEDER_COLORS[i]}"></i>${n}</span>`).join('')}</div>`;
+  if(layer==='kind'){ const cnt={}; MISH.forEach(m=>cnt[m.kind]=(cnt[m.kind]||0)+1);
+    h=`<div class="legend">${Object.entries(KINDS).map(([k,[n,c]])=>`<span><i style="background:${c}"></i>${n} <small>${cnt[k]||0}</small></span>`).join('')}</div><p class="note">סיווג אוטומטי: ״מעשה ב…״ למעשה; ״וחכמים אומרים״, ״דברי רבי…״ או שתי דעות ויותר למחלוקת; ״שנאמר״ למקרא.</p>`; }
+  if(layer==='sage'){ const cnt={}; MISH.forEach(m=>m.sg.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+    h=`<div class="chips" style="margin-top:9px">${D.sages.map(([k,n])=>`<button class="chip${sage===k?' on':''}" data-s="${k}">${n}<small>${cnt[k]||0}</small></button>`).join('')}</div><p class="note">המשניות שבהן החכם נזכר בשמו. בחרו חכם כדי לראות איפה הוא פעיל.</p>`; }
+  if(layer==='bavli') h=`<div class="legend"><span><i style="background:#3f6688"></i>יש גמרא בבלי (37 מסכתות)</span><span><i style="background:#cfc8bb"></i>אין</span></div><p class="note">בתמיד יש גמרא על פרקים א, ב ו־ד בלבד.</p>`;
+  if(layer==='yer') h=`<div class="legend"><span><i style="background:#7f9a7c"></i>יש תלמוד ירושלמי</span><span><i style="background:#cfc8bb"></i>אין</span></div><p class="note">ברמת מסכת. בנדה הירושלמי מגיע עד פרק ג.</p>`;
+  if(layer==='dens') h=`<div class="grad"></div><div class="gradl"><span>מעט</span><span>דפי גמרא לכל משנה</span><span>הרבה</span></div><p class="note">מספר דפי הבבלי במסכת חלקי מספר המשניות בה. בראש: ${topDens()}.</p>`;
+  if(layer==='topic') h=`<div class="legend">${Object.values(TOPICS).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</div><p class="note">ברמת מסכת, ובפסחים פרקים ה–ט שייכים לקרבן הפסח.</p>`;
+  lx.innerHTML=h;
+}
+function topDens(){ return TR.filter(t=>BAVLI[t.en]).sort((a,b)=>dens(b)-dens(a)).slice(0,3).map(t=>t.he+' ('+dens(t).toFixed(1)+')').join(', '); }
+lh.onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b) return; layer=b.dataset.k; if(layer==='sage'&&!sage) sage='akiva'; clearSearch(); renderLayers(); need=true; };
+lx.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; sage=b.dataset.s; renderLayers(); need=true; };
+
+function renderMoons(){
+  document.getElementById('moons').innerHTML=`<button class="chip${showMoons?' on':''}" id="mtog" style="margin-bottom:6px">${showMoons?'מוצגים על המפה':'מוסתרים'}</button>`+
+   MOONS.map((m,i)=>`<button class="moonrow" data-i="${i}"><span class="ring"></span><span><b>${esc(m.sg.title)}</b>${esc(refOf(m.mm))} · ${esc(m.sg.daf)}</span></button>`).join('');
+}
+document.getElementById('moons').onclick=e=>{
+  if(e.target.closest('#mtog')){ showMoons=!showMoons; renderMoons(); need=true; return; }
+  const b=e.target.closest('[data-i]'); if(!b) return; const mo=MOONS[+b.dataset.i]; openMoon(mo); flyToMish(mo.mm,.45); };
+
+function renderNav(){
+  document.getElementById('nav').innerHTML=SEDER_NAMES.map((n,s)=>`<div class="sed"><b style="color:${SEDER_COLORS[s]}">סדר ${n}</b><div class="chips">${
+    TR.filter(t=>t.s===s).map(t=>`<button class="chip" data-t="${t.ti}">${esc(t.he)}</button>`).join('')}</div></div>`).join('');
+}
+document.getElementById('nav').onclick=e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const t=TR[+b.dataset.t]; flyToTr(t); if(W<700) document.getElementById('panel').classList.add('shut'); };
+document.getElementById('ptog').onclick=()=>document.getElementById('panel').classList.toggle('shut');
+
+const q=document.getElementById('q'), res=document.getElementById('results');
+let qt=null;
+q.addEventListener('input',()=>{ clearTimeout(qt); qt=setTimeout(search,220); });
+q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ clearTimeout(qt); search(); } });
+function clearSearch(){ hits=null; res.classList.remove('on'); res.innerHTML=''; }
+function search(){
+  const s=plainHe(q.value.trim()); if(s.length<2){ clearSearch(); need=true; return; }
+  const list=MISH.filter(m=>m.plain.includes(s)); hits=new Set(list.map(m=>m.idx)); need=true;
+  document.getElementById('panel').classList.remove('shut');
+  res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות מכילות ״${esc(s)}״${list.length>150?' · מוצגות 150 הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
+    list.slice(0,150).map(m=>{ const i=m.plain.indexOf(s), a=Math.max(0,i-28);
+      return `<button class="hit" data-m="${m.idx}"><b>${esc(refOf(m))}</b>${a?'…':''}${esc(m.plain.slice(a,i))}<mark>${esc(m.plain.slice(i,i+s.length))}</mark>${esc(m.plain.slice(i+s.length,i+s.length+40))}…</button>`; }).join('');
+  res.classList.add('on');
+}
+res.onclick=e=>{ if(e.target.id==='qclr'){ e.preventDefault(); q.value=''; clearSearch(); need=true; return; }
+  const b=e.target.closest('[data-m]'); if(!b) return; const mm=MISH[+b.dataset.m]; openMish(mm); flyToMish(mm,1.1); if(W<700) document.getElementById('panel').classList.add('shut'); };
+
+/* ---------- כתובת: #m-bava-metzia-4-10 ---------- */
+function fromHash(){
+  const h=decodeURIComponent(location.hash.slice(1)); const m=h.match(/^m-([a-z-]+?)-(\d+)-(\d+)$/); if(!m) return false;
+  const t=TR.find(t=>slug(t.en)===m[1]); const mm=t&&t.ch[+m[2]-1]&&t.ch[+m[2]-1][+m[3]-1]; if(!mm) return false;
+  openMish(mm); flyToMish(mm,1.1); return true;
+}
+addEventListener('hashchange',fromHash);
+
+function boot(){
+  layout();
+  DMAX=Math.max(...TR.filter(t=>BAVLI[t.en]).map(dens));
+  resize(); fit(); renderLayers(); renderMoons(); renderNav();
+  if(W<700) document.getElementById('panel').classList.add('shut');
+  document.getElementById('load').remove();
+  fromHash();
+  setTimeout(hideHint,7000);
+  loop();
+}
+}
+</script>
+</body>
+</html>
