@@ -380,11 +380,10 @@ function draw(){
   const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
   /* דף לבן מאחורי כל טור */
   for(const t of TR){ if(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1) continue;
-    /* אריח המסכת: נייר עם מסגרת כפולה, כמו ספרי התנ״ך במפת התנ״ך */
+    /* אריח המסכת: נייר בלבד, בלי מסגרת */
     const X0=t.x0-12,Y0=t.y0-4,Wd=t.x1-t.x0+24,Hd=t.y1-t.y0+10;
     ctx.fillStyle='#F7F4ED'; ctx.fillRect(X0,Y0,Wd,Hd);
-    ctx.strokeStyle='#A59C8E'; ctx.lineWidth=Math.max(2.2/k,1.5); ctx.strokeRect(X0,Y0,Wd,Hd);
-    ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=Math.max(1/k,.8); const d=Math.max(2.6/k,2); ctx.strokeRect(X0+d,Y0+d,Wd-2*d,Hd-2*d); }
+ }
   /* גושי משניות בצבע השכבה */
   const dimOthers=!!hits||layer==='sage';
   for(const mm of MISH){
