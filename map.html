@@ -477,6 +477,13 @@ function drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade){
 /* שכבת ״דפים״ (ברכות): היכן מתחיל כל עמוד בדפוס — קו לפני המילה, ותווית בשוליים */
 function drawDafs(T,vx0,vx1,vy0,vy1,textOn){
   const k=cam.k;
+  /* עמוד ב׳ — רקע עדין, כדי שהחלוקה בין עמוד א׳ לעמוד ב׳ תיראה (משולם, 18.12.2026 13:18) */
+  ctx.fillStyle='rgba(135,74,36,.10)';
+  for(const L of T.lines){ const c=L.col; if(c.x1<vx0||c.x0>vx1||L.y>vy1||L.y+LH<vy0) continue;
+    if(!L.am){ if(L.d&&L.d.slice(-1)==='b') ctx.fillRect(c.x0,L.y,c.x1-c.x0,LH); continue; }
+    lgeo(L); let cur=L.d0, x=0; const am=[...L.am].sort((a,b)=>a.wi-b.wi);
+    for(const a of am){ const ax=a.wi?(L.xs[a.wi]||0)-2:0; if(cur&&cur.slice(-1)==='b'&&ax>x) ctx.fillRect(c.x1-ax,L.y,ax-x,LH); x=ax; cur=a.d; }
+    if(cur&&cur.slice(-1)==='b') ctx.fillRect(c.x0,L.y,c.x1-x-c.x0,LH); }
   for(const a of T.amudim){ const L=a.L, c=L.col; if(c.x1<vx0||c.x0>vx1||L.y>vy1||L.y+LH<vy0) continue; lgeo(L);
     const am=L.am.find(z=>z.d===a.d), daf=a.d.slice(-1)==='a', X=c.x1-am.x+3;
     ctx.fillStyle=daf?'rgba(135,74,36,.85)':'rgba(135,74,36,.5)';
@@ -524,6 +531,13 @@ function tmLabels(B){
       const fs=Math.max(11,Math.min(44,w/5,h*.45)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
       const yt=Math.max(sy(P.y0)+fs,90), yb=Math.min(sy(P.y1)-fs,H-150); halo(T.he,sx((P.x0+P.x1)/2),yt<yb?Math.min(Math.max(sy((P.y0+P.y1)/2),yt),yb):sy((P.y0+P.y1)/2),'#1E2125',true); }
     ctx.globalAlpha=1; }
+  /* מסגרת לכל פרק בתוך המסכת (משולם, 18.12.2026 13:17: ״ההפרדה בין הפרקים צריכה להיות מודגשת יותר״) — מזום הפרקים ועד הטקסט */
+  if(B.tiles){ const aF=ramp(B.mCh*k,cA,cB); if(aF>0.01){ ctx.save(); ctx.globalAlpha=aF; ctx.lineJoin='round'; ctx.strokeStyle='rgba(135,74,36,.55)'; ctx.lineWidth=1.6; ctx.fillStyle='rgba(135,74,36,.035)';
+    const pd=Math.min(CG*.9,Math.max(8,8/k));
+    for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
+      for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1||C.y1<vy0||C.y0>vy1) continue; const X0=sx(C.x0-pd), X1=sx(C.x1+pd), Y0=sy(C.y0-pd), Y1=sy(C.y1+pd);
+        ctx.beginPath(); ctx.rect(X0,Y0,X1-X0,Y1-Y0); ctx.fill(); ctx.stroke(); } }
+    ctx.restore(); } }
   if(aCh>0.01||aChN>0.01){
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue; const a=T.noTile?aChN:aCh; if(a<=0.01) continue; ctx.globalAlpha=a;
       for(const C of T.chs){ if(!C.name||C.x1<vx0||C.x0>vx1||C.y1<vy0||C.y0>vy1) continue; const w=(C.x1-C.x0)*k, X=sx((C.x0+C.x1)/2), Y=Math.min(Math.max(sy((C.y0+C.y1)/2),50),H-40);
