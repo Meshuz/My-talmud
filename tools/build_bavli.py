@@ -25,12 +25,22 @@ def dname(i): return f"{i//2+1}{'ab'[i%2]}"
 def nrm(s): return [w for w in re.sub('[וי]','',re.sub(r'[^א-ת ]','',NIK.sub('',s.replace('\u05BE',' ')))).split() if w]
 MD=json.load(open(MISH)); MT={t['en']:t for t in MD['tractates']}
 # ---------- מילים של כל מסכת: (מילה, עמוד, תחילת קטע, תג) ----------
+# שכבת המקורות לכל מסכת (משולם, 18.12.2026): אותו תיוג כמו בברכות — tools/srctag.py; צריך TNK=<open-tnk/Json> TOS=<תיקיית התוספתא>
+TAGGER=None
+if os.environ.get('TNK') and os.environ.get('TOS'):
+  sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import srctag
+  TAGGER=srctag.Tagger(os.environ['TNK'],MISH,os.environ['TOS'])
 def words_raw(en):
   d=json.load(open(os.path.join(SRC,en.replace(' ','_')+'.json'))); assert d['license']=='CC-BY-SA',en
   out=[]
+  if TAGGER: TAGGER.start()
   for i,amud in enumerate(d['text']):
     first=True
     for raw in amud or []:
+      if TAGGER:
+        ws,tg=TAGGER.seg(srctag.clean(raw))
+        for k,w in enumerate(ws): out.append([w,dname(i) if first else None,k==0,tg[k]]); first=False
+        continue
       s=clean(raw)
       if not s: continue
       for k,w in enumerate(s.split(' ')): out.append([w,dname(i) if first else None,k==0,None]); first=False
@@ -320,7 +330,7 @@ for S,(Rsec,brs,rw),it in zip(secs,RS,IT):
           else: sgs.append([x1,Y,1])
           ix,wid=s['lines'][li]; li_=len(lines)
           lines.append(' '.join(W[i][0] for i in ix))
-          if T['en']=='Berakhot':
+          if TAGGER or T['en']=='Berakhot':
             r=[]
             for i in ix:
               g_=W[i][3] or 'g'
@@ -341,3 +351,4 @@ for S,(Rsec,brs,rw),it in zip(secs,RS,IT):
   xs-=Rsec+SECG
 json.dump(L,open(os.path.join(OUT,'layout.json'),'w'),ensure_ascii=False,separators=(',',':'))
 print('lines',nlines,'W',Wtot,'H',Hc)
+if TAGGER: print('tags',TAGGER.stats,'refs',TAGGER.refs)

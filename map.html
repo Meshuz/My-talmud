@@ -163,7 +163,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <div class="lhead"><h3>שכבות</h3><button class="ib" id="lclose" aria-label="סגירה">×</button></div>
   <div class="lsec"><div class="lgh">מבט על המשנה</div><div class="lrows" id="layers" role="radiogroup" aria-label="מבט על המשנה"></div><div id="lextra"></div></div>
   <div class="lsec"><div class="lmain">שכבות על המפה</div>
-    <div class="lgh">תלמוד בבלי · ברכות</div><div class="lrows" id="blayers"></div><div id="blx"></div></div>
+    <div class="lgh">תלמוד בבלי</div><div class="lrows" id="blayers"></div><div id="blx"></div></div>
 </div>
 <div id="dbar" class="float" aria-label="ציר העומק"></div>
 <div id="zoom" class="float">
@@ -317,11 +317,11 @@ function layout(){
 /* ---------- התלמוד הבבלי כולו (בקשת משולם, 18.12.2026): ארבע חטיבות — זרעים ומועד, נשים, נזיקין, קדשים וטהרות;
    כל מסכת אריח, ובתוכו הפריסה של ברכות (פרק = חטיבה, אריח לכל משנה, סוגיות). הפריסה מחושבת מראש
    (tools/build_bavli.py → data/bavli/layout.json), והטקסט של כל מסכת נטען רק כשמתקרבים אליה (data/bavli/t/).
-   השכבות (מקורות, דפים) — בברכות בלבד בשלב זה. ---------- */
+   השכבות (מקורות, דפים) — בכל המסכתות. ---------- */
 const BCW=250;
 const BSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],s:['תוספתא','#2f7f86'],b:['ברייתא','#c9962e'],g:['גמרא',null]};
 const amudHe2=d=>heNum(parseInt(d))+(d.slice(-1)==='a'?' ע״א':' ע״ב');
-const BNOTE='תיוג המקורות בברכות חישובי: תנ״ך — לפי ציוני המקור והשוואה לפסוק; משנה — המשנה שבסוגיה וציטוטים של 5+ מילים; תוספתא — ברייתא שיש בה 5+ מילים רצופות מן התוספתא; ברייתא — לפי לשונות הפתיחה (תנו רבנן, תניא…), גבולות משוערים.';
+const BNOTE='תיוג המקורות חישובי, בכל המסכתות: תנ״ך — לפי ציוני המקור והשוואה לפסוק; משנה — המשנה שבסוגיה וציטוטים של 5+ מילים; תוספתא — ברייתא שיש בה 5+ מילים רצופות מן התוספתא; ברייתא — לפי לשונות הפתיחה (תנו רבנן, תניא…), גבולות משוערים.';
 /* ---------- סידור המפות על הקנבס לפי ציר הזמן (משולם, 18.12.2026) ----------
    מימין לשמאל, כמו הכתב: התנ״ך, המשנה, התלמוד הבבלי, הרמב״ם, הטור, השולחן ערוך. כל המפות עומדות על קו בסיס אחד
    (תחתית המשנה), והרווח בין שתי מפות גדל עם מספר השנים שביניהן. מתחתן — סרגל לוחות הזמנים (drawRuler).
@@ -436,8 +436,9 @@ function drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade){
   if(!B||!bavVisible(B,vx0,vx1,vy0,vy1)) return;
   const k=cam.k, src=blayer==='src';
   for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
-    const isB=T===B.ber, lsrc=src&&isB;
-    if((textOn||(isB&&(src||bdaf)))&&!T.lines) bavLoad(T);
+    /* שכבות המקורות והדפים — בכל מסכת בבבלי (משולם, 18.12.2026); הטקסט נטען כשהמסכת גדולה דיה על המסך */
+    const isB=B.kind==='bavli', lsrc=src&&isB;
+    if((textOn||(isB&&(src||bdaf)&&(T.x1-T.x0)*k>160))&&!T.lines) bavLoad(T);
     const useL=T.lines&&(textOn||lsrc);
     if(textOn&&useL){ ctx.font=FONT; }
     for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue;
@@ -528,8 +529,8 @@ function tmLabels(B){
         const fs=Math.max(11,Math.min(19,w/8,h*.4)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
         halo(fitTxt(S.t,w*.94),X,Y,S.t==='המשנה'?'#874A24':'#1E2125',true); } }
     ctx.globalAlpha=1; }
-  /* שכבת הדפים בברכות: מספר הדף ברחוק */
-  const T=B.ber; if(bdaf&&T&&T.lines&&k*LH<6&&bavVisible(T,vx0,vx1,vy0,vy1)){ ctx.textAlign='left'; let last=-1e9, lastX=-1e9;
+  /* שכבת הדפים: מספר הדף ברחוק */
+  if(bdaf&&B.kind==='bavli'&&k*LH<6) for(const T of B.trs) if(T.lines&&bavVisible(T,vx0,vx1,vy0,vy1)){ ctx.textAlign='left'; let last=-1e9, lastX=-1e9;
     for(const a of T.amudim){ if(a.d.slice(-1)!=='a') continue; const c=a.L.col, X=sx(c.x1)+4, Y=sy(a.L.y); if(X<0||X>W||Y<-10||Y>H+10) continue;
       const fs=Math.max(9,Math.min(13,LH*k*1.2)); if(Math.abs(Y-last)<fs*1.1&&Math.abs(X-lastX)<4) continue; last=Y; lastX=X;
       ctx.font='700 '+fs+'px Assistant,sans-serif'; halo(heNum(parseInt(a.d)),X,Y,'#874A24',true); }
@@ -557,10 +558,10 @@ function openBav(h,B0){
   if(HB.kind==='rambam') return openRmb(h,HB);
   if(!h||!h.T){ const B=BAV;
     card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">התלמוד הבבלי</div><h2>${B.trs.length} מסכתות בארבע חטיבות</h2>
-     <p class="note">${B.secs.map(s=>esc(s.he)).join(' · ')}. כל מסכת אריח; בתוכו כל פרק חטיבה, אריח לכל משנה, והסוגיות. מתקרבים כדי לקרוא — הטקסט של כל מסכת נטען כשמגיעים אליה.</p>
-     <p class="note">${esc(B.source)}</p><div class="acts"><button class="btn" id="bber">מסכת ברכות — עם שכבות המקורות והדפים</button></div>`;
+     <p class="note">${B.secs.map(s=>esc(s.he)).join(' · ')}. כל הפרקים באותו גובה, והם זורמים בשורות, מסכת אחר מסכת; בכל פרק אריח לכל משנה, והסוגיות. בכל מסכת שכבות המקורות והדפים (בתפריט השכבות). מתקרבים כדי לקרוא — הטקסט של כל מסכת נטען כשמגיעים אליה.</p>
+     <p class="note">${esc(B.source)}</p><div class="acts"><button class="btn" id="bber">למסכת ברכות</button></div>`;
     card.classList.add('on'); card.querySelector('.x').onclick=closeCard; card.querySelector('#bber').onclick=()=>{ flyToBav(BAV.ber); openBav({T:BAV.ber}); }; return; }
-  const {T,C,TL,S,L}=h, isB=T===BAV.ber, d=L&&L.d;
+  const {T,C,TL,S,L}=h, isB=T.B.kind==='bavli', d=L&&L.d;
   card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">תלמוד בבלי · מסכת ${esc(T.he)}</div>
    <h2>${C?'פרק '+heNum(C.ci+1)+' · '+esc(C.name):esc(T.he)}${d?' · '+esc(amudHe2(d)):''}</h2>
    ${TL?`<div class="ref">${TL.label?esc(TL.label)+' · ':''}${esc(TL.name)}${S&&S.t&&S.t!=='המשנה'?' — סוגיה: '+esc(S.t):''}</div>`:''}
