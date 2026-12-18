@@ -460,6 +460,12 @@ function draw(){
     }
     ctx.globalAlpha=1; }
   if(aCh>0.01){ ctx.globalAlpha=aCh;
+    /* פוליגון עדין בהיקף כל פרק */
+    ctx.lineJoin='round'; ctx.lineWidth=1.2; ctx.strokeStyle='rgba(135,74,36,.34)'; ctx.fillStyle='rgba(135,74,36,.03)';
+    for(const ch of CHAPS){ const P=chPoly(ch); if(!P) continue;
+      let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9; for(const p of P){ mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1]); }
+      if(sx(mxx)<0||sx(mnx)>W||sy(mxy)<0||sy(mny)>H) continue;
+      ctx.beginPath(); P.forEach((p,i)=>{ const X=sx(p[0]),Y=sy(p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     for(const ch of CHAPS){
       const g=ch.big; if(!g) continue; const c=COLS[g.c];
       const X=sx((c.x0+c.x1)/2), Y=sy((g.y0+g.y1)/2), w=(c.x1-c.x0)*k, h=(g.y1-g.y0)*k;
@@ -570,6 +576,16 @@ function sunLabels(){
   if(k*FS>=4){ const cx=cam.x, cy=cam.y; if(cx>S.x0&&cx<S.x1&&cy>S.y0-200&&cy<S.y1+200) sunNote(true); else sunNote(false); } else sunNote(false);
 }
 function halo(txt,x,y,col,light){ ctx.lineWidth=light?3:4; ctx.strokeStyle=light?'rgba(250,250,248,.85)':'rgba(244,242,237,.92)'; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillStyle=col; ctx.fillText(txt,x,y); }
+/* קו המתאר של פרק: מתחיל באמצע עמודה A, ממלא את העמודות שביניהן, ונגמר באמצע עמודה B (בכיוון הקריאה, מימין לשמאל) */
+function chPoly(ch){
+  if(ch.poly!==undefined) return ch.poly;
+  const g=ch.segs; if(!g.length) return ch.poly=null;
+  const p=3, h=CG/2-5, A=COLS[g[0].c], B=COLS[g[g.length-1].c];
+  const yS=ch.hy+3, yE=g[g.length-1].y1+p;
+  if(g.length===1||A===B){ return ch.poly=[[A.x1+h,yS],[A.x1+h,yE],[A.x0-h,yE],[A.x0-h,yS]]; }
+  const top=Math.min(...g.slice(1).map(z=>z.y0))-p, bot=Math.max(...g.slice(0,-1).map(z=>z.y1))+p;
+  return ch.poly=[[A.x1+h,yS],[A.x1+h,bot],[B.x1+h,bot],[B.x1+h,yE],[B.x0-h,yE],[B.x0-h,top],[A.x0-h,top],[A.x0-h,yS]];
+}
 /* שם הפרק: השם המסורתי (מילות הפתיחה) או מן הטבלה, ונושא הפרק אם ידוע */
 function chName(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return (n&&n[0])||firstWords(ch.first.plain); }
 function chTopic(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return n&&n[1]||''; }
