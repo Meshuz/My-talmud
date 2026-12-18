@@ -109,7 +109,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <div id="pbody">
     <div id="results"></div>
     <div class="sec"><h3>סוגיות הגמרא</h3><div id="moons"></div>
-      <p class="note">כל סוגיה פרוסה כמפת טקסט של נוסח הגמרא עצמו, במרחב שמעל מפת המשנה ומתחתיה, מול המשנה שעליה היא נשענת. מתרחקים מן המשנה ורואים אותן. השלבים צבועים לפי סוגם, והתקצירים בלשוננו. נוסח הגמרא: ויקיטקסט דרך ספריא, ברישיון CC-BY-SA.</p></div>
+      <p class="note">כל סוגיה פרוסה כמפת טקסט של נוסח הגמרא עצמו, במרחב שמעל מפת המשנה ומתחתיה, מול המשנה שעליה היא נשענת. מתרחקים מן המשנה ורואים אותן. השלבים צבועים לפי סוגם, והתקצירים בלשוננו. נוסח הגמרא: ויקיטקסט דרך ספריא, ברישיון CC-BY-SA. שמות הפרקים ונושאיהם: ויקיפדיה העברית (CC BY-SA), בעיבוד ובקיצור.</p></div>
     <div class="sec"><h3>מסכתות</h3><div id="nav"></div></div>
     <p class="note">נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. הסיווגים בשכבות נעשו אוטומטית לפי מילות מפתח או ברמת מסכת, ואינם מדויקים בכל משנה.</p>
   </div>
@@ -398,7 +398,9 @@ function draw(){
   if(k*13>=7) for(const ch of CHAPS){
     const c=COLS[ch.hc]; if(c.x1<vx0||c.x0>vx1||ch.hy>vy1||ch.hy+CHH<vy0) continue;
     ctx.fillStyle=rgba(SC(TR[ch.ti].s),.85); ctx.font='600 13px Assistant,sans-serif';
-    ctx.fillText('פרק '+heNum(ch.ci+1)+' · '+firstWords(ch.first.plain),c.x1,ch.hy+CHH/2+2);
+    let ht='פרק '+heNum(ch.ci+1)+' · '+chName(ch); const tp=chTopic(ch);
+    if(tp){ let full=ht+' — '+tp, cw=c.x1-c.x0; if(ctx.measureText(full).width>cw){ const ws=full.split(' '); while(ws.length>3&&ctx.measureText(ws.join(' ')+'…').width>cw) ws.pop(); full=ws.join(' ').replace(/[,—–-]$/,'')+'…'; } ht=full; }
+    ctx.fillText(ht,c.x1,ch.hy+CHH/2+2);
     ctx.fillStyle=rgba(SC(TR[ch.ti].s),.4); ctx.fillRect(c.x0,ch.hy+CHH-4,c.x1-c.x0,1);
   }
   /* שורות: פסים דקים במבט בינוני, טקסט אמיתי בקרוב */
@@ -438,7 +440,7 @@ function draw(){
   /* תוויות לפי זום, כמו במפת התנ״ך: רחוק — סדרים; קרוב יותר — מסכתות; עוד יותר — מבנה המסכת (פרקים) */
   const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
   const tpx=ATH*k, cpx=ACH*k;
-  const aCh=ramp(CW*k,72,100)*(1-ramp(k*FS,7,9)), aSed=1-ramp(tpx,48,80), aTr=ramp(tpx,48,80)*(1-ramp(CW*k,72,100));
+  const aCh=ramp(CW*k,72,100)*(1-ramp(k*FS,5.6,7.4)), aSed=1-ramp(tpx,48,80), aTr=ramp(tpx,48,80)*(1-ramp(CW*k,72,100));
   const SFS=Math.max(13,Math.min(44,MINSW*k/2.6));
   if(aSed>0.01){ ctx.globalAlpha=aSed;
     for(let s=0;s<6;s++){
@@ -465,7 +467,9 @@ function draw(){
       const nm=chName(ch), fs=Math.max(11,Math.min(22,w/7,h*.3));
       ctx.font='600 '+Math.round(fs*.62)+'px Assistant,sans-serif'; halo('פרק '+heNum(ch.ci+1),X,Y-fs*.72,'#874A24',true);
       ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(nm,X,Y+fs*.18,'#1E2125',true);
-      const tp=chTopic(ch); if(tp&&h>fs*3.2){ ctx.font=Math.round(fs*.6)+'px "Frank Ruhl Libre",serif'; halo(tp,X,Y+fs*1.05,'#4a4f56',true); }
+      let tp=chTopic(ch); if(tp&&h>fs*3.2){ ctx.font=Math.round(fs*.62)+'px "Frank Ruhl Libre",serif';
+        if(ctx.measureText(tp).width>w*.94){ const ws=tp.split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w*.94) ws.pop(); tp=ws.join(' ').replace(/[,—–-]$/,'')+'…'; }
+        halo(tp,X,Y+fs*1.05,'#4a4f56',true); }
     }
     ctx.globalAlpha=1; }
   sugLabels();
