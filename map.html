@@ -259,6 +259,8 @@ function layout(){
         const ci=COLS.indexOf(col);
         if(x.ch!==undefined){ co={ti:tr.ti,ci:x.ch,segs:[],hc:ci,hy:col.y,first:tr.ch[x.ch][0]}; CHAPS.push(co); col.y+=CHH; return; }
         const L={c:ci,y:col.y,t:x.ln[0],w:x.ln[1],m:x.mm,first:x.li===0};
+        /* יישור לשני הצדדים (משולם, 18.12.2026): כל שורה חוץ מהאחרונה במשנה */
+        { const ws=L.t.split(' '); if(!x.last&&ws.length>1){ const jx=(CWs-L.w)/(ws.length-1); if(jx>0&&jx<sp*4){ L.jx=jx; L.xs=[]; let xx=0; ws.forEach(w=>{ L.xs.push(xx); xx+=ww(w)+sp+jx; }); L.w=CWs; } } }
         col.lines.push(L); LINES.push(L);
         segAdd(x.mm,ci,col.y,col.y+LH); segAdd(co,ci,col.y,col.y+LH); segAdd(tr,ci,col.y,col.y+LH);
         col.y+=LH+(x.last?MG:0);
@@ -646,7 +648,8 @@ function draw(){
         const hl=dimOthers? mishColor(L.m) : null;
         if(textOn){
           ctx.fillStyle=dimOthers&&!hl?'#8a8f96':'#1E2125';
-          ctx.fillText(L.t,c.x1,L.y+LH/2+1);
+          if(L.jx){ const ws=L.t.split(' '); for(let j=0;j<ws.length;j++) ctx.fillText(ws[j],c.x1-L.xs[j],L.y+LH/2+1); }
+          else ctx.fillText(L.t,c.x1,L.y+LH/2+1);
           if(L.first){ ctx.fillStyle='#874A24'; ctx.font='600 10px Assistant,sans-serif'; ctx.fillText(heNum(L.m.mi+1),c.x1+22,L.y+LH/2+1); ctx.font=FONT; }
         }
         if(fade>0){
@@ -836,7 +839,7 @@ function linePts(t,q,x1,y,out,jx){
     j=joined.indexOf(q,j+q.length); }
   return n; }
 function hitPoints(q){ const out=[], got=new Set();
-  for(const L of LINES){ if(!hits.has(L.m.idx)) continue; if(linePts(L.t,q,COLS[L.c].x1,L.y+LH/2,out)) got.add(L.m.idx); }
+  for(const L of LINES){ if(!hits.has(L.m.idx)) continue; if(linePts(L.t,q,COLS[L.c].x1,L.y+LH/2,out,L.jx)) got.add(L.m.idx); }
   for(const mm of MISH){ if(hits.has(mm.idx)&&!got.has(mm.idx)){ const L=LINES.find(z=>z.m===mm&&z.first); if(L) out.push({x:COLS[L.c].x1-L.w/2,y:L.y+LH/2,w:L.w}); } }
   for(const {g,L} of GLINES) linePts(L.t,q,g.cols[L.c].x1,L.y+LH/2,out);
   if(BAV) for(const L of BAV.lines) if(L.plain.includes(q)) linePts(L.t,q,L.col.x1,L.y+LH/2,out,L.jx);
