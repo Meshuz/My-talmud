@@ -55,6 +55,9 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 #sunnote{left:50%;top:14px;transform:translateX(-50%);padding:10px 16px;font-size:14px;display:none;align-items:center;gap:12px}
 #sunnote.on{display:flex}
+#top .dev{font:700 11.5px var(--f-ui);background:#5a2e12;color:#fff;border-radius:2px;padding:2px 7px;margin-right:8px;white-space:nowrap;align-self:center}
+#copy{position:fixed;bottom:3px;left:50%;transform:translateX(-50%);font:11px var(--f-ui);color:var(--gloss);pointer-events:none;white-space:nowrap;z-index:4;text-shadow:0 0 3px #f7f4ed,0 0 3px #f7f4ed}
+@media(max-width:700px){#copy{font-size:9.5px;bottom:1px}}
 #lpill{left:50%;top:14px;transform:translateX(-50%);padding:6px 8px 6px 14px;display:none;align-items:center;gap:8px;font:600 14px var(--f-ui)}
 #lpill.on{display:flex}
 #lpill button{border:0;background:none;font:inherit;color:var(--accent-deep);cursor:pointer;padding:6px}
@@ -110,6 +113,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #bar{width:220px;height:3px;background:var(--rule)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 @media (max-width:700px){
   #top{top:auto;bottom:18px;left:72px;right:auto;height:44px}
+  #top .tag{display:none} #top .dev{margin-right:2px}
   #top .wm{font-size:15px}
   #lcard{bottom:74px;max-height:60vh}
   #top .tag{display:none}
@@ -125,8 +129,9 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <canvas id="cv" aria-label="מפת ששת סדרי המשנה"></canvas>
 
 <div id="top" class="float">
-  <a class="brand" href="index.html"><img src="assets/talmud-mark.svg" alt=""><span class="wm">מפת המשנה והגמרא</span><span class="tag">התלמוד שלי</span></a>
+  <a class="brand" href="index.html"><img src="assets/talmud-mark.svg" alt=""><span class="wm">מפת המשנה והגמרא</span><span class="tag">התלמוד שלי</span></a><span class="dev">גרסה בפיתוח</span>
 </div>
+<div id="copy">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות</div>
 
 <div id="panel" class="float">
   <div id="phead">
@@ -156,7 +161,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <button id="zall" title="הכל: כל המפות על ציר הזמן" aria-label="מבט רחב: כל המפות על ציר הזמן">☉</button>
 </div>
 <div id="card" class="float" role="dialog" aria-live="polite"></div>
-<div id="hint" class="float">גוללים או צובטים כדי להתקרב עד המילה · מתרחקים כדי לראות את כל המפות · לוחצים על משנה או על שלב בסוגיה</div>
+<div id="hint" class="float">גוללים או צובטים כדי להתקרב עד המילה · מתרחקים כדי לראות את כל המפות · לוחצים על משנה, על סוגיה או על הלכה</div>
 <div id="lpill" class="float"><button id="lpopen">הלכה ממקורה · זמן קריאת שמע</button><button id="lpx" aria-label="סיום">×</button></div>
 <div id="sunnote" class="float">כאן התנ״ך מופיע רק בצורתו. <a href="https://mytnk.d-zion.org/map" target="_blank" rel="noopener">הטקסט המלא — במפת התנ״ך שלי</a></div>
 
