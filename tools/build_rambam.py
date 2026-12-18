@@ -27,12 +27,13 @@ for f,order,cats in R:
       sugs.append({'t':('' if hag or ordp else 'הלכה '+fm.heNum(hi+1)+' · ')+' '.join(ws[:4]).rstrip('.:,')+'…','ix':ix})
     if not sugs: continue
     lab='נוסח ההגדה' if hag else 'פרק '+fm.heNum(ci+1)
-    chs.append({'name':lab,'tiles':[{'label':'','name':'','sugs':sugs}]})
-  # הלכות = לבנה מלאה; בתוכה הפרקים זה לצד זה (חטיבות), וההלכות שבהם בעמודות (משולם, 18.12.2026)
-  secs[-1]['trs'].append({'en':en,'he':he,'sd':book,'W':W,'chs':chs})
+    chs.append({'label':lab,'name':' '.join(clean(ch[0]).split()[:4]).rstrip('.:,')+'…' if ch and clean(ch[0]) else '','sugs':sugs})
+  # הלכות = לבנה אחת ברוחב החטיבה, והפרקים זורמים בעמודותיה — כל פרק אזור עם פוליגון ושם, הלכה = פסקה
+  # (כמו הטור והשו״ע; משולם 13:49 ״הרמב״ם לא מסודר טוב״ — כשכל פרק עמד בנפרד, ל׳ פרקי הלכות שבת הכתיבו לבנה רחבה ושטוחה)
+  secs[-1]['trs'].append({'en':en,'he':he,'sd':book,'W':W,'chs':[{'name':'','tiles':chs}]})
   print(book,'·',he,len(chs),'פרקים',len(W),'מילים',flush=True)
-nh=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs']) for s in secs for t in s['trs'])
-meta={'kind':'rambam','title':'משנה תורה לרמב״ם','chHead':'','short':'רמב״ם','hit':'ch','card':'label',
-  'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל הלכות אריח מלא; בתוכו אריח לכל פרק, וכל הלכה פסקה עם פוליגון.",
+nh=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs'][0]['tiles']) for s in secs for t in s['trs'])
+meta={'kind':'rambam','title':'משנה תורה לרמב״ם','chHead':'','short':'רמב״ם','hit':'tile','card':'label',
+  'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל הלכות לבנה אחת; הפרקים זורמים בה, כל פרק עם פוליגון ושם, וכל הלכה פסקה.",
   'source':'משנה תורה לרמב״ם — ויקיטקסט דרך ספריא (Wikisource Mishneh Torah), CC-BY-SA'}
-tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',6)),KM=1.0)  # פרקים קצרים: שורות של כמה פרקים, ולא שורה אחת של עמודות בודדות
+tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',1.6)))
