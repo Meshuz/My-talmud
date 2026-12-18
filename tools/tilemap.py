@@ -3,9 +3,9 @@
 #   חטיבות (סדר / ספר) זו לצד זו, כולן בגובה זהה, ולכן מספר העמודות שלהן משתנה;
 #   בכל חטיבה — אריח מלא לכל יחידה (מסכת / הלכות), כולם באותו רוחב (K עמודות טקסט), והגובה לפי גודל היחידה;
 #   בתוך היחידה — ״חטיבות פנימיות״ (פרקים) זו מתחת לזו, ברוחב היחידה;
-#   בתוך הפרק — אריח לכל משנה (או לכל פרק ברמב״ם), זה לצד זה בשורה, כולם בגובה השורה, ומספר העמודות של כל אריח
-#   לפי אורכו (המשנה והגמרא שאחריה); פרק עם הרבה אריחים — בכמה שורות;
-#   בתוך האריח — הפסקאות (סוגיות / הלכות) בעמודות.
+#   בתוך הפרק — הטקסט זורם ברציפות על פני כל העמודות, כמו מסכת במפת המשנה (משולם, 18.12.2026 11:06: ״תראה איזה יופי
+#   המשנה״ — האריחים הנפרדים נראו קרועים): גובה הפרק = הקטן ביותר שבו הכל נכנס ב-K עמודות, ולכן הפרק מלבן מלא;
+#   כל משנה (או פרק ברמב״ם) = אזור בזרימה שמתחיל בשורה חדשה, עם פוליגון ותווית; הפסקאות (סוגיות / הלכות) בתוכו.
 # אותו קלט כמו flowmap: secs=[{he, trs:[{en,he,sd,W,chs:[{name,head?,tiles:[{label,name,sugs:[{t,ix}]}]}]}]}]
 # אותו פלט (layout.json גרסה 2 + t/<en>.json), ובו גם x0/x1 לכל אריח, ופרק = מלבן ברוחב היחידה.
 import json,os,math,heapq
@@ -20,35 +20,24 @@ UGY=260      # רווח בין יחידות (מסכתות) בעמודה
 UGX=260      # רווח בין עמודות של יחידות
 SECG=600     # רווח בין חטיבות
 ROWPEN=900   # ״קנס״ לכל שורה נוספת בפרק: עדיף שכל משניות הפרק יעמדו זו לצד זו
-def prep(T):
-  W=T['W']
+def prep(T,K):
+  """כל פרק — טקסט רציף על פני K העמודות של המסכת, כמו מסכת במפת המשנה (משולם, 18.12.2026, 11:06: ״תראה איזה יופי המשנה״):
+  גובה הפרק = הגובה הקטן ביותר שבו כל הטקסט נכנס ב-K עמודות, ולכן כל העמודות מלאות כמעט עד הסוף;
+  משנה (אריח) ופסקה (סוגיה) מתחילות בשורה חדשה, והאריח הוא אזור בזרימה (פוליגון), לא מלבן נפרד."""
+  W=T['W']; T['hs']=[]
   for ch in T['chs']:
-    for t in ch['tiles']: t['ln']={BCW:[len(fm.wrap(W,s['ix'],BCW)) for s in t['sugs']]}
-def th(t,nc): return fm.tile_h(t,nc,BCW)
-def row_fit(ts,TW):
-  """אריחים בשורה אחת: כל אחד עמודה, ואז עמודה נוספת לגבוה ביותר כל עוד יש מקום. מחזיר (גובה, עמודות) או None"""
-  n=len(ts); used=n*P-CG+(n-1)*(TGX-CG)
-  if used>TW: return None
-  cols=[1]*n; h=[(-th(t,1),i) for i,t in enumerate(ts)]; heapq.heapify(h)
-  while used+P<=TW:
-    _,i=heapq.heappop(h); cols[i]+=1; used+=P; heapq.heappush(h,(-th(ts[i],cols[i]),i))
-  return max(th(t,c) for t,c in zip(ts,cols)),cols
-def band(ch,TW,ROWPEN=ROWPEN):
-  """פרק: חלוקת האריחים לשורות (רצופות) שממזערת את גובה הפרק"""
-  ts=ch['tiles']; n=len(ts); INF=float('inf'); D=[INF]*(n+1); Pv=[0]*(n+1); D[0]=0; R={}
-  for j in range(1,n+1):
-    for i in range(j-1,-1,-1):
-      f=row_fit(ts[i:j],TW)
-      if f is None: break
-      v=D[i]+TP+f[0]+(RGY+ROWPEN if i>0 else 0)
-      if v<D[j]: D[j]=v; Pv[j]=i; R[(i,j)]=f
-  rows=[]; j=n
-  while j>0: i=Pv[j]; rows.append((i,j,R[(i,j)])); j=i
-  rows=rows[::-1]
-  return sum(TP+f[0] for _,_,f in rows)+(len(rows)-1)*RGY,rows
-def unit(T,TW,rp=ROWPEN):
-  bs=[band(ch,TW,rp) for ch in T['chs']]
-  return sum(b[0] for b in bs)+(len(bs)-1)*BGY,bs
+    ls=[]
+    for t in ch['tiles']:
+      for s in t['sugs']: s['lines']=fm.wrap(W,s['ix'],BCW); ls.append(s['lines'])
+    ch['ls']=ls; tot=sum(len(x) for x in ls)
+    lo=1; hi=tot+2
+    while lo<hi:
+      m=(lo+hi)//2
+      if fm.place(ls,m*LH)<=K: hi=m
+      else: lo=m+1
+    ch['cap']=lo*LH; T['hs'].append(lo*LH)
+def unit(T,TW,rp=None):
+  return sum(T['hs'])+(len(T['hs'])-1)*BGY,None
 def cols_of(hs,HS):
   """יחידות החטיבה בעמודות (לפי הסדר, מלמעלה למטה) בגובה HS"""
   cols=[[]]; y=0
@@ -56,11 +45,12 @@ def cols_of(hs,HS):
     if cols[-1] and y+UGY+h>HS: cols.append([]); y=0
     y+=(UGY if cols[-1] else 0)+h; cols[-1].append(i)
   return cols
+K_=[16]
 def build(secs,OUT,meta,K=16,AR=1.6,log=print,rowpen=ROWPEN):
-  TW=K*P-CG
+  K_[0]=K; TW=K*P-CG
   for S in secs:
     for T in S['trs']:
-      prep(T); T['h'],T['bs']=unit(T,TW,rowpen)
+      prep(T,K); T['h'],T['bs']=unit(T,TW,rowpen)
   HS0=max(T['h'] for S in secs for T in S['trs']); tot=sum(T['h']*(TW+UGX) for S in secs for T in S['trs'])
   best=None
   for q in range(0,400):
@@ -88,40 +78,38 @@ def layout_unit(T,ux1,uy,TW,OUT):
   tr={'en':T['en'],'he':T['he'],'sd':T.get('sd',''),'x0':round(ux0),'x1':round(ux1),'y0':round(uy),'y1':round(uy+T['h']),'chs':[]}
   tr['parts']=[[tr['x0'],tr['x1'],tr['y0'],tr['y1']]]
   lines=[]; tags=[]; am=[]; hastg=any(w[3] for w in W); y=uy
-  for ch,(bh,rows) in zip(T['chs'],T['bs']):
-    c={'name':ch['name'],'x0':round(ux0),'x1':round(ux1),'y0':round(y),'y1':round(y+bh),'cw':BCW,'tiles':[]}
+  for ch in T['chs']:
+    cap=ch['cap']; c={'name':ch['name'],'x0':round(ux0),'x1':round(ux1),'y0':round(y),'y1':round(y+cap),'cw':BCW,'tiles':[]}
     if ch.get('head'): c['head']=ch['head']
-    ry=y
-    for ri,(i,j,(h,cols)) in enumerate(rows):
-      if ri: ry+=RGY
-      ts=ch['tiles'][i:j]; n=len(ts); used=sum(cols)*P-CG+(n-1)*(TGX-CG); gap=TGX+((TW-used)/(n-1) if n>1 else 0)
-      x=ux1
-      for t,nc in zip(ts,cols):
-        tw=nc*P-CG; cap=h
-        for s_ in t['sugs']: s_['lines']=fm.wrap(W,s_['ix'],BCW)
-        tl={'label':t['label'],'name':t['name'],'x0':round(x-tw),'x1':round(x),'y0':round(ry),'y1':round(ry+TP+h),'sugs':[]}
-        yb=ry+TP; col=[0]; sg=[{'t':s['t'],'segs':[]} for s in t['sugs']]; cx=x
-        def cb(k,yy,t=t,sg=sg,col=col,cx=cx,yb=yb):
-          if k=='col': col[0]+=1; return
-          si,li=k; s=t['sugs'][si]; x1=round(cx-col[0]*P); Y=round(yb+yy); sgs=sg[si]['segs']
-          if sgs and sgs[-1][0]==x1 and sgs[-1][1]+sgs[-1][2]*LH==Y: sgs[-1][2]+=1
-          else: sgs.append([x1,Y,1])
-          ix,wid=s['lines'][li]; li_=len(lines); lines.append(' '.join(W[q][0] for q in ix))
-          if hastg:
-            r=[]
-            for q in ix:
-              g_=W[q][3] or 'g'
-              if r and r[-1][0]==g_: r[-1][1]+=1
-              else: r.append([g_,1])
-            tags.append(''.join(f'{a}{b}' for a,b in r))
-          for qq,q in enumerate(ix):
-            if W[q][1]: am.append([li_,qq,W[q][1]])
-          if li==len(s['lines'])-1: sg[si]['lw']=round(wid)
-        nused=fm.place([s_['lines'] for s_ in t['sugs']],cap,cb)
-        assert nused<=nc,(T['en'],ch['name'],nused,nc)
-        tl['sugs']=sg; c['tiles'].append(tl); x-=tw+gap
-      ry+=TP+h
-    tr['chs'].append(c); y+=bh+BGY
+    flat=[]; tls=[]
+    for t in ch['tiles']:
+      tl={'label':t['label'],'name':t['name'],'sugs':[]}; tls.append(tl)
+      for s in t['sugs']: sg={'t':s['t'],'segs':[]}; tl['sugs'].append(sg); flat.append((s,sg))
+    col=[0]
+    def cb(k,yy):
+      if k=='col': col[0]+=1; return
+      si,li=k; s,sg=flat[si]; x1=round(ux1-col[0]*P); Y=round(y+yy); sgs=sg['segs']
+      if sgs and sgs[-1][0]==x1 and sgs[-1][1]+sgs[-1][2]*LH==Y: sgs[-1][2]+=1
+      else: sgs.append([x1,Y,1])
+      ix,wid=s['lines'][li]; li_=len(lines); lines.append(' '.join(W[q][0] for q in ix))
+      if hastg:
+        r=[]
+        for q in ix:
+          g_=W[q][3] or 'g'
+          if r and r[-1][0]==g_: r[-1][1]+=1
+          else: r.append([g_,1])
+        tags.append(''.join(f'{a}{b}' for a,b in r))
+      for qq,q in enumerate(ix):
+        if W[q][1]: am.append([li_,qq,W[q][1]])
+      if li==len(s['lines'])-1: sg['lw']=round(wid)
+    n=fm.place([s['lines'] for s,_ in flat],cap,cb)
+    assert n<=K_[0],(T['en'],ch['name'],n)
+    for tl in tls:
+      G=[g for sg in tl['sugs'] for g in sg['segs']]
+      tl['x0']=min(g[0] for g in G)-BCW; tl['x1']=max(g[0] for g in G)
+      tl['y0']=min(g[1] for g in G); tl['y1']=max(g[1]+g[2]*LH for g in G)
+      c['tiles'].append(tl)
+    tr['chs'].append(c); y+=cap+BGY
   tr['nl']=len(lines)
   out={'en':T['en'],'lines':lines,'am':am}
   if tags: out['tg']=tags

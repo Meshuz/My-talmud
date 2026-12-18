@@ -359,7 +359,7 @@ function layoutBavli(){
   RMB=TMAPS.find(B=>B.key==='rambam')||null;
 }
 function shiftTM(B,dx){ const mv=o=>{ o.x0+=dx; o.x1+=dx; };
-  mv(B); B.secs.forEach(mv); B.trs.forEach(T=>{ mv(T); T.parts.forEach(mv); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); }); }); }); }
+  mv(B); B.secs.forEach(mv); B.trs.forEach(T=>{ mv(T); T.parts.forEach(mv); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); TL.poly=undefined; tmTileGeo(TL); }); }); }); }
 function layoutTime(){
   const gapOf=(a,b)=>Math.round(Math.min(14000,Math.max(3000,2200+(b-a)*14)));
   /* התנ״ך — מימין למשנה, על קו הבסיס */
@@ -403,7 +403,7 @@ function drawRuler(){
   ctx.restore();
 }
 function layoutTM(L,ox,oy,dir){
-  const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',chHead:L.chHead||'',strip:L.strip||'',short:L.short||'',hit:L.hit||'ch',cardBy:L.card||'label',desc:L.desc||'',dir,x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
+  const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',chHead:L.chHead||'',strip:L.strip||'',short:L.short||'',hit:L.hit||'ch',cardBy:L.card||'label',desc:L.desc||'',dir,tiles:L.lay==='tiles',x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
   L.trs.forEach((t,ti)=>{ const T={B,en:t.en,he:t.he,ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
     /* מסכת ארוכה ממשיכה בשורה הבאה: כל חלק — מלבן משלו */
     T.parts=t.parts?t.parts.map(p=>({x0:p[0]+ox,x1:p[1]+ox,y0:p[2]+oy,y1:p[3]+oy})):[{x0:T.x0,x1:T.x1,y0:T.y0,y1:T.y1}];
@@ -413,7 +413,7 @@ function layoutTM(L,ox,oy,dir){
         tl.sugs.forEach(s=>{ const S={t:s.t,TL,lw:s.lw||C.cw,segs:[]};
           s.segs.forEach(g=>{ S.segs.push({x1:g[0]+ox,x0:g[0]+ox-C.cw,y0:g[1]+oy,y1:g[1]+oy+g[2]*LH,n:g[2],li,S}); li+=g[2]; });
           S.segs[S.segs.length-1].last=true; TL.sugs.push(S); });
-        C.tiles.push(TL); });
+        tmTileGeo(TL); C.tiles.push(TL); });
       T.chs.push(C); });
     T.nl=li; B.trs.push(T); });
   const med=a=>{ const s=[...a].sort((p,q)=>p-q); return s[s.length>>1]||1; };
@@ -484,6 +484,12 @@ function drawDafs(T,vx0,vx1,vy0,vy1,textOn){
     else { const t=daf?Math.max(1.5,2.4/k):Math.max(.8,1.2/k); ctx.fillRect(c.x0,L.y-t/2,X-c.x0,t); ctx.fillRect(X,L.y+LH-t/2,c.x1-X,t); ctx.fillRect(X-t/2,L.y,t,LH); }
     if(k*LH>=4){ ctx.fillStyle='#874A24'; ctx.font=(daf?'700 ':'600 ')+'9.5px Assistant,sans-serif'; ctx.fillText(amudHe2(a.d),c.x0-3,L.y+LH/2+1); } }
 }
+/* אריח בתוך הזרימה (tilemap, משולם 18.12.2026 11:06 — ״כמו המשנה״): העמודות שלו, מקום התווית (העמודות המלאות), והפוליגון */
+function tmTileGeo(TL){ const m=new Map(); for(const S of TL.sugs) for(const g of S.segs){ const c=m.get(g.x1); if(c){ c.y0=Math.min(c.y0,g.y0); c.y1=Math.max(c.y1,g.y1); } else m.set(g.x1,{x0:g.x0,x1:g.x1,y0:g.y0,y1:g.y1}); }
+  const cs=[...m.values()].sort((a,b)=>b.x1-a.x1); TL.cols=cs; if(!cs.length) return;
+  const mh=Math.max(...cs.map(c=>c.y1-c.y0)), full=cs.filter(c=>c.y1-c.y0>=mh*.8);
+  TL.lx0=Math.min(...full.map(c=>c.x0)); TL.lx1=Math.max(...full.map(c=>c.x1)); TL.ly0=Math.max(...full.map(c=>c.y0)); TL.ly1=Math.min(...full.map(c=>c.y1)); }
+function tilePoly(TL){ if(TL.poly!==undefined) return TL.poly; if(!TL.cols||!TL.cols.length) return TL.poly=null; return TL.poly=bavPoly({segs:TL.cols}); }
 function bavPoly(S){
   if(S.poly) return S.poly;
   const g=S.segs, p=3, h=CG/2-5, A=g[0], Z=g[g.length-1];
@@ -497,13 +503,13 @@ function bavLabels(){ for(const B of TMAPS) tmLabels(B); }
 function tmLabels(B){
   if(!B) return; const k=cam.k, rmb=B.kind==='rambam'&&B.trs.length===1;
   if(sx(B.x1)<0||sx(B.x0)>W||sy(B.y1)<0||sy(B.y0-400/k)>H) return;
-  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
-  let aSec=1-ramp(B.mTr*k,48,80), aTr=ramp(B.mTr*k,48,80)*(1-ramp(B.mCh*k,60,95)), aCh=ramp(B.mCh*k,60,95)*(1-ramp(B.mTile*k,60,95)),
+  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))), cA=B.tiles?30:60, cB=B.tiles?55:95;
+  let aSec=1-ramp(B.mTr*k,48,80), aTr=ramp(B.mTr*k,48,80)*(1-ramp(B.mCh*k,cA,cB)), aCh=ramp(B.mCh*k,cA,cB)*(1-ramp(B.mTile*k,60,95)),
         aTile=ramp(B.mTile*k,60,95)*(1-ramp(BCW*k,72,100)), aPol=ramp(BCW*k,72,100), aSug=aPol*(1-ramp(k*FS,5.6,7.4));
   /* ספר אחד (רמב״ם): בלי רמת חטיבות ומסכת — השם בכותרת, ומיד שמות ההלכות; שמות ההלכות הבודדות רק כשהעמודה רחבה דיה */
   if(rmb){ aSec=0; aTr=0; aCh=1-ramp(B.mTile*k,60,95); aSug=ramp(BCW*k,140,190)*(1-ramp(k*FS,5.6,7.4)); }
-  else if(B.noTile){ aCh=ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100)); aTile=0; aSug=aPol*(1-ramp(k*FS,5.6,7.4)); }
-  const aChN=rmb?aCh:ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100));   /* יחידה בלי שמות אריחים — שם הפרק נשאר עד הפוליגונים */
+  else if(B.noTile){ aCh=ramp(B.mCh*k,cA,cB)*(1-ramp(BCW*k,72,100)); aTile=0; aSug=aPol*(1-ramp(k*FS,5.6,7.4)); }
+  const aChN=rmb?aCh:ramp(B.mCh*k,cA,cB)*(1-ramp(BCW*k,72,100));   /* יחידה בלי שמות אריחים — שם הפרק נשאר עד הפוליגונים */
   const vx0=cam.x-W/2/k,vx1=cam.x+W/2/k,vy0=cam.y-H/2/k,vy1=cam.y+H/2/k;
   ctx.textAlign='center'; ctx.textBaseline='middle';
   { const a=rmb?1-ramp((B.y1-B.y0)*k,900,1600):1-ramp(B.mTr*k,30,80); if(a>0.01){ ctx.globalAlpha=a; const w=(B.x1-B.x0)*k, fs=Math.max(14,Math.min(46,w/12));
@@ -515,8 +521,8 @@ function tmLabels(B){
   const fitTxt=(t,w)=>{ if(ctx.measureText(t).width<=w) return t; let ws=t.replace(/…$/,'').split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w) ws.pop(); return ws.join(' ')+'…'; };
   if(aTr>0.01){ ctx.globalAlpha=aTr;
     for(const T of B.trs) if(!T.solo) for(const P of T.parts){ if(!bavVisible(P,vx0,vx1,vy0,vy1)) continue; const w=(P.x1-P.x0)*k, h=(P.y1-P.y0)*k; if(h<12) continue;
-      const fs=Math.max(11,Math.min(40,w/6,h*.45)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
-      halo(T.he,sx((P.x0+P.x1)/2),Math.min(Math.max(sy((P.y0+P.y1)/2),30),H-30),'#1E2125',true); }
+      const fs=Math.max(11,Math.min(44,w/5,h*.45)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
+      const yt=Math.max(sy(P.y0)+fs,90), yb=Math.min(sy(P.y1)-fs,H-150); halo(T.he,sx((P.x0+P.x1)/2),yt<yb?Math.min(Math.max(sy((P.y0+P.y1)/2),yt),yb):sy((P.y0+P.y1)/2),'#1E2125',true); }
     ctx.globalAlpha=1; }
   if(aCh>0.01||aChN>0.01){
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue; const a=T.noTile?aChN:aCh; if(a<=0.01) continue; ctx.globalAlpha=a;
@@ -528,8 +534,11 @@ function tmLabels(B){
   if(aTile>0.01){ ctx.globalAlpha=aTile;
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
       for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue;
-        for(const t of C.tiles){ if(t.y1<vy0||t.y0>vy1||t.x1<vx0||t.x0>vx1||!t.name) continue; const h=(t.y1-t.y0)*k, w=(t.x1-t.x0)*k; if(h<14||w<20) continue;
-          const X=sx((t.x0+t.x1)/2), Y=sy((t.y0+t.y1)/2), fs=Math.max(11,Math.min(26,w/6.5,h*.4));
+        for(const t of C.tiles){ if(t.y1<vy0||t.y0>vy1||t.x1<vx0||t.x0>vx1||!t.name) continue;
+          const P=tilePoly(t); if(P&&!rmb){ ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=1.2; ctx.strokeStyle='rgba(135,74,36,.34)'; ctx.fillStyle='rgba(135,74,36,.03)';
+            ctx.beginPath(); P.forEach((p,i)=>{ const X=sx(p[0]),Y=sy(p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+          const lx0=t.lx0??t.x0, lx1=t.lx1??t.x1, ly0=t.ly0??t.y0, ly1=t.ly1??t.y1, h=(ly1-ly0)*k, w=(lx1-lx0)*k; if(h<14||w<20) continue;
+          const X=sx((lx0+lx1)/2), Y=sy((ly0+ly1)/2), fs=Math.max(11,Math.min(26,w/6.5,h*.4));
           if(t.label){ ctx.font='600 '+Math.round(fs*.6)+'px Assistant,sans-serif'; halo(t.label,X,Y-fs*.8,'#874A24',true); }
           ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(t.name,w*.94),X,Y+fs*.2,'#1E2125',true); } } }
     ctx.globalAlpha=1; }
@@ -572,7 +581,7 @@ document.getElementById('blayers').onclick=e=>{ const b=e.target.closest('[data-
 function bavAt(wx,wy){ for(const B of TMAPS){ const r=tmAt(B,wx,wy); if(r) return r; } return null; }
 function tmAt(B,wx,wy){ if(!B||wx<B.x0-60||wx>B.x1+60||wy<B.y0-60||wy>B.y1+60) return null;
   const T=B.trs.find(t=>t.parts.some(p=>wx>=p.x0-60&&wx<=p.x1+60&&wy>=p.y0-60&&wy<=p.y1+60)); if(!T) return {};
-  const C=T.chs.find(c=>wx>=c.x0-CG&&wx<=c.x1+CG&&wy>=c.y0-60&&wy<=c.y1+60)||null; const TL=C&&C.tiles.find(t=>wy>=t.y0-20&&wy<=t.y1+20&&wx>=t.x0-CG&&wx<=t.x1+CG)||null;
+  const C=T.chs.find(c=>wx>=c.x0-CG&&wx<=c.x1+CG&&wy>=c.y0-60&&wy<=c.y1+60)||null; const TL=C&&(C.tiles.find(t=>(t.cols||[]).some(c=>wx>=c.x0-CG/2&&wx<=c.x1+CG/2&&wy>=c.y0-6&&wy<=c.y1+6))||C.tiles.find(t=>wy>=t.y0-20&&wy<=t.y1+20&&wx>=t.x0-CG&&wx<=t.x1+CG))||null;
   let S=null,g=null,L=null;
   if(TL) for(const s of TL.sugs){ const z=s.segs.find(z=>wx>=z.x0-8&&wx<=z.x1+CG*.6&&wy>=z.y0&&wy<z.y1); if(z){ S=s; g=z; break; } }
   if(g&&T.lines) L=T.lines[g.li+Math.floor((wy-g.y0)/LH)];
