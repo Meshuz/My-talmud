@@ -138,7 +138,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const FS=13, LH=20, CW=380, CG=36, SG=110, TH=58, CHH=26, MG=5, TG=70;
 let TILE_NC=6;
 const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
-let ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
+let HPTS=null,ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
 let cam={x:0,y:0,k:.02}, W=0,H=0,dpr=1, need=true;
 let layer='none', sage=null, hits=null, ghits=null, sel=null, slayer='none';
 const INK2='#4a4f56'; const SC=s=>layer==='seder'?SEDER_COLORS[s]:INK2;
@@ -346,7 +346,6 @@ function shade(v){ /* 0..1 → נחושת */ const a=[243,226,210],b=[176,106,59
   return '#'+[0,1,2].map(i=>Math.round(p[i]+(q[i]-p[i])*f).toString(16).padStart(2,'0')).join(''); }
 function mishColor(mm){
   const t=TR[mm.ti], c=mm.ci+1;
-  if(hits) return hits.has(mm.idx)?'#B06A3B':null;
   switch(layer){
     case 'kind': return KINDS[mm.kind][1];
     case 'sage': return sage&&mm.sg.includes(sage)?'#874A24':null;
@@ -385,7 +384,7 @@ function draw(){
     ctx.fillStyle='#F7F4ED'; ctx.fillRect(X0,Y0,Wd,Hd);
  }
   /* גושי משניות בצבע השכבה */
-  const dimOthers=!!hits||layer==='sage';
+  const dimOthers=layer==='sage';
   for(const mm of MISH){
     const col=mishColor(mm);
     for(const g of mm.segs){
@@ -435,6 +434,11 @@ function draw(){
   /* בחירה */
   if(sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
 
+  /* תוצאות החיפוש: נקודה על כל מילה שנמצאה */
+  if(HPTS){ const r=Math.max(3.6/k,1.2);
+    for(const p of HPTS){ if(p.x<vx0-r||p.x>vx1+r||p.y<vy0-r||p.y>vy1+r) continue;
+      if(textOn){ ctx.fillStyle='rgba(176,106,59,.20)'; ctx.fillRect(p.x-p.w/2-2,p.y-LH/2+1,p.w+4,LH-2); }
+      else { ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.2832); ctx.fillStyle='#B06A3B'; ctx.fill(); ctx.lineWidth=Math.max(1.2/k,.4); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.stroke(); } } }
   /* ---------- שכבת מסך: תוויות ---------- */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -511,9 +515,8 @@ function drawSug(vx0,vx1,vy0,vy1,greek,textOn,fade){
         if(L.amud){ ctx.fillStyle='rgba(30,33,37,.35)'; ctx.fillRect(c.x0-30,L.y,30,1);
           if(k*LH>=4){ ctx.fillStyle='#5a2e12'; ctx.font='600 11px Assistant,sans-serif'; ctx.textAlign='left'; ctx.fillText(amudHe(L.amud),c.x0-36+0,L.y+LH/2+1); ctx.textAlign='right'; } }
         if(L.stepStart&&k*LH>=4){ ctx.fillStyle=stepColor(st)||'#874A24'; ctx.font='700 11px Assistant,sans-serif'; ctx.fillText(String(L.si+1),c.x1+22,L.y+LH/2+1); }
-        if(textOn){ if(gh){ ctx.fillStyle='rgba(176,106,59,.22)'; ctx.fillRect(c.x1-L.w-3,L.y+1,L.w+6,LH-2); }
-          ctx.font=FONT; ctx.fillStyle=(ghits&&!gh)?'#8a8f96':'#1E2125'; ctx.fillText(L.t,c.x1,L.y+LH/2+1); }
-        if(fade>0||(gh&&!textOn)){ ctx.fillStyle=gh?rgba('#B06A3B',textOn?.9*fade:.9):rgba('#3B3F45',.38*fade); ctx.fillRect(c.x1-L.w,L.y+LH*.33,L.w,LH*.36); }
+        if(textOn){ ctx.font=FONT; ctx.fillStyle='#1E2125'; ctx.fillText(L.t,c.x1,L.y+LH/2+1); }
+        if(fade>0){ ctx.fillStyle=rgba('#3B3F45',.38*fade); ctx.fillRect(c.x1-L.w,L.y+LH*.33,L.w,LH*.36); }
       }
     }
   }
@@ -573,6 +576,23 @@ function halo(txt,x,y,col,light){ ctx.lineWidth=light?3:4; ctx.strokeStyle=light
 /* שם הפרק: השם המסורתי (מילות הפתיחה) או מן הטבלה, ונושא הפרק אם ידוע */
 function chName(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return (n&&n[0])||firstWords(ch.first.plain); }
 function chTopic(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return n&&n[1]||''; }
+/* מיקום כל מופע של מחרוזת החיפוש ברמת המילה (בעולם): מרכז המילה בשורה */
+let MCX=null,MSP=0;
+function linePts(t,q,x1,y,out){
+  if(!MCX){ MCX=document.createElement('canvas').getContext('2d'); MCX.font=FONT; MSP=MCX.measureText(' ').width; }
+  const ws=t.split(' '), pl=ws.map(plainHe), joined=pl.join(' ');
+  let j=joined.indexOf(q); if(j<0) return 0;
+  const st=[], xs=[], wd=[]; let p=0,x=0; ws.forEach((w,i)=>{ st.push(p); p+=pl[i].length+1; const v=MCX.measureText(w).width; xs.push(x); wd.push(v); x+=v+MSP; });
+  let n=0, last=-1;
+  while(j>=0){ let i=st.length-1; while(i>0&&st[i]>j) i--;
+    if(i!==last){ out.push({x:x1-xs[i]-wd[i]/2,y,w:wd[i]}); n++; last=i; }
+    j=joined.indexOf(q,j+q.length); }
+  return n; }
+function hitPoints(q){ const out=[], got=new Set();
+  for(const L of LINES){ if(!hits.has(L.m.idx)) continue; if(linePts(L.t,q,COLS[L.c].x1,L.y+LH/2,out)) got.add(L.m.idx); }
+  for(const mm of MISH){ if(hits.has(mm.idx)&&!got.has(mm.idx)){ const L=LINES.find(z=>z.m===mm&&z.first); if(L) out.push({x:COLS[L.c].x1-L.w/2,y:L.y+LH/2,w:L.w}); } }
+  for(const {g,L} of GLINES) linePts(L.t,q,g.cols[L.c].x1,L.y+LH/2,out);
+  return out; }
 function firstWords(p){ return p.split(/\s+/).slice(0,2).join(' ').replace(/[.,:;]+$/,''); }
 function loop(){ if(need) draw(); requestAnimationFrame(loop); }
 
@@ -759,11 +779,12 @@ const q=document.getElementById('q'), res=document.getElementById('results');
 let qt=null;
 q.addEventListener('input',()=>{ clearTimeout(qt); qt=setTimeout(search,220); });
 q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ clearTimeout(qt); search(); } });
-function clearSearch(){ hits=null; ghits=null; res.classList.remove('on'); res.innerHTML=''; }
+function clearSearch(){ hits=null; ghits=null; HPTS=null; res.classList.remove('on'); res.innerHTML=''; }
 function search(){
   const s=plainHe(q.value.trim()); if(s.length<2){ clearSearch(); need=true; return; }
   const list=MISH.filter(m=>m.plain.includes(s)); hits=new Set(list.map(m=>m.idx)); need=true;
   const gl=GLINES.filter(x=>x.L.plain.includes(s)); ghits=new Set(gl.map(x=>x.L));
+  HPTS=hitPoints(s);
   const gsrc=[]; const seen=new Set(); gl.forEach(x=>{ const key=x.g.sg.id+':'+x.L.li; if(!seen.has(key)){ seen.add(key); gsrc.push(x); } });
   document.getElementById('panel').classList.remove('shut');
   res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${gsrc.length?` ו־<b>${gsrc.length}</b> קטעי גמרא בסוגיות`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
