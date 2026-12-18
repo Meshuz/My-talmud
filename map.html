@@ -135,7 +135,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <script>
 {
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-const FS=13, LH=20, CW=380, CG=36, SG=260, TH=58, CHH=26, MG=5, TG=70;
+const FS=13, LH=20, CW=380, CG=36, SG=110, TH=58, CHH=26, MG=5, TG=70;
 let TILE_NC=6;
 const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
 let ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
@@ -321,7 +321,7 @@ function layoutSun(){
   const sun={books:[],cols:[]};
   let xr=0, sec=-1, y=0, h=0;
   B.forEach(([he,sc,slugB,chs])=>{
-    if(sc!==sec){ if(sec>=0) xr+=TWd+SG; sec=sc; y=0; }
+    if(sc!==sec){ if(sec>=0) xr+=TWd+260; sec=sc; y=0; }
     const bars=[]; chs.forEach((wn,ci)=>{ const n=Math.max(1,Math.round(wn/WPL)); for(let i=0;i<n;i++) bars.push({w:i===n-1?Math.min(CW,CW*Math.max(.25,wn/WPL-(n-1))):CW,gap:i===n-1}); });
     const tot=bars.reduce((a,x)=>a+LH+(x.gap?MG:0),0), cap=Math.ceil(tot/NC)+LH*2;
     const bk={he,sec:sc,slug:slugB,words:chs.reduce((a,b)=>a+b,0),nch:chs.length,x1:-xr,y0:y,hy:y,cols:[]};
@@ -374,7 +374,7 @@ function draw(){
   for(let s=0;s<6;s++){
     const ts=TR.filter(t=>t.s===s); if(!ts.length) continue;
     const x0=ts[0].x0-CG, x1=ts[0].x1+CG, y1=Math.max(...ts.map(t=>t.y1));
-    ctx.fillStyle=layer==='seder'?rgba(SEDER_COLORS[s],.10):'rgba(30,33,37,.035)'; ctx.fillRect(x0,-120,x1-x0,y1+170);
+    if(layer==='seder'){ ctx.fillStyle=rgba(SEDER_COLORS[s],.10); ctx.fillRect(x0,-120,x1-x0,y1+170); }
   }
   const textOn=k*FS>=6.2, greek=k*LH>=2.4;
   const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
@@ -399,11 +399,10 @@ function draw(){
   ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.direction='rtl';
   for(const t of TR){
     if(t.x1<vx0||t.x0>vx1||t.hy>vy1||t.hy+TH<vy0) continue;
-    if(k*30<6){ ctx.fillStyle=rgba(SC(t.s),layer==='seder'?.55:.18); ctx.fillRect(t.x0,t.hy+TH-12,t.x1-t.x0,3/k>4?4:3/k); continue; }
+    if(k*30<6) continue;
     const hc=layer==='seder'?SEDER_COLORS[t.s]:'#1E2125';
     ctx.fillStyle=hc; ctx.font='600 30px "Noto Serif Hebrew",serif'; ctx.fillText('מסכת '+t.he,t.x1,t.hy+TH/2+1);
     ctx.fillStyle='#6b6458'; ctx.font='15px Assistant,sans-serif'; ctx.textAlign='left'; ctx.fillText(t.ch.length+' פרקים · '+t.nM+' משניות',t.x0,t.hy+TH/2+2); ctx.textAlign='right';
-    ctx.fillStyle=rgba(hc,.35); ctx.fillRect(t.x0,t.hy+TH-8,t.x1-t.x0,1.5);
   }
   if(k*13>=7) for(const ch of CHAPS){
     const c=COLS[ch.hc]; if(c.x1<vx0||c.x0>vx1||ch.hy>vy1||ch.hy+CHH<vy0) continue;
