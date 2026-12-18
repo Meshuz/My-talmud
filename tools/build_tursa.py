@@ -46,7 +46,7 @@ for code,phe,pen in PARTS:
     groups.append([a,0,n['heTitle']]); groups[-1][1]=len(text)
   for i in range(len(groups)-1): groups[i][1]=groups[i+1][0]-1   # סימן שאינו בשום ״הלכות״ — לקודמות
   groups[0][0]=1
-  S={'he':phe,'trs':[]}
+  S={'he':phe,'trs':[]}; HL=[]
   for gi,(a,b,gh) in enumerate(groups):
     W=[]; sims=[]
     for si in range(a,min(b,len(text))+1):
@@ -60,26 +60,35 @@ for code,phe,pen in PARTS:
       if not sugs: continue
       if KIND=='tur': sugs=fm.merge_sugs(sugs)
       nm=names[si-1] if si-1<len(names) else ''
-      sims.append({'si':si,'n':sum(len(s['ix']) for s in sugs),'tile':{'label':'סימן '+fm.heNum(si),'name':nm,'sugs':sugs}})
+      sims.append({'label':'סימן '+fm.heNum(si),'name':nm,'sugs':sugs})
     if not sims: continue
-    nsim+=len(sims)
-    # קבוצות סימנים (״פרקים״) של כ-CHW מילים, מאוזנות
-    tot=sum(x['n'] for x in sims); k=max(1,round(tot/CHW)); chs=[]; cur=[]; acc=0; done=0
-    for x in sims:
-      cur.append(x); acc+=x['n']
-      if len(chs)<k-1 and acc>=(tot-done)/(k-len(chs)):
-        chs.append(cur); done+=acc; cur=[]; acc=0
-    if cur: chs.append(cur)
-    def rng(c): return ('סימן '+fm.heNum(c[0]['si'])) if len(c)==1 else ('סימנים '+fm.heNum(c[0]['si'])+'–'+fm.heNum(c[-1]['si']))
-    S['trs'].append({'en':('Tur_' if KIND=='tur' else 'SA_')+code+'_%02d'%(gi+1),'he':gh,'sd':phe,'W':W,
-      'chs':[{'name':'','tiles':[x['tile'] for c in chs for x in c]}]})   # הלכות = לבנה אחת, הסימנים זורמים בעמודותיה (משולם 13:20: ״כמו התלמוד״)
-    print(phe,'·',gh,len(sims),'סימנים',len(chs),'קבוצות',len(W),'מילים',flush=True)
+    nsim+=len(sims); HL.append({'he':gh,'W':W,'sims':sims})
+  # לבנים כמו מסכתות הבבלי (משולם 14:35–14:36 ״ממש לא מסודר״: ששים הלכות זו מעל זו נתנו רצועות שטוחות):
+  # הלכות סמוכות מצטרפות ללבנה אחת (כ-NB לבנים בחלק, לפי מספר המילים); בתוך הלבנה כל הלכות = פרק עם מסגרת ושם,
+  # וכל סימן = אזור עם פוליגון ושם. הלכות גדולות עומדות לבדן.
+  tot=sum(len(h['W']) for h in HL); NB=min(len(HL),int(os.environ.get('NB',9))); bricks=[]; cur=[]; acc=0; done=0
+  for h in HL:
+    if cur and len(bricks)<NB-1 and acc+len(h['W'])/2>(tot-done)/(NB-len(bricks)):
+      bricks.append(cur); done+=acc; cur=[]; acc=0
+    cur.append(h); acc+=len(h['W'])
+  if cur: bricks.append(cur)
+  short=lambda t:t.replace('הלכות ','',1)
+  for bi,br in enumerate(bricks):
+    W=[]; chs=[]
+    for h in br:
+      off=len(W); W+=h['W']
+      for t in h['sims']:
+        for sg in t['sugs']: sg['ix']=[i+off for i in sg['ix']]
+      chs.append({'name':h['he'],'tiles':h['sims']})
+    he=br[0]['he'] if len(br)==1 else br[0]['he']+' – '+short(br[-1]['he'])
+    S['trs'].append({'en':('Tur_' if KIND=='tur' else 'SA_')+code+'_%02d'%(bi+1),'he':he,'sd':phe,'W':W,'chs':chs})
+    print(phe,'·',he,len(br),'הלכות',sum(len(h['sims']) for h in br),'סימנים',len(W),'מילים',flush=True)
   secs.append(S)
 title='ארבעה טורים' if KIND=='tur' else 'שולחן ערוך'
 src=('ארבעה טורים — דפוס וילנא תרפ״ג (ספריא; הספרייה הלאומית), נחלת הכלל' if KIND=='tur' else
      'שולחן ערוך עם הגהות הרמ״א — או״ח: מגיני ארץ, למברג תרנ״ג; יו״ד: אשלי רברבי, למברג תרמ״ח; אה״ע: אפי רברבי, למברג תרמ״ו; חו״מ: למברג תרנ״ח (ספריא; הספרייה הלאומית), נחלת הכלל')
-nh=sum(len(s['trs']) for s in secs)
+nh=sum(len(t['chs']) for s in secs for t in s['trs'])
 meta={'kind':'rambam','key':KIND,'title':title,'chHead':'','short':'טור' if KIND=='tur' else 'שו״ע','hit':'tile','card':'name',
-  'desc':f"ארבעה חלקים, {nh} הלכות, {nsim} סימנים. כל חלק חטיבה; בכל הלכות — קבוצות סימנים בעמודות בגובה אחיד, כל סימן אריח עם שמו"+(", וכל סעיף פסקה." if KIND=='sa' else ", וכל פסקה במהדורה פסקה."),
+  'desc':f"ארבעה חלקים, {nh} הלכות, {nsim} סימנים. כל חלק חטיבה; הלכות סמוכות בלבנה אחת, כל הלכות פרק עם מסגרת, כל סימן אזור עם שמו"+(", וכל סעיף פסקה." if KIND=='sa' else ", וכל פסקה במהדורה פסקה."),
   'source':src}
 tilemap.build(secs,OUT,meta,K=8,AR=float(os.environ.get('AR',1.6)))

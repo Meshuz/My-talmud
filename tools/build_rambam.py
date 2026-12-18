@@ -36,4 +36,5 @@ nh=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs'][0]['tiles']) for s in 
 meta={'kind':'rambam','title':'משנה תורה לרמב״ם','chHead':'','short':'רמב״ם','hit':'tile','card':'label',
   'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל הלכות לבנה אחת; הפרקים זורמים בה, כל פרק עם פוליגון ושם, וכל הלכה פסקה.",
   'source':'משנה תורה לרמב״ם — ויקיטקסט דרך ספריא (Wikisource Mishneh Torah), CC-BY-SA'}
+tilemap.SECG=240; tilemap.UGY=140   # רווחים צרים יותר (משולם 14:33: ״אפשר לצמצם רווחים בין הטקסטים״) — החטיבות כאן צרות
 tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',1.6)))
