@@ -87,7 +87,7 @@ def build(secs,Ht):
   W,fs=width(secs,Ht); xr=W; out=[]; lines=[]
   for s,f in zip(secs,fs):
     nc,cw=f[2],f[3]; P=cw+CG; tw=nc*P-CG
-    c={'name':s['he'],'x0':round(xr-tw),'x1':round(xr),'nc':nc,'cw':cw,'tiles':[]}
+    c={'name':s['he'],'head':s.get('head',''),'x0':round(xr-tw),'x1':round(xr),'nc':nc,'cw':cw,'tiles':[]}
     nt=len(s['tiles']); exH=Ht-s['H'](nc,cw); gy=BTG+(min(exH/(nt-1),LH*3) if nt>1 else 0); ty=0
     for t in s['tiles']:
       ls=[wrap(p['words'],cw) for p in t['paras']]

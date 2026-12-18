@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>התלמוד שלי · My Talmud</title>
-<meta name="claude:search" content="התלמוד שלי: דף בית למפת המשנה והגמרא, מקבילה להתנ״ך שלי. כל ששת סדרי המשנה כמפת טקסט עם שכבות, ובמרחב סביבם שבע סוגיות מן הבבלי, גם הן כמפות טקסט של נוסח הגמרא. מפת התנ״ך עומדת רחוק יותר, כמו שמש. עיצוב נייר בהיר בשפת ציון עם צבע לכל סדר.">
+<meta name="claude:search" content="התלמוד שלי: דף בית למפת המשנה והגמרא, מקבילה להתנ״ך שלי. כל ששת סדרי המשנה כמפת טקסט עם שכבות, ולצדם, לפי ציר הזמן, התלמוד הבבלי, הרמב״ם, הטור והשולחן ערוך, ומפת התנ״ך. עיצוב נייר בהיר בשפת ציון עם צבע לכל סדר.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@300;400;500&display=swap" rel="stylesheet">
@@ -53,26 +53,26 @@ footer{border-top:1px solid var(--rule);padding:26px 0 40px;font-size:14px;color
 <body>
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><img src="assets/talmud-mark.svg" alt="" width="24" height="24"><span class="wm">התלמוד שלי</span><span class="tag">מבית ציון</span></a>
-  <nav><a href="map.html">המפה</a><a href="map.html#s-meeimatai">הסוגיות</a><a href="https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa">התנ״ך שלי</a></nav>
+  <nav><a href="map.html">המפה</a><a href="map.html#bavli">הבבלי</a><a href="map.html#learn-shema">הלכה ממקורה</a><a href="https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa">התנ״ך שלי</a></nav>
 </div></header>
 <main class="wrap">
   <section class="hero">
-    <h1>התלמוד שלי<span>ששה סדרים על מפה אחת, והגמרא במרחב סביבם</span></h1>
-    <p class="lead">כמו מפת התנ״ך, גם כאן הטקסט עצמו הוא המפה: כל 4,192 המשניות פרוסות ברצף, מזרעים ועד טהרות, ואפשר להתקרב עד המילה. מתרחקים מן המשנה ורואים סביבה, במרחק, סוגיות מן הבבלי, וגם הן מפות טקסט של נוסח הגמרא עצמו. ומפת התנ״ך עומדת רחוק יותר, כמו שמש שהכול סובב סביבה.</p>
-    <div class="cta"><a class="btn primary" href="map.html">לפתוח את המפה</a><a class="btn" href="map.html#s-meeimatai">לסוגיה הראשונה</a></div>
+    <h1>התלמוד שלי<span>מן התנ״ך ועד השולחן ערוך, על מפה אחת</span></h1>
+    <p class="lead">כמו מפת התנ״ך, גם כאן הטקסט עצמו הוא המפה: כל 4,192 המשניות פרוסות ברצף, מזרעים ועד טהרות, ואפשר להתקרב עד המילה. מתרחקים מן המשנה ורואים את כל התורה שבעל פה לפי סדר הדורות: מימין התנ״ך, אחריו המשנה, התלמוד הבבלי כולו, משנה תורה לרמב״ם, הטור והשולחן ערוך — וסרגל של לוחות זמנים מתחתם.</p>
+    <div class="cta"><a class="btn primary" href="map.html">לפתוח את המפה</a><a class="btn" href="map.html#learn-shema">הלכה ממקורה: זמן קריאת שמע</a></div>
   </section>
   <section class="mapsec" aria-label="ששת הסדרים">
     <div class="mini" id="mini"></div>
-    <p class="peek" id="peek">גובה כל מסכת לפי מספר המשניות בה. הנקודה מסמנת מסכת שיש לה סוגיה על המפה.</p>
+    <p class="peek" id="peek">גובה כל מסכת לפי מספר המשניות בה. הנקודה מסמנת מסכת שיש עליה תלמוד בבלי.</p>
   </section>
   <section class="two">
     <a class="card a" href="map.html"><span class="ct">המשנה</span><span>63 מסכתות, 525 פרקים ו־4,192 משניות כטקסט רציף. שכבות לסוג המשנה, לחכמים, לבבלי ולירושלמי, להיקף הגמרא ולנושאים, וחיפוש בכל המשנה.</span><span class="go">לפתוח את המפה ←</span></a>
-    <a class="card b" href="map.html#s-meeimatai"><span class="ct">הסוגיות</span><span>שבע סוגיות מן הבבלי, ממאימתי ועד תנורו של עכנאי, כל אחת כמפת טקסט של הגמרא עצמה, מול המשנה שעליה היא נשענת. כל שלב בסוגיה צבוע לפי סוגו, ותקציר קצר מלווה אותו.</span><span class="go">לקרוא סוגיה ←</span></a>
+    <a class="card b" href="map.html#learn-shema"><span class="ct">הלכה ממקורה</span><span>כרטיס לימוד: זמן קריאת שמע, מן הפסוק ״ובשכבך ובקומך״, דרך המשנה, הגמרא, הרמב״ם והטור, ועד השולחן ערוך. כל שלב במפה שלו, וקו מוביל ביניהם.</span><span class="go">ללכת בדרך ←</span></a>
   </section>
   <section class="three">
     <div><b>6</b><h3>סדרים, טור אחר טור</h3><p>כל סדר מתחיל טור חדש בצבע משלו, וכל מסכת ופרק מסומנים בתוך הטקסט.</p></div>
     <div><b>6</b><h3>שכבות על אותו טקסט</h3><p>מחלוקת, מעשה ומקרא; רבי עקיבא, רבי מאיר ועוד; איפה יש גמרא וכמה ממנה.</p></div>
-    <div><b>7</b><h3>סוגיות במרחב</h3><p>שבע מפות טקסט של גמרא, מעל מפת המשנה ומתחתיה. בהמשך תבוא מפה שלמה של התלמוד, בבלי וירושלמי.</p></div>
+    <div><b>6</b><h3>מפות לפי הדורות</h3><p>תנ״ך, משנה, בבלי, רמב״ם, טור ושולחן ערוך — כל אחד מפת טקסט, זה לצד זה לפי זמנו, עם סרגל התקופות.</p></div>
   </section>
 </main>
 <footer><div class="wrap">התלמוד שלי מבית ציון. נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. נוסח הגמרא: ויקיטקסט, דרך ספריא, ברישיון CC-BY-SA. תקצירי השלבים בסוגיות בניסוח שלנו.</div></footer>
@@ -80,11 +80,10 @@ footer{border-top:1px solid var(--rule);padding:26px 0 40px;font-size:14px;color
 <script>
 {
 const T=[["Berakhot","ברכות",0,9,57],["Peah","פאה",0,8,69],["Demai","דמאי",0,7,53],["Kilayim","כלאים",0,9,77],["Sheviit","שביעית",0,10,89],["Terumot","תרומות",0,11,101],["Maasrot","מעשרות",0,5,40],["Maaser Sheni","מעשר שני",0,5,57],["Challah","חלה",0,4,38],["Orlah","ערלה",0,3,35],["Bikkurim","ביכורים",0,4,39],["Shabbat","שבת",1,24,139],["Eruvin","עירובין",1,10,96],["Pesachim","פסחים",1,10,89],["Shekalim","שקלים",1,8,52],["Yoma","יומא",1,8,61],["Sukkah","סוכה",1,5,53],["Beitzah","ביצה",1,5,42],["Rosh Hashanah","ראש השנה",1,4,35],["Taanit","תענית",1,4,34],["Megillah","מגילה",1,4,33],["Moed Katan","מועד קטן",1,3,24],["Chagigah","חגיגה",1,3,23],["Yevamot","יבמות",2,16,128],["Ketubot","כתובות",2,13,111],["Nedarim","נדרים",2,11,90],["Nazir","נזיר",2,9,60],["Sotah","סוטה",2,9,67],["Gittin","גיטין",2,9,75],["Kiddushin","קידושין",2,4,47],["Bava Kamma","בבא קמא",3,10,79],["Bava Metzia","בבא מציעא",3,10,101],["Bava Batra","בבא בתרא",3,10,86],["Sanhedrin","סנהדרין",3,11,71],["Makkot","מכות",3,3,34],["Shevuot","שבועות",3,8,62],["Eduyot","עדיות",3,8,74],["Avodah Zarah","עבודה זרה",3,5,50],["Pirkei Avot","אבות",3,6,108],["Horayot","הוריות",3,3,20],["Zevachim","זבחים",4,14,101],["Menachot","מנחות",4,13,93],["Chullin","חולין",4,12,74],["Bekhorot","בכורות",4,9,73],["Arakhin","ערכין",4,9,50],["Temurah","תמורה",4,7,35],["Keritot","כריתות",4,6,43],["Meilah","מעילה",4,6,38],["Tamid","תמיד",4,7,34],["Middot","מדות",4,5,34],["Kinnim","קינים",4,3,15],["Kelim","כלים",5,30,254],["Oholot","אהלות",5,18,134],["Negaim","נגעים",5,14,115],["Parah","פרה",5,12,96],["Tahorot","טהרות",5,10,92],["Mikvaot","מקואות",5,10,71],["Niddah","נדה",5,10,79],["Makhshirin","מכשירין",5,6,54],["Zavim","זבים",5,5,32],["Tevul Yom","טבול יום",5,4,26],["Yadayim","ידים",5,4,22],["Oktzim","עוקצים",5,3,28]];
-const SUGT=new Set(['Berakhot','Shabbat','Pesachim','Gittin','Kiddushin','Bava Kamma','Bava Metzia']);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tot=SEDER_NAMES.map((_,s)=>T.filter(t=>t[2]===s).reduce((a,t)=>a+t[4],0));
 document.getElementById('mini').innerHTML=SEDER_NAMES.map((n,s)=>`<div class="sd" style="flex:1"><h3 style="color:${SEDER_COLORS[s]}">${n}</h3><div class="bl">${
-  T.filter(t=>t[2]===s).map((t,i)=>`<a class="tr${t[4]/tot[s]<.045?' tiny':''}" href="map.html#m-${slug(t[0])}-1-1" style="flex-grow:${t[4]};background:${SEDER_COLORS[s]};opacity:${i%2?.82:1}" data-i="${T.indexOf(t)}"><span>${esc(t[1])}</span>${SUGT.has(t[0])?'<i class="mn"></i>':''}</a>`).join('')}</div></div>`).join('');
+  T.filter(t=>t[2]===s).map((t,i)=>`<a class="tr${t[4]/tot[s]<.045?' tiny':''}" href="map.html#m-${slug(t[0])}-1-1" style="flex-grow:${t[4]};background:${SEDER_COLORS[s]};opacity:${i%2?.82:1}" data-i="${T.indexOf(t)}"><span>${esc(t[1])}</span>${BAVLI[t[0]]?'<i class="mn"></i>':''}</a>`).join('')}</div></div>`).join('');
 const peek=document.getElementById('peek'), base=peek.textContent;
 const show=e=>{ const a=e.target.closest('[data-i]'); if(!a) return; const t=T[+a.dataset.i];
   peek.textContent=`מסכת ${t[1]} · סדר ${SEDER_NAMES[t[2]]} · ${t[3]} פרקים, ${t[4]} משניות${BAVLI[t[0]]?' · גמרא בבלי':''}`; };
