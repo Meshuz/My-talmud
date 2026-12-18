@@ -5,7 +5,7 @@
 # נוסח: Sefer HaMitzvot, Warsaw 1883 (ספריא; הספרייה הלאומית), נחלת הכלל.
 import json,re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import flowmap as fm
+import flowmap as fm, tilemap
 SRC,OUT=sys.argv[1:3]
 def clean(s): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',s)).strip()
 def shm_section(path):
@@ -27,6 +27,7 @@ def shm_section(path):
     sg=words(sh,W); sg[0]['t']=clean(sh[0]).rstrip(':. ')[:60]; sg[0]['hard']=True
     chs.append({'name':'שורש '+fm.heNum(i+1),'tiles':[{'label':'','name':'','sugs':fm.merge_sugs(sg)}]})
   chs.append({'name':'פתיחה למניין','tiles':[{'label':'','name':'','sugs':words(t['Introduction to the counting of the Mitzvot'],W)}]})
+  chs=[{'name':'','tiles':[{'label':'','name':c['name'],'sugs':c['tiles'][0]['sugs']} for c in chs]}]   # הקדמה והשורשים — זרימה אחת, כל שורש אזור עם שם (13:20: ״כמו התלמוד״)
   trs.append({'en':'ShM_Intro','he':'הקדמה והשורשים','sd':'ספר המצוות','W':W,'chs':chs})
   for key,he,en,tail in [('Positive Commandments','מצוות עשה','ShM_Positive','Conclusion for Positive Commandments'),('Negative Commandments','מצוות לא תעשה','ShM_Negative',None)]:
     W=[]; ms=[]
@@ -56,4 +57,4 @@ secs=shm_section(SRC)
 meta={'kind':'rambam','key':'shm','title':'ספר המצוות לרמב״ם','chHead':'','short':'ספר המצוות','hit':'sug','card':'label',
   'desc':"הקדמה וארבעה עשר שורשים, 248 מצוות עשה ו־365 מצוות לא תעשה. כל מצווה פסקה עם מספרה ותחילת הגדרתה.",
   'source':'ספר המצוות לרמב״ם — דפוס ורשה תרמ״ג (ספריא; הספרייה הלאומית), נחלת הכלל'}
-fm.build(secs,OUT,meta,range(int(os.environ.get('HA',800)),int(os.environ.get('HB',3400))+1,100),float(os.environ.get('AR',1.6)))
+tilemap.build(secs,OUT,meta,K=8,AR=float(os.environ.get('AR',1.6)))

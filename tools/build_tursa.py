@@ -10,7 +10,7 @@
 #   יורה דעה: אשלי רברבי, למברג תרמ״ח; אבן העזר: אפי רברבי, למברג תרמ״ו; חושן משפט: למברג תרנ״ח. לא תורת אמת 363 (CC-BY-NC).
 import json,re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import flowmap as fm
+import flowmap as fm, tilemap
 KIND,OUT=sys.argv[1:3]
 CHW=int(os.environ.get('CHW',3500))
 PARTS=[('OC','אורח חיים','Orach Chayim'),('YD','יורה דעה',"Yoreh De'ah"),('EH','אבן העזר','Even HaEzer'),('CM','חושן משפט','Choshen Mishpat')]
@@ -72,7 +72,7 @@ for code,phe,pen in PARTS:
     if cur: chs.append(cur)
     def rng(c): return ('סימן '+fm.heNum(c[0]['si'])) if len(c)==1 else ('סימנים '+fm.heNum(c[0]['si'])+'–'+fm.heNum(c[-1]['si']))
     S['trs'].append({'en':('Tur_' if KIND=='tur' else 'SA_')+code+'_%02d'%(gi+1),'he':gh,'sd':phe,'W':W,
-      'chs':[{'name':rng(c),'tiles':[x['tile'] for x in c]} for c in chs]})
+      'chs':[{'name':'','tiles':[x['tile'] for c in chs for x in c]}]})   # הלכות = לבנה אחת, הסימנים זורמים בעמודותיה (משולם 13:20: ״כמו התלמוד״)
     print(phe,'·',gh,len(sims),'סימנים',len(chs),'קבוצות',len(W),'מילים',flush=True)
   secs.append(S)
 title='ארבעה טורים' if KIND=='tur' else 'שולחן ערוך'
@@ -82,4 +82,4 @@ nh=sum(len(s['trs']) for s in secs)
 meta={'kind':'rambam','key':KIND,'title':title,'chHead':'','short':'טור' if KIND=='tur' else 'שו״ע','hit':'tile','card':'name',
   'desc':f"ארבעה חלקים, {nh} הלכות, {nsim} סימנים. כל חלק חטיבה; בכל הלכות — קבוצות סימנים בעמודות בגובה אחיד, כל סימן אריח עם שמו"+(", וכל סעיף פסקה." if KIND=='sa' else ", וכל פסקה במהדורה פסקה."),
   'source':src}
-fm.build(secs,OUT,meta,range(int(os.environ.get('HA',1200)),int(os.environ.get('HB',3400))+1,100),float(os.environ.get('AR',1.6)))
+tilemap.build(secs,OUT,meta,K=8,AR=float(os.environ.get('AR',1.6)))

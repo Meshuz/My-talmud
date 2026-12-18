@@ -79,10 +79,10 @@ def build(secs,OUT,meta,K=16,AR=1.6,log=print,rowpen=None,KM=None):
     ws=[sec_w(S,HS) for S in secs]
     if any(w is None for w in ws): return None
     return ws
-  hmin=max(sec_h(S,max(min_tw(T) for T in S['trs'])*8) for S in secs)
+  hmin=max(sec_h(S,int(math.ceil(max(max(min_tw(T) for T in S['trs'])*8,40000)/20)*20)) for S in secs)
   hmax=max(sec_h(S,int(math.ceil(max(min_tw(T) for T in S['trs'])/20)*20)) for S in secs)
   lo,hi=hmin,hmax; best=None
-  for _ in range(14):
+  for _ in range(18):
     HS=(lo*hi)**.5; ws=widths(HS)
     if ws is None: lo=HS; continue
     Wt=sum(ws)+(len(ws)-1)*SECG; ar=Wt/HS; best=(HS,ws,Wt,ar) if best is None or abs(math.log(ar/AR))<abs(math.log(best[3]/AR)) else best
