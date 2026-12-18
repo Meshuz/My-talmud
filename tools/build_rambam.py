@@ -31,7 +31,7 @@ tm.prep(secs)
 Ht=tm.choose_height(secs,1.6)
 W,chs,lines=tm.build(secs,Ht)
 os.makedirs(os.path.join(OUT,'t'),exist_ok=True)
-L={'v':1,'kind':'rambam','title':'משנה תורה לרמב״ם','W':W,'H':Ht,'LH':tm.LH,'CG':tm.CG,'BCW':tm.BCW,
+L={'v':1,'kind':'rambam','chHead':'הלכות','strip':'הלכות ','short':'רמב״ם · ספר זמנים','hit':'ch','card':'label','desc':f"{len(secs)} הלכות, {sum(len(x['tiles']) for x in secs)} פרקים: "+' · '.join(x['he'].replace('הלכות ','') for x in secs)+'. כל הלכות חטיבה, כל פרק אריח, וכל הלכה פסקה.','title':'משנה תורה לרמב״ם','W':W,'H':Ht,'LH':tm.LH,'CG':tm.CG,'BCW':tm.BCW,
    'source':'משנה תורה לרמב״ם — ויקיטקסט דרך ספריא (Wikisource Mishneh Torah), CC-BY-SA',
    'secs':[{'he':'ספר זמנים','x0':0,'x1':W}],
    'trs':[{'en':'Zmanim','he':'ספר זמנים','sd':'','x0':0,'x1':W,'y0':0,'y1':Ht,'chs':chs,'nl':len(lines)}]}

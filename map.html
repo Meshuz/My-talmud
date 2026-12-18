@@ -175,7 +175,7 @@ Promise.all([
   getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
   getJSON('data/sugyot.json'),
   getJSON('data/bavli/layout.json'),
-  fetch('data/rambam/layout.json').then(r=>r.ok?r.json():null).catch(()=>null),
+  Promise.all(['rambam','tur','sa'].map(k=>fetch('data/'+k+'/layout.json').then(r=>r.ok?r.json():null).catch(()=>null))),
   getJSON('data/tanakh.json'),
   fetch('data/chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
   document.fonts.load(FONT,'אבג').catch(()=>{})
@@ -282,7 +282,7 @@ function layout(){
   layoutBavli();
   layoutSun();
   WB={x0:Math.min(0,...SUG.map(g=>g.x0)),x1:Math.max(WW,...SUG.map(g=>g.x1)),y0:Math.min(-200,...SUG.map(g=>g.y0)),y1:Math.max(WH,...SUG.map(g=>g.y1))};
-  WB.all={x0:Math.min(WB.x0,BAV.x0,RMB?RMB.x0:0),x1:Math.max(SUN.x1,BAV.x1),y0:Math.min(WB.y0,SUN.y0,BAV.y0),y1:Math.max(WB.y1,SUN.y1)};
+  WB.all={x0:Math.min(WB.x0,BAV.x0,...TMAPS.map(B=>B.x0)),x1:Math.max(SUN.x1,BAV.x1),y0:Math.min(WB.y0,SUN.y0,BAV.y0),y1:Math.max(WB.y1,SUN.y1)};
 }
 
 /* ---------- סוגיות הגמרא: כל סוגיה היא מפת טקסט משלה, במרחב סביב מפת המשנה ---------- */
@@ -348,10 +348,13 @@ function layoutBavli(){
   const L=BV_DATA, gap=Math.round(Math.max(3000,WH*.35));
   BAV=layoutTM(L,Math.round(WW/2-L.W/2),-gap-L.H,'data/bavli/'); TMAPS=[BAV];
   /* משנה תורה לרמב״ם, ספר זמנים — משמאל למשנה, במרחק (משולם, 18.12.2026) */
-  if(RM_DATA){ const R=RM_DATA, x1=Math.min(0,...SUG.map(g=>g.x0))-gap; RMB=layoutTM(R,x1-R.W,Math.round(WH/2-R.H/2),'data/rambam/'); TMAPS.push(RMB); }
+  /* ואחריו, עוד שמאלה: טור אורח חיים ושולחן ערוך אורח חיים */
+  let x1=Math.min(0,...SUG.map(g=>g.x0))-gap;
+  ['rambam','tur','sa'].forEach((k,i)=>{ const R=RM_DATA&&RM_DATA[i]; if(!R) return; const B=layoutTM(R,x1-R.W,Math.round(WH/2-R.H/2),'data/'+k+'/'); B.key=k; TMAPS.push(B); x1=B.x0-gap*.6; });
+  RMB=TMAPS.find(B=>B.key==='rambam')||null;
 }
 function layoutTM(L,ox,oy,dir){
-  const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',dir,x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
+  const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',chHead:L.chHead||'',strip:L.strip||'',short:L.short||'',hit:L.hit||'ch',cardBy:L.card||'label',desc:L.desc||'',dir,x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
   L.trs.forEach((t,ti)=>{ const T={B,en:t.en,he:t.he,ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
     let li=0;
     t.chs.forEach((c,ci)=>{ const C={name:c.name,ci,T,cw:c.cw||BCW,x0:c.x0+ox,x1:c.x1+ox,y0:T.y0,y1:T.y1,tiles:[]};
@@ -460,8 +463,8 @@ function tmLabels(B){
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
       for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue; const w=(C.x1-C.x0)*k, X=sx((C.x0+C.x1)/2), Y=Math.min(Math.max(sy((T.y0+T.y1)/2),50),H-40);
         const fs=Math.max(10,Math.min(26,w/5.5,(T.y1-T.y0)*k*.2)); if(fs<10.5&&w<40) continue;
-        ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(rmb?C.name.replace(/^הלכות /,''):C.name,w*.95),X,Y,'#1E2125',true);
-        ctx.font='600 '+Math.max(8,Math.round(fs*.55))+'px Assistant,sans-serif'; halo(rmb?'הלכות':T.he+' · פרק '+heNum(C.ci+1),X,Y-fs*.95,'#874A24',true); } }
+        ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(rmb&&B.strip&&C.name.startsWith(B.strip)?C.name.slice(B.strip.length):C.name,w*.95),X,Y,'#1E2125',true);
+        ctx.font='600 '+Math.max(8,Math.round(fs*.55))+'px Assistant,sans-serif'; halo(rmb?B.chHead:T.he+' · פרק '+heNum(C.ci+1),X,Y-fs*.95,'#874A24',true); } }
     ctx.globalAlpha=1; }
   if(aTile>0.01){ ctx.globalAlpha=aTile;
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
@@ -532,12 +535,12 @@ function openBav(h,B0){
 function openRmb(h,B){
   if(!h||!h.T){ const T=B.trs[0];
     card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)}</div><h2>${esc(T.he)}</h2>
-     <p class="note">${T.chs.length} הלכות, ${T.chs.reduce((a,C)=>a+C.tiles.length,0)} פרקים: ${T.chs.map(C=>esc(C.name.replace(/^הלכות /,''))).join(' · ')}. כל הלכות חטיבה, כל פרק אריח, וכל הלכה פסקה. מתקרבים כדי לקרוא.</p>
+     <p class="note">${esc(B.desc)} מתקרבים כדי לקרוא.</p>
      <p class="note">${esc(B.source)}</p>`;
     card.classList.add('on'); card.querySelector('.x').onclick=closeCard; return; }
   const {T,C,TL,S,L}=h;
   card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)} · ${esc(T.he)}</div>
-   <h2>${C?esc(C.name)+(TL?' · '+esc(TL.label):''):esc(T.he)}</h2>
+   <h2>${C?(B.cardBy==='name'&&TL?esc(TL.name):esc(C.name)+(TL?' · '+esc(TL.label):'')):esc(T.he)}</h2>
    ${S?`<div class="ref">${esc(S.t)}</div>`:''}
    ${L?`<div class="txt">${esc(L.t)}</div>`:''}
    <p class="note">${esc(B.source)}</p>`;
@@ -1014,7 +1017,7 @@ function renderSugList(){
   const tn=SG_DATA.types;
   document.getElementById('moons').innerHTML=
    `<button class="moonrow" id="tobav"><span><b>התלמוד הבבלי — כל המסכתות</b>37 מסכתות בארבע חטיבות: זרעים ומועד, נשים, נזיקין, קדשים וטהרות</span></button>`+
-   (RMB?`<button class="moonrow" id="tormb"><span><b>משנה תורה לרמב״ם — ספר זמנים</b>עשר הלכות: שבת, עירובין, שביתת עשור, יום טוב, חמץ ומצה, שופר סוכה ולולב, שקלים, קידוש החודש, תעניות, מגילה וחנוכה</span></button>`:'')+
+   TMAPS.filter(B=>B.key).map(B=>`<button class="moonrow" data-tm="${B.key}"><span><b>${esc(B.title)} — ${esc(B.trs[0].he)}</b>${esc(B.desc.split('. ')[0])}</span></button>`).join('')+
    `<button class="moonrow" id="tober"><span><b>מסכת ברכות</b>עם שכבות המקורות (תנ״ך, משנה, תוספתא, ברייתא, גמרא) והדפים</span></button>`+
    SUG.map((g,i)=>`<button class="moonrow" data-i="${i}"><span><b>${esc(g.sg.title)}</b>${esc(TR[g.ti].he)} ${esc(g.sg.daf)} · על משנה ${esc(refOf(g.mm))}</span></button>`).join('')+
    `<button class="moonrow" id="tosun"><span><b>מפת התנ״ך שלי</b>השמש, רחוק יותר מימין</span></button>`;
@@ -1022,7 +1025,7 @@ function renderSugList(){
 document.getElementById('moons').onclick=e=>{
   if(e.target.closest('#tosun')){ fitAll(); openSun(null); return; }
   if(e.target.closest('#tober')){ flyToBav(BAV.ber); openBav({T:BAV.ber}); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
-  if(e.target.closest('#tormb')){ flyToBav(RMB); openBav(null,RMB); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
+  { const tb=e.target.closest('[data-tm]'); if(tb){ const B=TMAPS.find(b=>b.key===tb.dataset.tm); flyToBav(B); openBav(null,B); if(W<700) document.getElementById('panel').classList.add('shut'); return; } }
   if(e.target.closest('#tobav')){ flyToBav(); openBav(null); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   const b=e.target.closest('[data-i]'); if(!b) return; const g=SUG[+b.dataset.i]; openSug(g); flyToSug(g); if(W<700) document.getElementById('panel').classList.add('shut'); };
 
@@ -1045,9 +1048,9 @@ function search(){
   HPTS=hitPoints(s); const bl=TMAPS.flatMap(B=>B.trs.flatMap(T=>T.lines?T.lines.filter(L=>L.plain.includes(s)):[]));
   const gsrc=[]; const seen=new Set(); gl.forEach(x=>{ const key=x.g.sg.id+':'+x.L.li; if(!seen.has(key)){ seen.add(key); gsrc.push(x); } });
   document.getElementById('panel').classList.remove('shut');
-  res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${gsrc.length?` ו־<b>${gsrc.length}</b> קטעי גמרא בסוגיות`:''}${bl.length?` ו־<b>${bl.length}</b> שורות ב${esc(TMAPS.flatMap(B=>B.trs.filter(T=>T.lines).map(T=>B.kind==='rambam'?'רמב״ם '+T.he:T.he)).join(', '))}`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
+  res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${gsrc.length?` ו־<b>${gsrc.length}</b> קטעי גמרא בסוגיות`:''}${bl.length?` ו־<b>${bl.length}</b> שורות ב${esc(TMAPS.flatMap(B=>B.trs.filter(T=>T.lines).map(T=>B.short||T.he)).join(', '))}`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
     bl.slice(0,60).map(L=>{ const p=L.plain, j=p.indexOf(s), a=Math.max(0,j-28); const d=L.d;
-      return `<button class="hit" data-bl="${TMAPS.indexOf(L.T.B)}:${L.T.ti}:${L.idx}"><b>${L.T.B.kind==='rambam'?esc(L.C.name)+' '+esc(L.TL.label):esc(L.T.he)+' '+(d?esc(amudHe2(d)):'')}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
+      return `<button class="hit" data-bl="${TMAPS.indexOf(L.T.B)}:${L.T.ti}:${L.idx}"><b>${L.T.B.kind==='rambam'?esc(L.T.B.short)+' · '+(L.T.B.hit==='sug'?esc(L.S.t):esc(L.C.name)+' '+esc(L.TL.label)):esc(L.T.he)+' '+(d?esc(amudHe2(d)):'')}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
     gsrc.map((x,i)=>{ const p=x.L.plain, j=p.indexOf(s), a=Math.max(0,j-28);
       return `<button class="hit" data-gl="${GLINES.indexOf(x)}"><b>גמרא · ${esc(x.g.sg.title)}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
     list.slice(0,150).map(m=>{ const i=m.plain.indexOf(s), a=Math.max(0,i-28);
@@ -1064,7 +1067,7 @@ function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h==='meeimatai'||h==='s-meeimatai'||h==='berakhot'){ flyToBav(BAV.ber); openBav({T:BAV.ber}); return true; }
   if(h==='bavli'){ flyToBav(); openBav(null); return true; }
-  if((h==='rambam'||h==='zmanim')&&RMB){ flyToBav(RMB); openBav(null,RMB); return true; }
+  { const k={rambam:'rambam',zmanim:'rambam',tur:'tur',sa:'sa','shulchan-aruch':'sa'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
   const bm=h.match(/^b-([a-z-]+)$/); const bt=bm&&BAV.trs.find(t=>slug(t.en)===bm[1]); if(bt){ flyToBav(bt); openBav({T:bt}); return true; }
   const sm=h.match(/^(?:s-)?([a-z]+)(?:-(\d+))?$/); const g0=sm&&SUG.find(g=>g.sg.id===sm[1]); if(g0){ const g=g0;
     if(sm[2]&&g.sg.steps[+sm[2]-1]) openStep(g,+sm[2]-1,true); else { openSug(g); flyToSug(g); } return true; }
@@ -1079,7 +1082,7 @@ function boot(){
   layout();
   DMAX=Math.max(...TR.filter(t=>BAVLI[t.en]).map(dens));
   resize(); fit(); renderLayers(); renderSLayers(); renderBLayers(); renderSugList(); renderNav();
-  setTimeout(()=>{ bavLoad(BAV.ber); if(RMB) bavLoad(RMB.trs[0]); },1500);   /* ברכות — לחיפוש ולשכבות */
+  setTimeout(()=>{ bavLoad(BAV.ber); TMAPS.forEach((B,i)=>{ if(B.key) setTimeout(()=>bavLoad(B.trs[0]),800*i); }); },1500);   /* ברכות — לחיפוש ולשכבות */
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
   fromHash();
