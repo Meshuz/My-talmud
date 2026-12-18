@@ -164,7 +164,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <div class="lsec"><div class="lgh">מבט על המשנה</div><div class="lrows" id="layers" role="radiogroup" aria-label="מבט על המשנה"></div><div id="lextra"></div></div>
   <div class="lsec"><div class="lmain">שכבות על המפה</div>
     <div class="lgh">תלמוד בבלי</div><div class="lrows" id="blayers"></div><div id="blx"></div>
-    <div class="lgh">הלכה — רמב״ם, טור ושולחן ערוך</div><div class="lrows" id="hlayers"></div><div id="hlx"></div></div>
+    <div class="lgh">הירושלמי וההלכה — רמב״ם, טור ושולחן ערוך</div><div class="lrows" id="hlayers"></div><div id="hlx"></div></div>
 </div>
 <div id="dbar" class="float" aria-label="ציר העומק"></div>
 <div id="zoom" class="float">
@@ -203,7 +203,7 @@ const bar=document.querySelector('#bar i'), lmsg=document.getElementById('lmsg')
 Promise.all([
   getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
   getJSON('data/bavli/layout.json'),
-  Promise.all(['rambam','tur','sa'].map(k=>fetch('data/'+k+'/layout.json').then(r=>r.ok?r.json():null).catch(()=>null))),
+  Promise.all(['yer','rambam','tur','sa'].map(k=>fetch('data/'+k+'/layout.json').then(r=>r.ok?r.json():null).catch(()=>null))),
   getJSON('data/tanakh.json'),
   fetch('data/chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
   document.fonts.load(FONT,'אבג').catch(()=>{})
@@ -323,7 +323,7 @@ const BCW=250;
 const BSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],s:['תוספתא','#2f7f86'],b:['ברייתא','#c9962e'],g:['גמרא',null]};
 const amudHe2=d=>heNum(parseInt(d))+(d.slice(-1)==='a'?' ע״א':' ע״ב');
 const HSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],l:['תלמוד','#6d3b57'],r:['רמב״ם','#2f7f86'],u:['טור','#c9962e'],h:['הגהות הרמ״א','#7a5a9e'],g:['לשון המחבר',null]};
-const HNOTE='תיוג חישובי ומקורב: רצף של 6+ מילים (בתנ״ך 4+) שמופיע גם במקור קודם — פסוק, משנה, בבלי, רמב״ם, טור. בשולחן ערוך הגהות הרמ״א מסומנות לפי ״הגה״ שבדפוס. שינויי נוסח קטנים ופרפרזות לא נתפסים.';
+const HNOTE='תיוג חישובי ומקורב: רצף של 6+ מילים (בתנ״ך 4+) שמופיע גם במקור קודם — פסוק, משנה, בבלי, רמב״ם, טור. בירושלמי — המשנה שבראש כל הלכה ופסוקים. בשולחן ערוך הגהות הרמ״א מסומנות לפי ״הגה״ שבדפוס. שינויי נוסח קטנים ופרפרזות לא נתפסים.';
 let hsrc=false;
 const BNOTE='תיוג המקורות חישובי, בכל המסכתות: תנ״ך — לפי ציוני המקור והשוואה לפסוק; משנה — המשנה שבסוגיה וציטוטים של 5+ מילים; תוספתא — ברייתא שיש בה 5+ מילים רצופות מן התוספתא; ברייתא — לפי לשונות הפתיחה (תנו רבנן, תניא…), גבולות משוערים.';
 /* ---------- סידור המפות על הקנבס לפי ציר הזמן (משולם, 18.12.2026) ----------
@@ -341,6 +341,7 @@ const ERAS=[
 /* כל מפה: השנים שהיא מייצגת על הסרגל (מימין = מוקדם) */
 const WORKS={sun:{he:'התנ״ך',y0:2448,y1:3448,note:'ממתן תורה עד סוף הנבואה'},
   mishna:{he:'המשנה',y0:3448,y1:3950,note:'מאנשי כנסת הגדולה עד חתימת המשנה בידי רבי'},
+  yer:{he:'התלמוד הירושלמי',y0:3980,y1:4120,note:'מרבי יוחנן עד חתימתו בארץ ישראל'},
   bavli:{he:'התלמוד הבבלי',y0:3980,y1:4260,note:'מרב ושמואל עד רבינא ורב אשי'},
   rambam:{he:'משנה תורה לרמב״ם',y0:4928,y1:4940,note:'נכתב בשנים ד׳תתקכ״ח–ד׳תתק״מ'},
   tur:{he:'ארבעה טורים',y0:5070,y1:5100,note:'רבי יעקב בן הרא״ש'},
@@ -348,7 +349,8 @@ const WORKS={sun:{he:'התנ״ך',y0:2448,y1:3448,note:'ממתן תורה עד �
 let TLINE=[];   /* נקודות עיגון: [שנה, x] */
 function layoutBavli(){
   const L=BV_DATA; BAV=layoutTM(L,0,WH-L.H,'data/bavli/'); BAV.key='bavli'; TMAPS=[BAV];
-  ['rambam','tur','sa'].forEach((k,i)=>{ const R=RM_DATA&&RM_DATA[i]; if(!R) return; const B=layoutTM(R,0,WH-R.H,'data/'+k+'/'); B.key=k; TMAPS.push(B); });
+  /* הירושלמי לפני הבבלי (סדר הדורות, מימין לשמאל); אחריהם הרמב״ם, הטור והשולחן ערוך */
+  ['yer','rambam','tur','sa'].forEach((k,i)=>{ const R=RM_DATA&&RM_DATA[i]; if(!R) return; const B=layoutTM(R,0,WH-R.H,'data/'+k+'/'); B.key=k; if(k==='yer') TMAPS.unshift(B); else TMAPS.push(B); });
   RMB=TMAPS.find(B=>B.key==='rambam')||null;
 }
 function shiftTM(B,dx){ const mv=o=>{ o.x0+=dx; o.x1+=dx; };
@@ -361,7 +363,7 @@ function layoutTime(){
   TLINE=[[WORKS.sun.y0,S.x1],[WORKS.sun.y1,S.x0],[WORKS.mishna.y0,WW],[WORKS.mishna.y1,0]];
   let x=0, prev=WORKS.mishna;
   for(const B of TMAPS){ const w=WORKS[B.key]; if(!w) continue; const x1=x-gapOf(prev.y1,w.y0); shiftTM(B,x1-B.x1); B.work=w;
-    TLINE.push([w.y0,B.x1],[w.y1,B.x0]); x=B.x0; prev=w; }
+    const ly=TLINE[TLINE.length-1][0]; TLINE.push([Math.max(w.y0,ly),B.x1],[Math.max(w.y1,ly+1),B.x0]); x=B.x0; prev=w; }   /* תקופות חופפות (הירושלמי והבבלי): הסרגל ממשיך מסוף הקודמת */
 }
 function yearX(y){ const T=TLINE; if(y<=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(y<=T[i][0]){ const [a,xa]=T[i-1],[b,xb]=T[i]; return b===a?xb:xa+(xb-xa)*(y-a)/(b-a); } return T[T.length-1][1]-(y-T[T.length-1][0])*14; }
 function xYear(x){ const T=TLINE; for(let i=1;i<T.length;i++){ const [a,xa]=T[i-1],[b,xb]=T[i]; if(x<=xa&&x>=xb) return xa===xb?a:a+(b-a)*(xa-x)/(xa-xb); } return x>T[0][1]?T[0][0]:T[T.length-1][0]+(T[T.length-1][1]-x)/14; }
@@ -412,7 +414,9 @@ function layoutTM(L,ox,oy,dir){
   const med=a=>{ const s=[...a].sort((p,q)=>p-q); return s[s.length>>1]||1; };
   B.mTr=med(B.trs.flatMap(t=>t.parts.map(p=>p.y1-p.y0))); B.mCh=med(B.trs.flatMap(t=>t.chs.map(c=>c.x1-c.x0)));
   B.mTile=med(B.trs.flatMap(t=>t.chs.flatMap(c=>c.tiles.map(x=>x.y1-x.y0))));
-  B.ber=B.trs.find(t=>t.en==='Berakhot');
+  B.ber=B.kind==='bavli'?B.trs.find(t=>t.en==='Berakhot'):null;
+  B.tal=B.kind==='bavli'||B.kind==='yer';   /* תלמוד: הפרק ממוספר בתוך המסכת */
+  B.noTile=B.trs.every(t=>t.chs.every(c=>c.tiles.every(x=>!x.name)));   /* הרמב״ם: אריח אחד לכל פרק, בלי שם */
   return B;
 }
 /* טעינת הטקסט של מסכת, ובניית השורות */
@@ -441,7 +445,7 @@ function drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade){
   const k=cam.k, src=blayer==='src';
   for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
     /* שכבות המקורות והדפים — בכל מסכת בבבלי (משולם, 18.12.2026); הטקסט נטען כשהמסכת גדולה דיה על המסך */
-    const isB=B.kind==='bavli', lsrc=(src&&isB)||(hsrc&&B.kind==='rambam'), SRC=isB?BSRC:HSRC;
+    const isB=B.kind==='bavli', lsrc=(src&&isB)||(hsrc&&!isB), SRC=isB?BSRC:HSRC;
     if((textOn||(((isB&&(src||bdaf))||lsrc)&&(T.x1-T.x0)*k>160))&&!T.lines) bavLoad(T);
     const useL=T.lines&&(textOn||lsrc);
     if(textOn&&useL){ ctx.font=FONT; }
@@ -483,13 +487,14 @@ function bavPoly(S){
 /* תוויות לפי זום: חטיבות (סדרים) → מסכתות → פרקים → משניות → סוגיות (פוליגון ושם) → הטקסט */
 function bavLabels(){ for(const B of TMAPS) tmLabels(B); }
 function tmLabels(B){
-  if(!B) return; const k=cam.k, rmb=B.kind==='rambam';
+  if(!B) return; const k=cam.k, rmb=B.kind==='rambam'&&B.trs.length===1;
   if(sx(B.x1)<0||sx(B.x0)>W||sy(B.y1)<0||sy(B.y0-400/k)>H) return;
   const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
   let aSec=1-ramp(B.mTr*k,48,80), aTr=ramp(B.mTr*k,48,80)*(1-ramp(B.mCh*k,60,95)), aCh=ramp(B.mCh*k,60,95)*(1-ramp(B.mTile*k,60,95)),
         aTile=ramp(B.mTile*k,60,95)*(1-ramp(BCW*k,72,100)), aPol=ramp(BCW*k,72,100), aSug=aPol*(1-ramp(k*FS,5.6,7.4));
   /* ספר אחד (רמב״ם): בלי רמת חטיבות ומסכת — השם בכותרת, ומיד שמות ההלכות; שמות ההלכות הבודדות רק כשהעמודה רחבה דיה */
   if(rmb){ aSec=0; aTr=0; aCh=1-ramp(B.mTile*k,60,95); aSug=ramp(BCW*k,140,190)*(1-ramp(k*FS,5.6,7.4)); }
+  else if(B.noTile){ aCh=ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100)); aTile=0; aSug=aPol*ramp(BCW*k,140,190)*(1-ramp(k*FS,5.6,7.4)); }
   const vx0=cam.x-W/2/k,vx1=cam.x+W/2/k,vy0=cam.y-H/2/k,vy1=cam.y+H/2/k;
   ctx.textAlign='center'; ctx.textBaseline='middle';
   { const a=rmb?1-ramp((B.y1-B.y0)*k,900,1600):1-ramp(B.mTr*k,30,80); if(a>0.01){ ctx.globalAlpha=a; const w=(B.x1-B.x0)*k, fs=Math.max(14,Math.min(46,w/12));
@@ -509,12 +514,12 @@ function tmLabels(B){
       for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1||C.y1<vy0||C.y0>vy1) continue; const w=(C.x1-C.x0)*k, X=sx((C.x0+C.x1)/2), Y=Math.min(Math.max(sy((C.y0+C.y1)/2),50),H-40);
         const fs=Math.max(10,Math.min(26,w/5.5,(C.y1-C.y0)*k*.2)); if(fs<10.5&&w<40) continue;
         ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(rmb&&B.strip&&C.name.startsWith(B.strip)?C.name.slice(B.strip.length):C.name,w*.95),X,Y,'#1E2125',true);
-        ctx.font='600 '+Math.max(8,Math.round(fs*.55))+'px Assistant,sans-serif'; halo(rmb?(C.head||B.chHead):T.he+' · פרק '+heNum(C.ci+1),X,Y-fs*.95,'#874A24',true); } }
+        ctx.font='600 '+Math.max(8,Math.round(fs*.55))+'px Assistant,sans-serif'; halo(rmb?(C.head||B.chHead):B.tal?T.he+' · פרק '+heNum(C.ci+1):T.he,X,Y-fs*.95,'#874A24',true); } }
     ctx.globalAlpha=1; }
   if(aTile>0.01){ ctx.globalAlpha=aTile;
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
       for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue;
-        for(const t of C.tiles){ if(t.y1<vy0||t.y0>vy1) continue; const h=(t.y1-t.y0)*k, w=(t.x1-t.x0)*k; if(h<14||w<20) continue;
+        for(const t of C.tiles){ if(t.y1<vy0||t.y0>vy1||!t.name) continue; const h=(t.y1-t.y0)*k, w=(t.x1-t.x0)*k; if(h<14||w<20) continue;
           const X=sx((t.x0+t.x1)/2), Y=sy((t.y0+t.y1)/2), fs=Math.max(11,Math.min(26,w/6.5,h*.4));
           if(t.label){ ctx.font='600 '+Math.round(fs*.6)+'px Assistant,sans-serif'; halo(t.label,X,Y-fs*.8,'#874A24',true); }
           ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(t.name,w*.94),X,Y+fs*.2,'#1E2125',true); } } }
@@ -531,7 +536,7 @@ function tmLabels(B){
       for(const S of vis){ const g=S.segs.reduce((a,b)=>b.y1-b.y0>a.y1-a.y0?b:a), w=(g.x1-g.x0)*k, h=(g.y1-g.y0)*k;
         const X=sx((g.x0+g.x1)/2), Y=sy((g.y0+g.y1)/2); if(X<-w||X>W+w||Y<-40||Y>H+40||h<20) continue;
         const fs=Math.max(11,Math.min(19,w/8,h*.4)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
-        halo(fitTxt(S.t,w*.94),X,Y,S.t==='המשנה'?'#874A24':'#1E2125',true); } }
+        halo(fitTxt(S.t,w*.94),X,Y,S.t==='המשנה'||S.t==='משנה'?'#874A24':'#1E2125',true); } }
     ctx.globalAlpha=1; }
   /* שכבת הדפים: מספר הדף ברחוק */
   if(bdaf&&B.kind==='bavli'&&k*LH<6) for(const T of B.trs) if(T.lines&&bavVisible(T,vx0,vx1,vy0,vy1)){ ctx.textAlign='left'; let last=-1e9, lastX=-1e9;
@@ -547,7 +552,7 @@ function renderBLayers(){
     document.getElementById('blx').innerHTML=`<div class="legend">${Object.entries(BSRC).map(([k,[n,c]])=>`<span><i style="background:${c||'#b9b4aa'}"></i>${n}</span>`).join('')}</div><p class="note">${esc(BNOTE)}</p>`; }
   else document.getElementById('blx').innerHTML='';
   /* שכבת המקורות בהלכה (משולם, 18.12.2026) — tools/tag_halacha.py */
-  document.getElementById('hlayers').innerHTML=lrow('chk','hsrc','data-hl','מקורות','מה בלשון הרמב״ם, הטור והשולחן ערוך בא מפסוק, ממשנה, מהתלמוד או מפוסק קודם',hsrc,'#6d3b57');
+  document.getElementById('hlayers').innerHTML=lrow('chk','hsrc','data-hl','מקורות','מה בלשון הירושלמי, הרמב״ם, הטור והשולחן ערוך בא מפסוק, ממשנה, מהתלמוד או מפוסק קודם; הגהות הרמ״א',hsrc,'#6d3b57');
   document.getElementById('hlx').innerHTML=hsrc?`<div class="legend">${Object.entries(HSRC).map(([k,[n,c]])=>`<span><i style="background:${c||'#b9b4aa'}"></i>${n}</span>`).join('')}</div><p class="note">${esc(HNOTE)}</p>`:'';
 }
 document.getElementById('hlayers').onclick=e=>{ const b=e.target.closest('[data-hl]'); if(!b) return; hsrc=!hsrc; renderBLayers(); need=true; };
@@ -563,7 +568,7 @@ function tmAt(B,wx,wy){ if(!B||wx<B.x0-60||wx>B.x1+60||wy<B.y0-60||wy>B.y1+60) r
 function openBav(h,B0){
   sel=null; need=true; hideHint();
   const HB=h&&h.T?h.T.B:(B0||BAV);
-  if(HB.kind==='rambam') return openRmb(h,HB);
+  if(HB.kind!=='bavli') return openRmb(h,HB);
   if(!h||!h.T){ const B=BAV;
     card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">התלמוד הבבלי</div><h2>${B.trs.length} מסכתות בארבע חטיבות</h2>
      <p class="note">${B.secs.map(s=>esc(s.he)).join(' · ')}. כל הפרקים באותו גובה, והם זורמים בשורות, מסכת אחר מסכת; בכל פרק אריח לכל משנה, והסוגיות. בכל מסכת שכבות המקורות והדפים (בתפריט השכבות). מתקרבים כדי לקרוא — הטקסט של כל מסכת נטען כשמגיעים אליה.</p>
@@ -582,21 +587,22 @@ function openBav(h,B0){
   const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const t=TR.find(t=>t.en===T.en), ch=t.ch[Math.min(C.ci,t.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
 }
 function openRmb(h,B){
-  if(!h||!h.T){ const T=B.trs[0];
-    card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)}</div><h2>${esc(T.he)}</h2>
-     <p class="note">${esc(B.desc)} מתקרבים כדי לקרוא.</p>
+  if(!h||!h.T){
+    card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)}</div><h2>${B.secs.map(s=>esc(s.he)).join(' · ')}</h2>
+     <p class="note">${esc(B.desc)} מתקרבים כדי לקרוא — הטקסט של כל ${B.tal?'מסכת':'הלכות'} נטען כשמגיעים אליה.</p>
      <p class="note">${esc(B.source)}</p>`;
     card.classList.add('on'); card.querySelector('.x').onclick=closeCard; return; }
-  const {T,C,TL,S,L}=h;
-  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)} · ${esc(T.he)}</div>
-   <h2>${C?(B.cardBy==='name'&&TL?esc(TL.name):esc(C.name)+(TL?' · '+esc(TL.label):'')):esc(T.he)}</h2>
+  const {T,C,TL,S,L}=h, mt=B.kind==='yer'&&C&&TR.find(t=>t.he===T.he);
+  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">${esc(B.title)} · ${B.kind==='yer'?'מסכת ':''}${esc(T.he)}</div>
+   <h2>${!C?esc(T.he):B.tal?'פרק '+heNum(C.ci+1)+' · '+esc(C.name)+(TL?' · '+esc(TL.label):''):B.cardBy==='name'&&TL&&TL.name?esc(TL.label)+' · '+esc(TL.name):esc(C.name)+(TL&&TL.label?' · '+esc(TL.label):'')}</h2>
    ${S?`<div class="ref">${esc(S.t)}</div>`:''}
    ${L?`<div class="txt">${esc(L.t)}</div>`:''}
    ${L&&L.tg?`<div class="tags">${(lgeo(L),[...new Set(L.runs.map(r=>r.g))]).map(g=>{ const [n,c]=HSRC[g]||HSRC.g; return `<span class="tag"${c?` style="background:${rgba(c,.14)};color:${c}"`:''}>${n}</span>`; }).join('')}</div>`:''}
    <p class="note">${esc(B.source)}</p>
-   <div class="acts"><button class="btn" id="hsrcb">${hsrc?'בלי שכבת המקורות':'להראות את המקורות'}</button></div>`;
+   <div class="acts"><button class="btn" id="hsrcb">${hsrc?'בלי שכבת המקורות':'להראות את המקורות'}</button>${mt?`<button class="btn" id="bmish">למשנה ${esc(T.he)} ${heNum(C.ci+1)}</button>`:''}</div>`;
   card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
-  card.querySelector('#hsrcb').onclick=()=>{ hsrc=!hsrc; renderBLayers(); need=true; openRmb(h,B); };
+  card.querySelector('#hsrcb').onclick=()=>{ hsrc=!hsrc; bavLoad(T); renderBLayers(); need=true; openRmb(h,B); };
+  const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const ch=mt.ch[Math.min(C.ci,mt.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
 }
 function flyToBav(T){ const B=T||BAV; fitBox({x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1},true); }
 
@@ -794,8 +800,8 @@ function drawScene(only){
 /* ---------- ציר העומק: המפות כגיליונות זה מאחורי זה. מלפנים — המאוחר (השולחן ערוך), ובעומק — המקור (התנ״ך). ---------- */
 let DEPTH=false, ZF=0, DMAPS=[], zAnim=null;
 function depthSetup(){
-  const pick={sa:TMAPS.find(b=>b.key==='sa'),tur:TMAPS.find(b=>b.key==='tur'),rambam:RMB,bavli:BAV,mishna:{x0:0,x1:WW,y0:0,y1:WH},sun:SUN};
-  DMAPS=['sa','tur','rambam','bavli','mishna','sun'].filter(id=>pick[id]).map((id,z)=>{ const o=pick[id]; return {id,z,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,ox:(o.x0+o.x1)/2-WW/2,w:WORKS[id]}; });
+  const pick={sa:TMAPS.find(b=>b.key==='sa'),tur:TMAPS.find(b=>b.key==='tur'),rambam:RMB,bavli:BAV,yer:TMAPS.find(b=>b.key==='yer'),mishna:{x0:0,x1:WW,y0:0,y1:WH},sun:SUN};
+  DMAPS=['sa','tur','rambam','bavli','yer','mishna','sun'].filter(id=>pick[id]).map((id,z)=>{ const o=pick[id]; return {id,z,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,ox:(o.x0+o.x1)/2-WW/2,w:WORKS[id]}; });
 }
 const DSC=.55, DUP=.085;   /* כמה קטן גיליון בכל צעד לעומק, וכמה הוא עולה במסך */
 function vcam(m){ const d=m.z-ZF, f=1/(1+DSC*d), k=cam.k*f;
@@ -1058,7 +1064,7 @@ function renderSugList(){
   document.getElementById('moons').innerHTML=
    `<button class="moonrow" id="tolearn"><span><b>כרטיסי לימוד: הלכה ממקורה</b>עשרה נושאים — מהתורה, דרך המשנה, הגמרא, הרמב״ם והטור, ועד השולחן ערוך, עם קווים בין המפות</span></button>`+
    `<button class="moonrow" id="tobav"><span><b>התלמוד הבבלי — כל המסכתות</b>37 מסכתות בארבע חטיבות: זרעים ומועד, נשים, נזיקין, קדשים וטהרות</span></button>`+
-   TMAPS.filter(B=>B.kind==='rambam').map(B=>`<button class="moonrow" data-tm="${B.key}"><span><b>${esc(B.title)} — ${esc(B.trs[0].he)}</b>${esc(B.desc.split('. ')[0])}</span></button>`).join('')+
+   TMAPS.filter(B=>B.kind!=='bavli').map(B=>`<button class="moonrow" data-tm="${B.key}"><span><b>${esc(B.title)}</b>${esc(B.desc.split('. ')[0])}</span></button>`).join('')+
    `<button class="moonrow" id="tober"><span><b>מסכת ברכות</b>עם שכבות המקורות (תנ״ך, משנה, תוספתא, ברייתא, גמרא) והדפים</span></button>`+
    `<button class="moonrow" id="tosun"><span><b>מפת התנ״ך שלי</b>השמש, רחוק יותר מימין</span></button>`;
 }
@@ -1089,7 +1095,7 @@ function search(){
   document.getElementById('panel').classList.remove('shut');
   res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${bl.length?` ו־<b>${bl.length}</b> שורות ב${esc(TMAPS.flatMap(B=>B.trs.filter(T=>T.lines).map(T=>B.short||T.he)).join(', '))}`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
     bl.slice(0,60).map(L=>{ const p=L.plain, j=p.indexOf(s), a=Math.max(0,j-28); const d=L.d;
-      return `<button class="hit" data-bl="${TMAPS.indexOf(L.T.B)}:${L.T.ti}:${L.idx}"><b>${L.T.B.kind==='rambam'?esc(L.T.B.short)+' · '+(L.T.B.hit==='sug'?esc(L.S.t):esc(L.C.name)+' '+esc(L.TL.label)):esc(L.T.he)+' '+(d?esc(amudHe2(d)):'')}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
+      return `<button class="hit" data-bl="${TMAPS.indexOf(L.T.B)}:${L.T.ti}:${L.idx}"><b>${L.T.B.kind==='bavli'?esc(L.T.he)+' '+(d?esc(amudHe2(d)):''):L.T.B.tal?esc(L.T.B.short)+' · '+esc(L.T.he)+' '+heNum(L.C.ci+1)+' · '+esc(L.TL.label):esc(L.T.B.short)+' · '+esc(L.T.he)+' · '+(L.T.B.hit==='tile'?esc(L.TL.label):L.T.B.hit==='sug'?esc(L.S.t):esc(L.C.name))}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
     list.slice(0,150).map(m=>{ const i=m.plain.indexOf(s), a=Math.max(0,i-28);
       return `<button class="hit" data-m="${m.idx}"><b>${esc(refOf(m))}</b>${a?'…':''}${esc(m.plain.slice(a,i))}<mark>${esc(m.plain.slice(i,i+s.length))}</mark>${esc(m.plain.slice(i+s.length,i+s.length+40))}…</button>`; }).join('');
   res.classList.add('on');
@@ -1203,7 +1209,7 @@ function fromHash(){
   if(h==='depth'){ depthOn(true); return true; }
   if(h==='learn'){ learnIndex(); return true; }
   if(/^learn-[a-z-]+$/.test(h)){ learnOpen(h.slice(6)); return true; }
-  { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam',tur:'tur',sa:'sa','shulchan-aruch':'sa'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
+  { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam','mishneh-torah':'rambam',tur:'tur',sa:'sa','shulchan-aruch':'sa',yer:'yer',yerushalmi:'yer'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
   const bm=h.match(/^b-([a-z-]+)$/); const bt=bm&&BAV.trs.find(t=>slug(t.en)===bm[1]); if(bt){ flyToBav(bt); openBav({T:bt}); return true; }
   const m=h.match(/^m-([a-z-]+?)-(\d+)-(\d+)$/); if(!m) return false;
   const t=TR.find(t=>slug(t.en)===m[1]); const mm=t&&t.ch[+m[2]-1]&&t.ch[+m[2]-1][+m[3]-1]; if(!mm) return false;

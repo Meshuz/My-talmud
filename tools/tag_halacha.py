@@ -1,19 +1,20 @@
-# python3 -I tools/tag_halacha.py <open-tnk/Json> <SA source json (Maginei Eretz)>
+# python3 -I tools/tag_halacha.py <open-tnk/Json>
 # שכבת המקורות ברמב״ם, בטור ובשולחן ערוך (בקשת משולם, 18.12.2026). חישובית ומשוערת, כמו שכבת המקורות בבבלי:
 #   t תנ״ך     : רצף של 4+ מילים מפסוק, או 2+ מילים מפסוק מיד אחרי ״שנאמר / דכתיב / שכתוב…״
 #   m משנה     : 6+ מילים רצופות מנוסח המשנה (data/mishna.json)
 #   l תלמוד    : 6+ מילים רצופות מן הבבלי (data/bavli/t)
-#   r רמב״ם    : בטור ובשו״ע — 6+ מילים רצופות ממשנה תורה (ספר אהבה וזמנים, data/rambam)
+#   r רמב״ם    : בטור ובשו״ע — 6+ מילים רצופות ממשנה תורה (כולו, data/rambam)
 #   u טור      : בשו״ע — 6+ מילים רצופות מן הטור (data/tur)
-#   h הגה      : בשו״ע — הגהות הרמ״א (במהדורה: בתוך <small>), כשאינן ציטוט
+#   h הגה      : בשו״ע — הגהות הרמ״א (סומנו כבר בבנייה, tools/build_tursa.py, מתוך <small>), כשאינן ציטוט
 #   g          : לשון החיבור עצמו
-# הפלט: tg (רצפי תגים לכל שורה) בקבצי השורות data/<rambam|tur|sa>/t/*.json — אותו פורמט כמו בבבלי.
+# וגם בירושלמי (data/yer): t תנ״ך, ו-m המשנה (סומנה בבנייה, tools/build_yer.py).
+# הפלט: tg (רצפי תגים לכל שורה) בקבצי השורות data/<rambam|tur|sa|yer>/t/*.json — אותו פורמט כמו בבבלי; תג קיים (h / m) נשמר כבסיס.
 import json,re,sys,os,glob
 from collections import Counter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import srctag
 from srctag import norm, NIK
-TNK,SA_SRC=sys.argv[1:3]
+TNK=sys.argv[1]
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data')
 def nw(text): return [x for x in (norm(w) for w in text.split()) if x]
 def grams(seqs,n,maxc):
@@ -84,27 +85,20 @@ def write(k,en,tg_words):
   assert z==len(tg_words),(k,z,len(tg_words))
   d['tg']=out; json.dump(d,open(os.path.join(D,k,'t',en+'.json'),'w'),ensure_ascii=False,separators=(',',':'))
   st=Counter(tg_words); print(k,{x:round(st[x]/len(tg_words),3) for x in sorted(st)},flush=True)
-# --- רמב״ם
-rw=' '.join(lines_of('rambam','Rambam')['lines']).split(' ')
-write('rambam','Rambam',tag(rw,['g']*len(rw),[('m',M5,5),('l',L5,5)]))
-R5=grams([nw(' '.join(lines_of('rambam','Rambam')['lines']))],5,3)
-# --- טור
-tw=' '.join(lines_of('tur','Tur_OC')['lines']).split(' ')
-write('tur','Tur_OC',tag(tw,['g']*len(tw),[('m',M5,5),('l',L5,5),('r',R5,5)]))
-U5=grams([nw(' '.join(lines_of('tur','Tur_OC')['lines']))],5,3)
-# --- שולחן ערוך: הגהות הרמ״א מתוך המהדורה (<small>), באותו ניקוי כמו tools/build_oc.py
-sa=json.load(open(SA_SRC)); base=[]; words=[]
-def clean(s):
-  s=re.sub(r'<b>.*?</b>(<br>)?','',s) if s.startswith('<b>') else s
-  s=s.replace('<small>',' \x01 ').replace('</small>',' \x02 ')
-  return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',s)).strip()
-for sim in sa['text']:
-  for p in sim:
-    small=False
-    for w in clean(p).split():
-      if w=='\x01': small=True; continue
-      if w=='\x02': small=False; continue
-      words.append(w); base.append('h' if small else 'g')
-sw=' '.join(lines_of('sa','SA_OC')['lines']).split(' ')
-assert sw==words,'SA words differ from the map lines'
-write('sa','SA_OC',tag(sw,base,[('m',M5,5),('l',L5,5),('r',R5,5),('u',U5,5)]))
+def files(k): return sorted(glob.glob(os.path.join(D,k,'t','*.json')))
+def words_of(f): return ' '.join(json.load(open(f))['lines']).split(' ')
+def base_of(f,n):
+  d=json.load(open(f)); b=[]
+  for r in d.get('tg') or []:
+    for g,c in re.findall(r'([a-z])(\d+)',r): b+=[g if g in 'hm' else 'g']*int(c)
+  return b if len(b)==n else ['g']*n
+def run(k,extra):
+  for f in files(k):
+    en=os.path.basename(f)[:-5]; w=words_of(f); write(k,en,tag(w,base_of(f,len(w)),extra))
+def G5(k): return grams([nw(' '.join(json.load(open(f))['lines'])) for f in files(k)],5,3)
+run('yer',[])
+run('rambam',[('m',M5,5),('l',L5,5)])
+R5=G5('rambam')
+run('tur',[('m',M5,5),('l',L5,5),('r',R5,5)])
+U5=G5('tur')
+run('sa',[('m',M5,5),('l',L5,5),('r',R5,5),('u',U5,5)])

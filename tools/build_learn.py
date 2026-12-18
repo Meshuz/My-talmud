@@ -28,10 +28,23 @@ def find_line(lines, quote):
     n = max(1, len([s for s in starts if i <= s < i + len(q)]) + 1)
     return li, n
 
+_TM = {}
 def tm(key, file, quote):
-    lines = json.load(open(os.path.join(D, key, 't', file)))['lines']
-    li, n = find_line(lines, quote)
-    return {'map': key, 'tr': file[:-5], 'li': li, 'n': n}
+    """מחפש את הציטוט בקובץ הנתון, ואם אין כזה (הרמב״ם, הטור והשו״ע מחולקים לקובץ לכל הלכות) — בכל קבצי המפה, לפי סדרה"""
+    p = os.path.join(D, key, 't', file)
+    if os.path.exists(p): files = [file]
+    else:
+        if key not in _TM: _TM[key] = [t['en'] + '.json' for t in json.load(open(os.path.join(D, key, 'layout.json')))['trs']]
+        files = _TM[key]
+    found = []
+    for f in files:
+        lines = json.load(open(os.path.join(D, key, 't', f)))['lines']
+        try: found.append((f,) + find_line(lines, quote))
+        except SystemExit: pass
+    if not found: raise SystemExit('לא נמצא ב-' + key + ': ' + quote)
+    if len(found) > 1: print('  (נמצא ביותר מהלכות אחת, נלקח הראשון):', [x[0] for x in found], quote)
+    f, li, n = found[0]
+    return {'map': key, 'tr': f[:-5], 'li': li, 'n': n}
 
 def strip_taamim(s):
     return re.sub(r'[\u0591-\u05AF\u05BD\u05C0]', '', s).replace('׀', '')
