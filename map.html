@@ -419,6 +419,8 @@ function layoutTM(L,ox,oy,dir){
   B.tal=B.kind==='bavli'||B.kind==='yer';   /* תלמוד: הפרק ממוספר בתוך המסכת */
   B.trs.forEach(t=>t.noTile=t.chs.every(c=>c.tiles.every(x=>!x.name)));   /* הרמב״ם, שורשי ספר המצוות: אריח אחד לכל פרק, בלי שם */
   B.noTile=B.trs.every(t=>t.noTile);
+  /* חטיבה שיש בה יחידה אחת באותו שם (ספר המצוות): בלי תווית יחידה — שם החטיבה נשאר במקומה, ולא חוזר בכל שורה */
+  B.secs.forEach(s=>{ const ts=B.trs.filter(t=>t.x0>=s.x0-1&&t.x1<=s.x1+1); s.solo=ts.length===1&&ts[0].he===s.he; if(s.solo) ts[0].solo=true; });
   return B;
 }
 /* טעינת הטקסט של מסכת, ובניית השורות */
@@ -496,19 +498,19 @@ function tmLabels(B){
         aTile=ramp(B.mTile*k,60,95)*(1-ramp(BCW*k,72,100)), aPol=ramp(BCW*k,72,100), aSug=aPol*(1-ramp(k*FS,5.6,7.4));
   /* ספר אחד (רמב״ם): בלי רמת חטיבות ומסכת — השם בכותרת, ומיד שמות ההלכות; שמות ההלכות הבודדות רק כשהעמודה רחבה דיה */
   if(rmb){ aSec=0; aTr=0; aCh=1-ramp(B.mTile*k,60,95); aSug=ramp(BCW*k,140,190)*(1-ramp(k*FS,5.6,7.4)); }
-  else if(B.noTile){ aCh=ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100)); aTile=0; aSug=aPol*ramp(BCW*k,140,190)*(1-ramp(k*FS,5.6,7.4)); }
+  else if(B.noTile){ aCh=ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100)); aTile=0; aSug=aPol*(1-ramp(k*FS,5.6,7.4)); }
   const aChN=rmb?aCh:ramp(B.mCh*k,60,95)*(1-ramp(BCW*k,72,100));   /* יחידה בלי שמות אריחים — שם הפרק נשאר עד הפוליגונים */
   const vx0=cam.x-W/2/k,vx1=cam.x+W/2/k,vy0=cam.y-H/2/k,vy1=cam.y+H/2/k;
   ctx.textAlign='center'; ctx.textBaseline='middle';
   { const a=rmb?1-ramp((B.y1-B.y0)*k,900,1600):1-ramp(B.mTr*k,30,80); if(a>0.01){ ctx.globalAlpha=a; const w=(B.x1-B.x0)*k, fs=Math.max(14,Math.min(46,w/12));
       ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; LPRI=1; halo(B.title,sx((B.x0+B.x1)/2),sy(B.y0)-fs*.9,'#1E2125',true); LPRI=0; ctx.globalAlpha=1; } }
-  if(aSec>0.01){ ctx.globalAlpha=aSec;
-    for(const s of B.secs){ const w=(s.x1-s.x0)*k, X=sx((s.x0+s.x1)/2), Y=Math.min(Math.max(sy((B.y0+B.y1)/2),40),H-40); if(X<-w||X>W+w) continue;
+  if(aSec>0.01||aTr>0.01){
+    for(const s of B.secs){ const a=s.solo?Math.max(aSec,aTr):aSec; if(a<=0.01) continue; ctx.globalAlpha=a; const w=(s.x1-s.x0)*k, X=sx((s.x0+s.x1)/2), Y=Math.min(Math.max(sy((B.y0+B.y1)/2),40),H-40); if(X<-w||X>W+w) continue;
       ctx.font='600 '+Math.max(12,Math.min(40,w/5))+'px "Noto Serif Hebrew",serif'; halo(s.he,X,Y,'#1E2125',true); }
     ctx.globalAlpha=1; }
   const fitTxt=(t,w)=>{ if(ctx.measureText(t).width<=w) return t; let ws=t.replace(/…$/,'').split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w) ws.pop(); return ws.join(' ')+'…'; };
   if(aTr>0.01){ ctx.globalAlpha=aTr;
-    for(const T of B.trs) for(const P of T.parts){ if(!bavVisible(P,vx0,vx1,vy0,vy1)) continue; const w=(P.x1-P.x0)*k, h=(P.y1-P.y0)*k; if(h<12) continue;
+    for(const T of B.trs) if(!T.solo) for(const P of T.parts){ if(!bavVisible(P,vx0,vx1,vy0,vy1)) continue; const w=(P.x1-P.x0)*k, h=(P.y1-P.y0)*k; if(h<12) continue;
       const fs=Math.max(11,Math.min(40,w/6,h*.45)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
       halo(T.he,sx((P.x0+P.x1)/2),Math.min(Math.max(sy((P.y0+P.y1)/2),30),H-30),'#1E2125',true); }
     ctx.globalAlpha=1; }
@@ -539,7 +541,10 @@ function tmLabels(B){
       for(const S of vis){ const g=S.segs.reduce((a,b)=>b.y1-b.y0>a.y1-a.y0?b:a), w=(g.x1-g.x0)*k, h=(g.y1-g.y0)*k;
         const X=sx((g.x0+g.x1)/2), Y=sy((g.y0+g.y1)/2); if(X<-w||X>W+w||Y<-40||Y>H+40||h<20) continue;
         const fs=Math.max(11,Math.min(19,w/8,h*.4)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
-        halo(fitTxt(S.t,w*.94),X,Y,S.t==='המשנה'||S.t==='משנה'?'#874A24':'#1E2125',true); } }
+        const col=S.t==='המשנה'||S.t==='משנה'?'#874A24':'#1E2125', dp=S.t.indexOf(' · ');
+        /* ״מצוה ה׳ · לעבדו״ שלא נכנס בשורה אחת — המספר בשורה אחת והשם בשנייה */
+        if(dp>0&&ctx.measureText(S.t).width>w*.94&&h>fs*3){ halo(S.t.slice(0,dp),X,Y-fs*.6,col,true); ctx.font='500 '+(fs*.85)+'px "Noto Serif Hebrew",serif'; halo(fitTxt(S.t.slice(dp+3),w*.94),X,Y+fs*.6,col,true); }
+        else { let tt=fitTxt(S.t,w*.94); if(dp>0&&tt.length<=dp+3) tt=S.t.slice(0,dp); halo(tt,X,Y,col,true); } } }
     ctx.globalAlpha=1; }
   /* שכבת הדפים: מספר הדף ברחוק */
   if(bdaf&&B.kind==='bavli'&&k*LH<6) for(const T of B.trs) if(T.lines&&bavVisible(T,vx0,vx1,vy0,vy1)){ ctx.textAlign='left'; let last=-1e9, lastX=-1e9;
@@ -757,7 +762,7 @@ function drawScene(only){
   if(OM){
   /* כותרת המשנה, כמו כותרות שאר המפות */
   { const a=1-ramp(MINSW*k,40,110); if(a>0.01){ ctx.globalAlpha=a; const fs=Math.max(14,Math.min(46,WW*k/12));
-      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; const tw=ctx.measureText('ששה סדרי משנה').width, X0=sx(0), X1=sx(WW); let X=(X0+X1)/2; if(X1-X0>tw+20) X=Math.min(Math.max(X,Math.max(X0,0)+tw/2+10),Math.min(X1,W)-tw/2-10); LPRI=1; halo('ששה סדרי משנה',X,sy(0)-fs*.9,'#1E2125',true); LPRI=0; ctx.globalAlpha=1; } }
+      ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; const tw=ctx.measureText('ששה סדרי משנה').width, X0=sx(0), X1=sx(WW); let X=(X0+X1)/2; if(X1-X0>tw+20) X=Math.min(Math.max(X,Math.max(X0,0)+tw/2+10),Math.min(X1,W)-tw/2-10); if(X1>0&&X0<W){ LPRI=1; halo('ששה סדרי משנה',X,sy(0)-fs*.9,'#1E2125',true); LPRI=0; } ctx.globalAlpha=1; } }
   if(aSed>0.01){ ctx.globalAlpha=aSed;
     for(let s=0;s<6;s++){
       const cs=COLS.filter(c=>c.s===s); const x0=Math.min(...cs.map(c=>c.x0)), x1=Math.max(...cs.map(c=>c.x1));

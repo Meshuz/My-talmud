@@ -108,7 +108,7 @@ def rows_of(items,n,RF=1.015,SPLIT=4e6):
   br=[]; j=m
   for k in range(n,0,-1): i=P[k][j]; br.append((i,j)); j=i
   return R,br[::-1],rw
-def build(secs,OUT,meta,H0s,AR=1.6,log=print):
+def build(secs,OUT,meta,H0s,AR=1.6,log=print,TOL=1.25):
   """בונה layout.json (גרסה 2, כמו הבבלי) + t/<en>.json לכל יחידה. מחזיר את ה-layout."""
   for S in secs:
     for T in S['trs']: prep_tr(T)
@@ -126,11 +126,11 @@ def build(secs,OUT,meta,H0s,AR=1.6,log=print):
     if IT is None: continue
     tot=sum(w for it in IT for w,_ in it)
     n0=max(1,round(math.sqrt(tot/(AR*H0))))
-    for n in range(max(1,n0-2),n0+3):
+    for n in range(max(1,n0-2),n0+3) if TOL<5 else range(1,4):
       rs=[rows_of(it,n) for it in IT]
       if None in rs: continue
       Wt=sum(r[0] for r in rs)+(len(rs)-1)*SECG; Ht=n*H0+(n-1)*RG; ar=Wt/Ht
-      if ar>AR*1.25 or ar<AR/1.25: continue
+      if ar>AR*TOL or ar<AR/TOL: continue
       sc=Wt*Ht
       if best is None or sc<best[0]: best=(sc,H0,n,rs,IT); log('  H0',H0,'rows',n,'W',round(Wt),'H',Ht,round(ar,2),round(sc/1e9,3))
   _,H0,NR,RS,IT=best; log('  chosen H0',H0,'rows',NR)

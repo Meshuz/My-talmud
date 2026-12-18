@@ -1,7 +1,7 @@
 # python3 -I tools/build_shm.py <Sefer HaMitzvot json (Warsaw 1883)> data/shm
 # ספר המצוות לרמב״ם (בקשת משולם, 18.12.2026: ״לא בתוך מפת היד החזקה, אלא לצד, בנפרד״) — מפה משלו, בפריסה של הבבלי (tools/flowmap.py):
 #   שלוש חטיבות — הקדמה והשורשים · מצוות עשה · מצוות לא תעשה. בהקדמה: כל שורש ״פרק״ בגובה אחיד;
-#   במצוות: מצווה = אריח (״מצוה א׳״ + תחילת ההגדרה: ״צונו בהאמנת האלהות״), וקבוצות של כ-1500 מילים = ״פרקים״.
+#   במצוות: ״מצוה א׳ · בהאמנת האלהות״ (תחילת ההגדרה); מצווה = פסקה עם פוליגון ושם (לא אריח — משולם, 18.12.2026: ״חלוקה פנימית לאריחים שלא מובנת לי״); ״פרק״ = מאה מצוות לפי המספור.
 # נוסח: Sefer HaMitzvot, Warsaw 1883 (ספריא; הספרייה הלאומית), נחלת הכלל.
 import json,re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -9,7 +9,7 @@ import flowmap as fm
 SRC,OUT=sys.argv[1:3]
 def clean(s): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',s)).strip()
 def shm_section(path):
-  d=json.load(open(path)); assert d.get('license')=='Public Domain' and 'Warsaw 1883' in d['versionTitle']; t=d['text']; CHW=int(os.environ.get('CHW',1500))
+  d=json.load(open(path)); assert d.get('license')=='Public Domain' and 'Warsaw 1883' in d['versionTitle']; t=d['text']; CHW=int(os.environ.get('CHW',10**9))
   def words(ps,W,tag=None):
     sugs=[]
     for p in ps:
@@ -34,21 +34,26 @@ def shm_section(path):
       sg=words(m,W)
       if not sg: continue
       first=clean(m[0]); nm=re.sub(r'^ש','',re.sub(r'^(הצווי\s+(אשר\s+)?)','',re.sub(r'^(היא|הוא)\s+','',first)))
-      nm=' '.join(re.split(r'[,.:]',nm)[0].split()[:6])
-      ms.append({'i':i+1,'n':sum(len(x['ix']) for x in sg),'tile':{'label':'מצוה '+fm.heNum(i+1),'name':nm,'sugs':sg}})
-    tot=sum(x['n'] for x in ms); k=max(1,round(tot/CHW)); groups=[]; cur=[]; acc=0; done=0
-    for x in ms:
-      cur.append(x); acc+=x['n']
-      if len(groups)<k-1 and acc>=(tot-done)/(k-len(groups)): groups.append(cur); done+=acc; cur=[]; acc=0
-    if cur: groups.append(cur)
-    chs=[{'name':'מצוות '+fm.heNum(g[0]['i'])+'–'+fm.heNum(g[-1]['i']),'tiles':[x['tile'] for x in g]} for g in groups]
+      nm=re.split(r'[,.:]',nm)[0].split()
+      # בתווית — בלי פועל הפתיחה (״צונו / הזהירנו״), עד ״והוא/וזהו״, עד 4 מילים: ״מצוה א׳ · בהאמנת האלהות״
+      if nm and re.match(r'^(צונו|צוונו|הזהירנו|שהזהירנו|הזהיר|צוה)$',nm[0]): nm=nm[1:]
+      for k,x in enumerate(nm):
+        if x in ('והוא','והיא','וזהו','וזה','והם'): nm=nm[:k]; break
+      nm=' '.join(nm[:4])
+      # מצווה = פסקה אחת עם פוליגון ושם (״מצוה א׳ · בהאמנת האלהות״), לא אריח
+      ms.append({'i':i+1,'sug':{'t':'מצוה '+fm.heNum(i+1)+' · '+nm,'ix':[j for x in sg for j in x['ix']],'hard':True}})
+    # ״פרק״ = מאה מצוות (א׳–ק׳, ק״א–ר׳…): חלוקה לפי המספור בלבד, כדי שהמפה תזרום בשורות
+    chs=[]
+    for h in range(0,len(ms),100):
+      g=ms[h:h+100]
+      chs.append({'name':'מצוות '+fm.heNum(g[0]['i'])+'–'+fm.heNum(g[-1]['i']),'tiles':[{'label':'','name':'','sugs':[x['sug'] for x in g]}]})
     if tail:
-      sg=words(t[tail],W); chs[-1]['tiles'].append({'label':'','name':'חתימה למצוות עשה','sugs':fm.merge_sugs(sg)})
+      sg=words(t[tail],W); sg=fm.merge_sugs(sg); sg[0]['t']='חתימה למצוות עשה'; chs[-1]['tiles'][0]['sugs']+=sg
     trs.append({'en':en,'he':he,'sd':'ספר המצוות','W':W,'chs':chs})
-    print('ספר המצוות ·',he,len(ms),'מצוות',len(chs),'קבוצות',len(W),'מילים',flush=True)
+    print('ספר המצוות ·',he,len(ms),'מצוות',len(chs),'פרקים',len(W),'מילים',flush=True)
   return [{'he':T['he'],'trs':[T]} for T in trs]
 secs=shm_section(SRC)
-meta={'kind':'rambam','key':'shm','title':'ספר המצוות לרמב״ם','chHead':'','short':'ספר המצוות','hit':'tile','card':'name',
-  'desc':"הקדמה וארבעה עשר שורשים, 248 מצוות עשה ו־365 מצוות לא תעשה. כל מצווה אריח עם תחילת הגדרתה.",
+meta={'kind':'rambam','key':'shm','title':'ספר המצוות לרמב״ם','chHead':'','short':'ספר המצוות','hit':'sug','card':'label',
+  'desc':"הקדמה וארבעה עשר שורשים, 248 מצוות עשה ו־365 מצוות לא תעשה. כל מצווה פסקה עם מספרה ותחילת הגדרתה.",
   'source':'ספר המצוות לרמב״ם — דפוס ורשה תרמ״ג (ספריא; הספרייה הלאומית), נחלת הכלל'}
 fm.build(secs,OUT,meta,range(int(os.environ.get('HA',800)),int(os.environ.get('HB',3400))+1,100),float(os.environ.get('AR',1.6)))
