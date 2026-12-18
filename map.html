@@ -64,6 +64,23 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #lcard .lhead{display:flex;align-items:center;justify-content:space-between}
 #lcard h3{font:500 18px var(--f-disp);margin:8px 0 0}
 #lcard h4{font:600 13px var(--f-ui);color:var(--gloss);margin:0 0 7px}
+.lsec{padding:8px 0 4px}.lsec+.lsec{border-top:1px solid var(--rule);margin-top:6px}
+.lmain{font:600 15px var(--f-ui);color:var(--accent-deep);margin:6px 0 4px}
+.lgh{font:600 12.5px var(--f-ui);color:var(--gloss);margin:10px 0 4px}
+.lrow{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;border:0;background:none;padding:7px 8px;border-radius:4px;cursor:pointer;color:var(--ink-2);font:14px var(--f-ui)}
+.lrow:hover{background:rgba(135,74,36,.06)}
+.lrow.on.rad{background:rgba(135,74,36,.10)}
+.lrow .mk{flex:none;width:16px;height:16px;margin-top:2px;border:1.5px solid #9a9184;background:var(--white)}
+.lrow.rad .mk{border-radius:50%}
+.lrow.rad.on .mk{border-color:var(--accent-deep);box-shadow:inset 0 0 0 3px var(--white);background:var(--accent-deep)}
+.lrow.chk .mk{border-radius:3px;position:relative}
+.lrow.chk.on .mk{background:var(--c,var(--accent-deep));border-color:var(--c,var(--accent-deep))}
+.lrow.chk.on .mk::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lrow b{display:block;font-weight:600;color:var(--ink)}
+.lrow small{display:block;font-size:12.5px;line-height:1.45;color:var(--gloss);margin-top:1px}
+#lextra .legend,#slx .legend,#blx .legend{margin:2px 34px 6px 0}
+#lextra>.note,#slx>.note,#blx>.note{margin:2px 34px 6px 0}
+#lextra>.chips{margin:4px 34px 0 0!important}
 #zoom{left:14px;bottom:18px;display:flex;flex-direction:column}
 #zoom button{width:46px;height:44px;border:0;background:none;font-size:21px;color:var(--ink-2);cursor:pointer}
 #zoom button+button{border-top:1px solid var(--rule)}
@@ -108,7 +125,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   </div>
   <div id="pbody">
     <div id="results"></div>
-    <div class="sec"><h3>סוגיות הגמרא</h3><div id="moons"></div>
+    <div class="sec"><h3>תלמוד בבלי</h3><div id="moons"></div>
       <p class="note">כל סוגיה פרוסה כמפת טקסט של נוסח הגמרא עצמו, במרחב שמעל מפת המשנה ומתחתיה, מול המשנה שעליה היא נשענת. מתרחקים מן המשנה ורואים אותן. השלבים צבועים לפי סוגם, והתקצירים בלשוננו. נוסח הגמרא: ויקיטקסט דרך ספריא, ברישיון CC-BY-SA. שמות הפרקים ונושאיהם: ויקיפדיה העברית (CC BY-SA), בעיבוד ובקיצור.</p></div>
     <div class="sec"><h3>מסכתות</h3><div id="nav"></div></div>
     <p class="note">נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. הסיווגים בשכבות נעשו אוטומטית לפי מילות מפתח או ברמת מסכת, ואינם מדויקים בכל משנה.</p>
@@ -118,8 +135,10 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <button id="lfab" class="float" aria-expanded="false" aria-controls="lcard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".55"/></svg>שכבות</button>
 <div id="lcard" class="float" role="dialog" aria-label="שכבות">
   <div class="lhead"><h3>שכבות</h3><button class="ib" id="lclose" aria-label="סגירה">×</button></div>
-  <div class="sec"><h4>המשנה</h4><div class="chips" id="layers"></div><div id="lextra"></div></div>
-  <div class="sec"><h4>הסוגיות</h4><div class="chips" id="slayers"></div><div id="slx"></div></div>
+  <div class="lsec"><div class="lgh">מבט על המשנה</div><div class="lrows" id="layers" role="radiogroup" aria-label="מבט על המשנה"></div><div id="lextra"></div></div>
+  <div class="lsec"><div class="lmain">שכבות על המפה</div>
+    <div class="lgh">הסוגיות</div><div class="lrows" id="slayers"></div><div id="slx"></div>
+    <div class="lgh">תלמוד בבלי · ברכות</div><div class="lrows" id="blayers"></div><div id="blx"></div></div>
 </div>
 <div id="zoom" class="float">
   <button id="zin" title="התקרבות" aria-label="התקרבות">+</button>
@@ -138,7 +157,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const FS=13, LH=20, CW=380, CG=36, SG=110, TH=58, CHH=26, MG=5, TG=44, MTH=14;
 let TILE_NC=6;
 const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
-let HPTS=null,ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
+let BV_DATA=null,BAV=null,blayer='none',HPTS=null,ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
 let cam={x:0,y:0,k:.02}, W=0,H=0,dpr=1, need=true;
 let layer='none', sage=null, hits=null, ghits=null, sel=null, slayer='none';
 const INK2='#4a4f56', PAPER='#F7F4ED'; const SC=s=>layer==='seder'?SEDER_COLORS[s]:INK2;
@@ -155,10 +174,11 @@ const bar=document.querySelector('#bar i'), lmsg=document.getElementById('lmsg')
 Promise.all([
   getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
   getJSON('data/sugyot.json'),
+  getJSON('data/berakhot.json'),
   getJSON('data/tanakh.json'),
   fetch('data/chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
   document.fonts.load(FONT,'אבג').catch(()=>{})
-]).then(([m,s,tk,cn])=>{ CHN=cn&&cn.t; D=m; SG_DATA=s; TK=tk; lmsg.textContent='פורס את הטקסט על המפה…'; setTimeout(boot,30); })
+]).then(([m,s,bv,tk,cn])=>{ CHN=cn&&cn.t; D=m; SG_DATA=s; BV_DATA=bv; TK=tk; lmsg.textContent='פורס את הטקסט על המפה…'; setTimeout(boot,30); })
  .catch(e=>{ lmsg.textContent='הטעינה נכשלה: '+e.message; });
 
 /* ---------- פריסה: כל המשנה כטקסט רציף בטורים, כל סדר מתחיל טור חדש ---------- */
@@ -256,8 +276,9 @@ function layout(){
   CHAPS.forEach(ch=>{ ch.big=ch.segs.reduce((m,g)=>!m||g.y1-g.y0>m.y1-m.y0?g:m,null); });
   ACH=med(CHAPS.map(ch=>ch.big?ch.big.y1-ch.big.y0:0));
   layoutSugyot(ww,sp);
+  layoutBavli(ww,sp);
   layoutSun();
-  WB={x0:Math.min(0,...SUG.map(g=>g.x0)),x1:Math.max(WW,...SUG.map(g=>g.x1)),y0:Math.min(-200,...SUG.map(g=>g.y0)),y1:Math.max(WH,...SUG.map(g=>g.y1))};
+  WB={x0:Math.min(0,BAV.x0,...SUG.map(g=>g.x0)),x1:Math.max(WW,BAV.x1,...SUG.map(g=>g.x1)),y0:Math.min(-200,BAV.y0,...SUG.map(g=>g.y0)),y1:Math.max(WH,...SUG.map(g=>g.y1))};
   WB.all={x0:WB.x0,x1:SUN.x1,y0:Math.min(WB.y0,SUN.y0),y1:Math.max(WB.y1,SUN.y1)};
 }
 
@@ -268,6 +289,7 @@ function wrap(txt,ww,sp){ const words=txt.split(/\s+/).filter(Boolean); const li
 function layoutSugyot(ww,sp){
   const byEn={}; TR.forEach(t=>byEn[t.en]=t);
   SG_DATA.sugyot.forEach(sg=>{
+    if(sg.id==='meeimatai') return;   /* במקומה: כל מסכת ברכות */
     const t=byEn[sg.anchor.t]; const mm=t&&t.ch[sg.anchor.c-1]&&t.ch[sg.anchor.c-1][sg.anchor.m-1]; if(!mm) return;
     /* שורות תצוגה: כל שורת גמרא נשברת לרוחב הטור, ומסומנת בשלב ובעמוד שלה */
     const st=sg.steps; let si=0; const disp=[]; let lastD=null;
@@ -296,7 +318,7 @@ function layoutSugyot(ww,sp){
   const GAP=Math.round(WH*.2), SEP=(TILE_NC*(CW+CG))*1.1;
   SUG.forEach(g=>{ const s0=g.mm.segs[0], c=COLS[s0.c]; g.ax=(c.x0+c.x1)/2; g.ay=(s0.y0+s0.y1)/2; });
   const order=[...SUG].sort((a,b)=>b.ax-a.ax);
-  order.forEach((g,i)=>{ g.side=i%2?-1:1; });
+  order.forEach((g,i)=>{ g.side=1; });   /* מעל המשנה — מסכת ברכות כולה */
   for(const side of [1,-1]){
     const row=order.filter(g=>g.side===side); let edge=Infinity;
     row.forEach(g=>{ let x1=g.ax+g.w/2; if(x1>edge-SEP) x1=edge-SEP; g.x1=x1; g.x0=x1-g.w; edge=g.x0; });
@@ -309,6 +331,117 @@ function layoutSugyot(ww,sp){
     g.steps.forEach(s=>s.segs.forEach(z=>{ z.y0+=g.y0; z.y1+=g.y0; }));
   });
 }
+
+
+/* ---------- תלמוד בבלי, מסכת ברכות כולה: מפת טקסט משלה מעל המשנה (בקשת משולם, 18.12.2026)
+   אותם עקרונות כמו המשנה: פרק = חטיבה, כל החטיבות באותו גובה, ולכן מספר העמודות ורוחבן לכל פרק בנפרד;
+   העמודה צרה (≈ 8–9 מילים, כרוחב עמודת הגמרא בדף). כל מילה מתויגת במקורה (data/berakhot.json). ---------- */
+const BCW=280, BG=90;
+const BSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],s:['תוספתא','#2f7f86'],b:['ברייתא','#c9962e'],g:['גמרא',null]};
+const amudHe2=d=>heNum(parseInt(d))+(d.slice(-1)==='a'?' ע״א':' ע״ב');
+function layoutBavli(ww,sp){
+  const SPm=sp;
+  /* מילים של כל פרק, ברצף, עם תג, עמוד, ושבירה כפויה לפני מתני׳/גמ׳ */
+  const chs=BV_DATA.chapters.map((c,ci)=>{ const W=[]; c.amudim.forEach(a=>{ let first=true;
+      a.segs.forEach(([t,r])=>{ const ws=t.split(' '); const tags=[]; r.replace(/([a-z])(\d+)/g,(_,g,n)=>{ for(let i=0;i<+n;i++) tags.push(g); });
+        ws.forEach((w,i)=>{ W.push({w,g:tags[i]||'g',x:ww(w),br:i===0&&/^(מתני|גמ)/.test(w),d:first?a.d:null}); first=false; }); }); });
+    return {ci,name:c.name||'',W,plain:plainHe(W.map(x=>x.w).join(' '))}; });
+  const wrapB=(c,CWb)=>{ const lines=[]; let cur=null;
+    const push=()=>{ if(cur&&cur.ws.length){ lines.push(cur); } cur=null; };
+    c.W.forEach(o=>{ if(o.br) push();
+      if(!cur) cur={ws:[],w:0,gap:o.br&&lines.length};
+      if(cur.ws.length&&cur.w+SPm+o.x>CWb){ push(); cur={ws:[],w:0,gap:false}; }
+      cur.w+=(cur.ws.length?SPm:0)+o.x; cur.ws.push(o); });
+    push(); return lines; };
+  const colsFor=(lines,nc)=>{ /* גובה עמודה מאוזן */ let tot=0; lines.forEach(L=>tot+=LH+(L.gap?MG*2:0)); let lo=tot/nc, hi=tot+LH*4;
+    const fits=cap=>{ let n=1,y=0; for(const L of lines){ const h=LH+(L.gap&&y>0?MG*2:0); if(y+h>cap&&y>0){ n++; y=0; } y+=LH+(L.gap&&y>0?MG*2:0); } return n<=nc; };
+    for(let i=0;i<22;i++){ const m=(lo+hi)/2; if(fits(m)) hi=m; else lo=m; } return hi; };
+  /* גובה משותף: יחס רוחב/גובה ≈ 1.5, כמו המשנה */
+  chs.forEach(c=>{ c.L0=wrapB(c,BCW); c.hs=[]; for(let nc=1;nc<=14;nc++) c.hs[nc]=colsFor(c.L0,nc); });
+  const pick=(c,Ht)=>{ for(let nc=1;nc<=14;nc++) if(c.hs[nc]<=Ht) return nc; return 14; };
+  let best=null; for(let Ht=1500;Ht<30000;Ht+=150){ const wsum=chs.reduce((a,c)=>a+pick(c,Ht)*(BCW+CG)-CG,0)+(chs.length-1)*BG, sc=Math.abs(Math.log(wsum/Ht/1.5)); if(!best||sc<best.sc) best={Ht,sc}; }
+  const HT=best.Ht;
+  chs.forEach(c=>{ const n0=pick(c,HT); const solve=nc=>{ let lo=BCW*.78, hi=BCW*1.3; for(let i=0;i<10;i++){ const m=(lo+hi)/2; const L=wrapB(c,m); if(colsFor(L,nc)>HT) lo=m; else hi=m; } return Math.round(hi); };
+    const cands=[n0].concat(n0>1&&c.hs[n0-1]<=HT*1.3?[n0-1]:[]); let bc=null;
+    cands.forEach(nc=>{ const cw=solve(nc); if(!bc||Math.abs(cw-BCW)<Math.abs(bc.cw-BCW)) bc={nc,cw}; });
+    c.nc=bc.nc; c.cw=bc.cw; c.lines=wrapB(c,c.cw); c.cap=colsFor(c.lines,c.nc); });
+  const HB=Math.max(...chs.map(c=>c.cap))+LH;
+  /* מיקום: מעל מפת המשנה, מיושר לימין (זרעים — ששם ברכות), במרחק */
+  const GAPY=Math.round(WH*.18); let xr=WW; const cols=[], lines=[], amudim=[];
+  chs.forEach(c=>{ c.cols=[]; const P=c.cw+CG; let col=null, y=0;
+    const nc=()=>{ const i=c.cols.length; col={ch:c.ci,x1:xr-i*P,y:0,lines:[]}; col.x0=col.x1-c.cw; c.cols.push(col); cols.push(col); y=0; };
+    nc();
+    c.lines.forEach(L=>{ const h=LH+(L.gap&&y>0?MG*2:0); if(y+h>c.cap&&y>0) nc(); y+=(L.gap&&y>0?MG*2:0);
+      const o={col,y,w:L.w,t:L.ws.map(x=>x.w).join(' '),runs:[],ch:c.ci};
+      let x=0; L.ws.forEach((wd,i)=>{ const x0=x; x+=wd.x+(i<L.ws.length-1?SPm:0); const r=o.runs[o.runs.length-1];
+        if(r&&r.g===wd.g) r.x1=x0+wd.x; else o.runs.push({g:wd.g,x0,x1:x0+wd.x});
+        if(wd.d){ o.amud=wd.d; amudim.push({d:wd.d,L:o}); } });
+      o.plain=plainHe(o.t); col.lines.push(o); lines.push(o); y+=LH; });
+    c.x1=xr; c.x0=c.cols[c.cols.length-1].x0; xr=c.x0-BG; });
+  const y0=-GAPY-HB;
+  lines.forEach(L=>{ L.y+=y0; }); 
+  const x0=Math.min(...chs.map(c=>c.x0));
+  BAV={chs,cols,lines,amudim,x0,x1:WW,y0,y1:y0+HB,HB};
+  /* היקף כל דף (שני עמודים) לתוויות */
+  BAV.dafs=[]; amudim.forEach((a,i)=>{ if(a.d.slice(-1)!=='a'&&i>0) return; const nx=amudim.slice(i+1).find(b=>b.d.slice(-1)==='a'); BAV.dafs.push({d:a.d,L0:a.L,L1:nx?nx.L:null}); });
+}
+function drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade){
+  const B=BAV; if(!B||B.x1<vx0||B.x0>vx1||B.y1<vy0||B.y0>vy1) return;
+  const k=cam.k, src=blayer==='src';
+  for(const c of B.cols){ if(c.x1<vx0||c.x0>vx1) continue;
+    const ls=c.lines; let lo=0,hi=ls.length; while(lo<hi){const mid=(lo+hi)>>1; if(ls[mid].y+LH<vy0) lo=mid+1; else hi=mid;}
+    if(!greek&&!src){ if(ls.length){ ctx.fillStyle='rgba(59,63,69,.22)'; ctx.fillRect(c.x0,ls[0].y,c.x1-c.x0,ls[ls.length-1].y+LH-ls[0].y); } continue; }
+    for(let i=greek?lo:0;i<ls.length&&ls[i].y<=vy1;i++){ const L=ls[i];
+      if(L.amud&&k*LH>=4){ ctx.fillStyle='rgba(30,33,37,.35)'; ctx.fillRect(c.x0-CG+4,L.y,CG-6,1);
+        ctx.fillStyle='#5a2e12'; ctx.font='600 9px Assistant,sans-serif'; ctx.fillText(amudHe2(L.amud),c.x0-3,L.y+LH/2+1); }
+      if(textOn){ if(src) for(const r of L.runs){ const col=BSRC[r.g][1]; if(!col) continue; ctx.fillStyle=rgba(col,.16); ctx.fillRect(c.x1-r.x1-2,L.y+1,r.x1-r.x0+4,LH-2); }
+        ctx.font=FONT; ctx.fillStyle='#1E2125'; ctx.fillText(L.t,c.x1,L.y+LH/2+1); }
+      const a=greek?fade:1; if(a<=0) continue;
+      if(src){ for(const r of L.runs){ const col=BSRC[r.g][1]; ctx.fillStyle=col?rgba(col,(greek?.85:.9)*a):rgba('#3B3F45',(greek?.38:.22)*a); ctx.fillRect(c.x1-r.x1,L.y+LH*(greek?.33:.1),r.x1-r.x0,LH*(greek?.36:.8)); } }
+      else { ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(c.x1-L.w,L.y+LH*.33,L.w,LH*.36); }
+    } }
+}
+function bavLabels(aSed,aTr,aCh){
+  const B=BAV; if(!B) return; const k=cam.k;
+  if(sx(B.x1)<0||sx(B.x0)>W||sy(B.y1)<0||sy(B.y0)>H) return;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(aSed>0.01){ ctx.globalAlpha=aSed; const w=(B.x1-B.x0)*k;
+    ctx.font='600 '+Math.max(13,Math.min(44,w/9))+'px "Noto Serif Hebrew",serif'; halo('תלמוד בבלי · ברכות',sx((B.x0+B.x1)/2),Math.min(Math.max(sy((B.y0+B.y1)/2),40),H-40),'#1E2125',true); ctx.globalAlpha=1; }
+  if(aTr>0.01){ ctx.globalAlpha=aTr;
+    for(const c of B.chs){ const w=(c.x1-c.x0)*k, X=sx((c.x0+c.x1)/2), Y=sy((B.y0+B.y1)/2); if(X<-w||X>W+w) continue;
+      ctx.font='600 '+Math.max(11,Math.min(26,w/5.5))+'px "Noto Serif Hebrew",serif'; halo(c.name,X,Y-6,'#1E2125',true);
+      ctx.font='600 '+Math.max(9,Math.min(13,w/12))+'px Assistant,sans-serif'; halo('פרק '+heNum(c.ci+1),X,Y-Math.max(11,Math.min(26,w/5.5))*.9-6,'#874A24',true); }
+    ctx.globalAlpha=1; }
+  if(aCh>0.01){ ctx.globalAlpha=aCh;
+    for(const f of B.dafs){ const L=f.L0, c=L.col, X=sx((c.x0+c.x1)/2), Y=sy(L.y+LH*1.5); if(X<-80||X>W+80||Y<-20||Y>H+20) continue;
+      ctx.font='600 '+Math.max(11,Math.min(17,(c.x1-c.x0)*k/9))+'px "Noto Serif Hebrew",serif'; halo('דף '+heNum(parseInt(f.d)),X,Y,'#874A24',true); }
+    ctx.globalAlpha=1; }
+}
+const lrow=(cls,key,attr,title,desc,on,col)=>`<button class="lrow ${cls}${on?' on':''}" ${attr}="${key}" role="${cls==='rad'?'radio':'checkbox'}" aria-checked="${on}"${col?` style="--c:${col}"`:''}><span class="mk"></span><span><b>${title}</b>${desc?`<small>${desc}</small>`:''}</span></button>`;
+function renderBLayers(){
+  document.getElementById('blayers').innerHTML=lrow('chk','src','data-bl','מקורות','תנ״ך, משנה, תוספתא, ברייתא וגמרא — כל אחד בצבעו',blayer==='src','#c9962e');
+  if(blayer==='src'){ const cnt={}; BAV.lines.forEach(L=>L.runs.forEach(r=>{})); 
+    document.getElementById('blx').innerHTML=`<div class="legend">${Object.entries(BSRC).map(([k,[n,c]])=>`<span><i style="background:${c||'#b9b4aa'}"></i>${n}</span>`).join('')}</div><p class="note">${esc(BV_DATA.note)}</p>`; }
+  else document.getElementById('blx').innerHTML='';
+}
+document.getElementById('blayers').onclick=e=>{ const b=e.target.closest('[data-bl]'); if(!b) return; blayer=blayer===b.dataset.bl?'none':b.dataset.bl; renderBLayers(); need=true; };
+function bavAt(wx,wy){ const B=BAV; if(!B||wx<B.x0-60||wx>B.x1+60||wy<B.y0-20||wy>B.y1+20) return null;
+  const c=B.cols.find(c=>wx>=c.x0-8&&wx<=c.x1+CG*.6); if(!c) return {}; const L=c.lines.find(L=>wy>=L.y&&wy<L.y+LH); return {c,L}; }
+function amudOf(L){ let d=null; for(const a of BAV.amudim){ if(a.L.ch<L.ch||(a.L.ch===L.ch&&(BAV.lines.indexOf(a.L)<=BAV.lines.indexOf(L)))) d=a.d; else break; } return d; }
+function openBav(L){
+  const c=BAV.chs[L?L.ch:0], d=L?amudOf(L):'2a';
+  sel=null; need=true; hideHint();
+  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">תלמוד בבלי · מסכת ברכות</div>
+   <h2>פרק ${heNum(c.ci+1)} · ${esc(c.name)}${d?' · '+esc(amudHe2(d)):''}</h2>
+   ${L?`<div class="txt">${esc(L.t)}</div>`:''}
+   <div class="tags">${L?[...new Set(L.runs.map(r=>r.g))].map(g=>`<span class="tag"${BSRC[g][1]?` style="background:${rgba(BSRC[g][1],.14)};color:${BSRC[g][1]}"`:''}>${BSRC[g][0]}</span>`).join(''):''}</div>
+   <p class="note">${esc(BV_DATA.source)}</p>
+   <div class="acts"><button class="btn" id="bsrc">${blayer==='src'?'בלי שכבת המקורות':'להראות את המקורות'}</button><button class="btn" id="bmish">למשנה ברכות ${heNum(c.ci+1)}</button></div>`;
+  card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
+  card.querySelector('#bsrc').onclick=()=>{ blayer=blayer==='src'?'none':'src'; renderBLayers(); openBav(L); };
+  card.querySelector('#bmish').onclick=()=>{ const t=TR.find(t=>t.en==='Berakhot'), mm=t.ch[c.ci][0]; openMish(mm); flyToMish(mm,1.1); };
+}
+function flyToBav(){ const B=BAV; fitBox({x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1},true); }
 
 /* ---------- מפת התנ״ך: השמש, רחוק יותר מימין. גודלה לפי מספר המילים בכל פרק ---------- */
 function layoutSun(){
@@ -357,7 +490,7 @@ function mishColor(mm){
   }
   return null;   /* בלי שכבה: צבע אחיד לכל הטקסט */
 }
-const LAYERS=[['none','בסיס'],['seder','סדרים'],['kind','סוג משנה'],['sage','חכמים'],['bavli','תלמוד בבלי'],['yer','תלמוד ירושלמי'],['dens','היקף הגמרא'],['topic','נושא']];
+const LAYERS=[['none','רגיל','הטקסט בלבד, בלי צבעים'],['seder','סדרים','כל סדר בצבעו'],['kind','סוג משנה','מחלוקת, מעשה, מקרא, סתם'],['sage','חכמים','איפה כל חכם נזכר בשמו'],['bavli','תלמוד בבלי','מסכתות שיש עליהן גמרא בבלי'],['yer','תלמוד ירושלמי','מסכתות שיש עליהן ירושלמי'],['dens','היקף הגמרא','דפי בבלי לכל משנה'],['topic','נושא','נושא המסכת']];
 
 /* ---------- ציור ---------- */
 function resize(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; need=true; }
@@ -426,6 +559,7 @@ function draw(){
   }
   drawSun(vx0,vx1,vy0,vy1,greek);
   drawSug(vx0,vx1,vy0,vy1,greek,textOn,fade);
+  drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade);
   /* בחירה */
   if(sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
 
@@ -480,6 +614,7 @@ function draw(){
     ctx.globalAlpha=1; }
   sugLabels();
   sunLabels();
+  bavLabels(aSed,aTr,aCh);
 }
 /* ---------- ציור הסוגיות ---------- */
 const STYPE={mishna:'#874A24',question:'#3f6688',answer:'#7f9a7c',memra:'#6d3b57',baraita:'#d2a03a',verse:'#b9603f',dispute:'#2f7f86',story:'#a8783f'};
@@ -605,6 +740,7 @@ function hitPoints(q){ const out=[], got=new Set();
   for(const L of LINES){ if(!hits.has(L.m.idx)) continue; if(linePts(L.t,q,COLS[L.c].x1,L.y+LH/2,out)) got.add(L.m.idx); }
   for(const mm of MISH){ if(hits.has(mm.idx)&&!got.has(mm.idx)){ const L=LINES.find(z=>z.m===mm&&z.first); if(L) out.push({x:COLS[L.c].x1-L.w/2,y:L.y+LH/2,w:L.w}); } }
   for(const {g,L} of GLINES) linePts(L.t,q,g.cols[L.c].x1,L.y+LH/2,out);
+  if(BAV) for(const L of BAV.lines) if(L.plain.includes(q)) linePts(L.t,q,L.col.x1,L.y+LH/2,out);
   return out; }
 function firstWords(p){ return p.split(/\s+/).slice(0,2).join(' ').replace(/[.,:;]+$/,''); }
 function loop(){ if(need) draw(); requestAnimationFrame(loop); }
@@ -662,6 +798,7 @@ let hintT=null; function hideHint(){ document.getElementById('hint').style.opaci
 
 function tap(px,py){
   const wx=cam.x+(px-W/2)/cam.k, wy=cam.y+(py-H/2)/cam.k;
+  const bh=bavAt(wx,wy); if(bh){ if(bh.L) openBav(bh.L); else if(cam.k<.3) flyToBav(); else closeCard(); return; }
   for(const g of SUG){ if(wx<g.x0-30||wx>g.x1+30||wy<g.y0-20||wy>g.y1+10) continue;
     const c=g.cols.findIndex(c=>wx>=c.x0-8&&wx<=c.x1+30);
     if(c===0&&wy<g.y0+g.hdr){ openSug(g); return; }
@@ -748,14 +885,13 @@ function layersOpen(on){ lcard.classList.toggle('on',on); lfab.classList.toggle(
 lfab.onclick=()=>layersOpen(!lcard.classList.contains('on'));
 document.getElementById('lclose').onclick=()=>layersOpen(false);
 function renderSLayers(){ const tn=SG_DATA.types;
-  document.getElementById('slayers').innerHTML=[['none','בסיס'],['type','מהלך הסוגיה'],['ha','הלכה ואגדה']].map(([k,n])=>`<button class="chip${slayer===k?' on':''}" data-sl="${k}">${n}</button>`).join('');
+  document.getElementById('slayers').innerHTML=lrow('chk','type','data-sl','מהלך הסוגיה','כל שלב צבוע לפי סוגו: קושיה, תירוץ, ברייתא, מחלוקת…',slayer==='type','#3f6688')+lrow('chk','ha','data-sl','הלכה ואגדה','שלבי הלכה ושלבי אגדה',slayer==='ha',STEP_HA[0]);
   document.getElementById('slx').innerHTML= slayer==='type'?`<div class="legend">${Object.entries(STYPE).map(([k,c])=>`<span><i style="background:${c}"></i>${tn[k]}</span>`).join('')}</div>`
-    : slayer==='ha'?`<div class="legend"><span><i style="background:${STEP_HA[0]}"></i>הלכה</span><span><i style="background:${STEP_HA[1]}"></i>אגדה</span></div>` : `<p class="note">כל שלב ממוספר בשוליים, בלי צבע.</p>`; }
-document.getElementById('slayers').onclick=e=>{ const b=e.target.closest('[data-sl]'); if(!b) return; slayer=b.dataset.sl; renderSLayers(); need=true; };
+    : slayer==='ha'?`<div class="legend"><span><i style="background:${STEP_HA[0]}"></i>הלכה</span><span><i style="background:${STEP_HA[1]}"></i>אגדה</span></div>` : ''; }
+document.getElementById('slayers').onclick=e=>{ const b=e.target.closest('[data-sl]'); if(!b) return; slayer=slayer===b.dataset.sl?'none':b.dataset.sl; renderSLayers(); need=true; };
 function renderLayers(){
-  lh.innerHTML=LAYERS.map(([k,n])=>`<button class="chip${layer===k?' on':''}" data-k="${k}">${n}</button>`).join('');
+  lh.innerHTML=LAYERS.map(([k,n,d])=>lrow('rad',k,'data-k',n,d,layer===k)).join('');
   let h='';
-  if(layer==='none') h=`<p class="note">מבט בסיס: הטקסט בלבד, בלי צבעים.</p>`;
   if(layer==='seder') h=`<div class="legend">${SEDER_NAMES.map((n,i)=>`<span><i style="background:${SEDER_COLORS[i]}"></i>${n}</span>`).join('')}</div>`;
   if(layer==='kind'){ const cnt={}; MISH.forEach(m=>cnt[m.kind]=(cnt[m.kind]||0)+1);
     h=`<div class="legend">${Object.entries(KINDS).map(([k,[n,c]])=>`<span><i style="background:${c}"></i>${n} <small>${cnt[k]||0}</small></span>`).join('')}</div><p class="note">סיווג אוטומטי: ״מעשה ב…״ למעשה; ״וחכמים אומרים״, ״דברי רבי…״ או שתי דעות ויותר למחלוקת; ״שנאמר״ למקרא.</p>`; }
@@ -774,11 +910,13 @@ lx.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; sage=b.data
 function renderSugList(){
   const tn=SG_DATA.types;
   document.getElementById('moons').innerHTML=
+   `<button class="moonrow" id="tobav"><span><b>מסכת ברכות — כל המסכת</b>תשעה פרקים, ב ע״א – סד ע״א · מקורות: תנ״ך, משנה, תוספתא, ברייתא וגמרא</span></button>`+
    SUG.map((g,i)=>`<button class="moonrow" data-i="${i}"><span><b>${esc(g.sg.title)}</b>${esc(TR[g.ti].he)} ${esc(g.sg.daf)} · על משנה ${esc(refOf(g.mm))}</span></button>`).join('')+
    `<button class="moonrow" id="tosun"><span><b>מפת התנ״ך שלי</b>השמש, רחוק יותר מימין</span></button>`;
 }
 document.getElementById('moons').onclick=e=>{
   if(e.target.closest('#tosun')){ fitAll(); openSun(null); return; }
+  if(e.target.closest('#tobav')){ flyToBav(); openBav(null); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   const b=e.target.closest('[data-i]'); if(!b) return; const g=SUG[+b.dataset.i]; openSug(g); flyToSug(g); if(W<700) document.getElementById('panel').classList.add('shut'); };
 
 function renderNav(){
@@ -797,10 +935,12 @@ function search(){
   const s=plainHe(q.value.trim()); if(s.length<2){ clearSearch(); need=true; return; }
   const list=MISH.filter(m=>m.plain.includes(s)); hits=new Set(list.map(m=>m.idx)); need=true;
   const gl=GLINES.filter(x=>x.L.plain.includes(s)); ghits=new Set(gl.map(x=>x.L));
-  HPTS=hitPoints(s);
+  HPTS=hitPoints(s); const bl=BAV?BAV.lines.filter(L=>L.plain.includes(s)):[];
   const gsrc=[]; const seen=new Set(); gl.forEach(x=>{ const key=x.g.sg.id+':'+x.L.li; if(!seen.has(key)){ seen.add(key); gsrc.push(x); } });
   document.getElementById('panel').classList.remove('shut');
-  res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${gsrc.length?` ו־<b>${gsrc.length}</b> קטעי גמרא בסוגיות`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
+  res.innerHTML=`<p class="note" style="margin-bottom:4px"><b>${list.length}</b> משניות${gsrc.length?` ו־<b>${gsrc.length}</b> קטעי גמרא בסוגיות`:''}${bl.length?` ו־<b>${bl.length}</b> שורות בבבלי ברכות`:''} מכילים ״${esc(s)}״${list.length>150?' · מוצגות 150 המשניות הראשונות':''} · <a href="#" id="qclr">ניקוי</a></p>`+
+    bl.slice(0,60).map(L=>{ const p=L.plain, j=p.indexOf(s), a=Math.max(0,j-28); const d=amudOf(L);
+      return `<button class="hit" data-bl="${BAV.lines.indexOf(L)}"><b>ברכות ${d?esc(amudHe2(d)):''}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
     gsrc.map((x,i)=>{ const p=x.L.plain, j=p.indexOf(s), a=Math.max(0,j-28);
       return `<button class="hit" data-gl="${GLINES.indexOf(x)}"><b>גמרא · ${esc(x.g.sg.title)}</b>${a?'…':''}${esc(p.slice(a,j))}<mark>${esc(p.slice(j,j+s.length))}</mark>${esc(p.slice(j+s.length,j+s.length+40))}…</button>`; }).join('')+
     list.slice(0,150).map(m=>{ const i=m.plain.indexOf(s), a=Math.max(0,i-28);
@@ -808,15 +948,18 @@ function search(){
   res.classList.add('on');
 }
 res.onclick=e=>{ if(e.target.id==='qclr'){ e.preventDefault(); q.value=''; clearSearch(); need=true; return; }
+  const bb=e.target.closest('[data-bl]'); if(bb){ const L=BAV.lines[+bb.dataset.bl]; openBav(L); fly((L.col.x0+L.col.x1)/2-(W<700?0:60/Math.max(cam.k,1.05)),L.y,Math.max(cam.k,1.05)); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   const gb=e.target.closest('[data-gl]'); if(gb){ const x=GLINES[+gb.dataset.gl]; openStep(x.g,x.L.si); const c=x.g.cols[x.L.c], k=Math.max(cam.k,1.05); fly((c.x0+c.x1)/2-(W<700?0:60/k),x.L.y,k); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   const b=e.target.closest('[data-m]'); if(!b) return; const mm=MISH[+b.dataset.m]; openMish(mm); flyToMish(mm,1.1); if(W<700) document.getElementById('panel').classList.add('shut'); };
 
 /* ---------- כתובת: #m-bava-metzia-4-10 ---------- */
 function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='meeimatai'||h==='s-meeimatai'){ flyToBav(); openBav(null); return true; }
   const sm=h.match(/^(?:s-)?([a-z]+)(?:-(\d+))?$/); const g0=sm&&SUG.find(g=>g.sg.id===sm[1]); if(g0){ const g=g0;
     if(sm[2]&&g.sg.steps[+sm[2]-1]) openStep(g,+sm[2]-1,true); else { openSug(g); flyToSug(g); } return true; }
   if(h==='tanakh'){ fitAll(); openSun(null); return true; }
+  if(h==='berakhot'||h==='bavli'){ flyToBav(); openBav(null); return true; }
   const m=h.match(/^m-([a-z-]+?)-(\d+)-(\d+)$/); if(!m) return false;
   const t=TR.find(t=>slug(t.en)===m[1]); const mm=t&&t.ch[+m[2]-1]&&t.ch[+m[2]-1][+m[3]-1]; if(!mm) return false;
   openMish(mm); flyToMish(mm,1.1); return true;
@@ -826,7 +969,7 @@ addEventListener('hashchange',fromHash);
 function boot(){
   layout();
   DMAX=Math.max(...TR.filter(t=>BAVLI[t.en]).map(dens));
-  resize(); fit(); renderLayers(); renderSLayers(); renderSugList(); renderNav();
+  resize(); fit(); renderLayers(); renderSLayers(); renderBLayers(); renderSugList(); renderNav();
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
   fromHash();
