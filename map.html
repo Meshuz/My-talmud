@@ -138,7 +138,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const FS=13, LH=20, CW=380, CG=36, SG=260, TH=58, CHH=26, MG=5, TG=70;
 let TILE_NC=6;
 const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
-let D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
+let ATH=1,ACH=1,MINSW=1,CHN=null,D,SG_DATA,TK,TR=[],MISH=[],CHAPS=[],COLS=[],LINES=[],SUG=[],SUN=null,WW=0,WH=0,WB=null,WPL=13,GLINES=[];
 let cam={x:0,y:0,k:.02}, W=0,H=0,dpr=1, need=true;
 let layer='none', sage=null, hits=null, ghits=null, sel=null, slayer='none';
 const INK2='#4a4f56'; const SC=s=>layer==='seder'?SEDER_COLORS[s]:INK2;
@@ -156,8 +156,9 @@ Promise.all([
   getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
   getJSON('data/sugyot.json'),
   getJSON('data/tanakh.json'),
+  fetch('data/chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
   document.fonts.load(FONT,'אבג').catch(()=>{})
-]).then(([m,s,tk])=>{ D=m; SG_DATA=s; TK=tk; lmsg.textContent='פורס את הטקסט על המפה…'; setTimeout(boot,30); })
+]).then(([m,s,tk,cn])=>{ CHN=cn&&cn.t; D=m; SG_DATA=s; TK=tk; lmsg.textContent='פורס את הטקסט על המפה…'; setTimeout(boot,30); })
  .catch(e=>{ lmsg.textContent='הטעינה נכשלה: '+e.message; });
 
 /* ---------- פריסה: כל המשנה כטקסט רציף בטורים, כל סדר מתחיל טור חדש ---------- */
@@ -249,6 +250,11 @@ function layout(){
   WW=xr-SG;
   COLS.forEach(c=>{ c.x0+=WW; c.x1+=WW; }); TR.forEach(t=>{ t.x0+=WW; t.x1+=WW; });
   WPL=total_words/LINES.length;
+  const med=a=>{a=a.slice().sort((x,y)=>x-y); return a[a.length>>1]||1; };
+  ATH=med(TR.map(t=>t.y1-t.y0));
+  MINSW=Math.min(...[0,1,2,3,4,5].map(s=>{ const cs=COLS.filter(c=>c.s===s); return Math.max(...cs.map(c=>c.x1))-Math.min(...cs.map(c=>c.x0)); }));
+  CHAPS.forEach(ch=>{ ch.big=ch.segs.reduce((m,g)=>!m||g.y1-g.y0>m.y1-m.y0?g:m,null); });
+  ACH=med(CHAPS.map(ch=>ch.big?ch.big.y1-ch.big.y0:0));
   layoutSugyot(ww,sp);
   layoutSun();
   WB={x0:Math.min(0,...SUG.map(g=>g.x0)),x1:Math.max(WW,...SUG.map(g=>g.x1)),y0:Math.min(-200,...SUG.map(g=>g.y0)),y1:Math.max(WH,...SUG.map(g=>g.y1))};
@@ -360,7 +366,7 @@ const sx=x=>(x-cam.x)*cam.k+W/2, sy=y=>(y-cam.y)*cam.k+H/2;
 function draw(){
   need=false;
   const k=cam.k;
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#F4F2ED'; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#ECE7DE'; ctx.fillRect(0,0,W,H);
   /* מעבר לעולם */
   ctx.setTransform(k*dpr,0,0,k*dpr,(W/2-cam.x*k)*dpr,(H/2-cam.y*k)*dpr);
   const vx0=cam.x-W/2/k, vx1=cam.x+W/2/k, vy0=cam.y-H/2/k, vy1=cam.y+H/2/k;
@@ -373,7 +379,12 @@ function draw(){
   const textOn=k*FS>=6.2, greek=k*LH>=2.4;
   const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
   /* דף לבן מאחורי כל טור */
-  for(const t of TR){ if(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1) continue; ctx.fillStyle='#FAFAF8'; ctx.fillRect(t.x0-10,t.y0,t.x1-t.x0+20,t.y1-t.y0+4); }
+  for(const t of TR){ if(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1) continue;
+    /* אריח המסכת: נייר עם מסגרת כפולה, כמו ספרי התנ״ך במפת התנ״ך */
+    const X0=t.x0-12,Y0=t.y0-4,Wd=t.x1-t.x0+24,Hd=t.y1-t.y0+10;
+    ctx.fillStyle='#F7F4ED'; ctx.fillRect(X0,Y0,Wd,Hd);
+    ctx.strokeStyle='#A59C8E'; ctx.lineWidth=Math.max(2.2/k,1.5); ctx.strokeRect(X0,Y0,Wd,Hd);
+    ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=Math.max(1/k,.8); const d=Math.max(2.6/k,2); ctx.strokeRect(X0+d,Y0+d,Wd-2*d,Hd-2*d); }
   /* גושי משניות בצבע השכבה */
   const dimOthers=!!hits||layer==='sage';
   for(const mm of MISH){
@@ -388,11 +399,13 @@ function draw(){
   ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.direction='rtl';
   for(const t of TR){
     if(t.x1<vx0||t.x0>vx1||t.hy>vy1||t.hy+TH<vy0) continue;
-    ctx.fillStyle=SC(t.s); ctx.fillRect(t.x0,t.hy+8,t.x1-t.x0,TH-16);
-    ctx.fillStyle='#fff'; ctx.font='500 30px "Noto Serif Hebrew",serif'; ctx.fillText('מסכת '+t.he,t.x1-14,t.hy+TH/2+1);
-    ctx.font='15px Assistant,sans-serif'; ctx.textAlign='left'; ctx.fillText(t.ch.length+' פרקים · '+t.nM+' משניות',t.x0+14,t.hy+TH/2+2); ctx.textAlign='right';
+    if(k*30<6){ ctx.fillStyle=rgba(SC(t.s),layer==='seder'?.55:.18); ctx.fillRect(t.x0,t.hy+TH-12,t.x1-t.x0,3/k>4?4:3/k); continue; }
+    const hc=layer==='seder'?SEDER_COLORS[t.s]:'#1E2125';
+    ctx.fillStyle=hc; ctx.font='600 30px "Noto Serif Hebrew",serif'; ctx.fillText('מסכת '+t.he,t.x1,t.hy+TH/2+1);
+    ctx.fillStyle='#6b6458'; ctx.font='15px Assistant,sans-serif'; ctx.textAlign='left'; ctx.fillText(t.ch.length+' פרקים · '+t.nM+' משניות',t.x0,t.hy+TH/2+2); ctx.textAlign='right';
+    ctx.fillStyle=rgba(hc,.35); ctx.fillRect(t.x0,t.hy+TH-8,t.x1-t.x0,1.5);
   }
-  if(greek) for(const ch of CHAPS){
+  if(k*13>=7) for(const ch of CHAPS){
     const c=COLS[ch.hc]; if(c.x1<vx0||c.x0>vx1||ch.hy>vy1||ch.hy+CHH<vy0) continue;
     ctx.fillStyle=rgba(SC(TR[ch.ti].s),.85); ctx.font='600 13px Assistant,sans-serif';
     ctx.fillText('פרק '+heNum(ch.ci+1)+' · '+firstWords(ch.first.plain),c.x1,ch.hy+CHH/2+2);
@@ -427,22 +440,39 @@ function draw(){
   /* ---------- שכבת מסך: תוויות ---------- */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  for(let s=0;s<6;s++){
-    const cs=COLS.filter(c=>c.s===s); const x0=Math.min(...cs.map(c=>c.x0)), x1=Math.max(...cs.map(c=>c.x1));
-    const X=(sx(x0)+sx(x1))/2, Y=Math.max(22,sy(-95));
-    if(sx(x1)<0||sx(x0)>W) continue;
-    ctx.font='500 '+Math.max(16,Math.min(30,k*900))+'px "Noto Serif Hebrew",serif';
-    halo(SEDER_NAMES[s],X,Y,SC(s));
-  }
-  if(k*LH<7){
-    /* שמות מסכתות על הגושים */
+  /* תוויות לפי זום, כמו במפת התנ״ך: רחוק — סדרים; קרוב יותר — מסכתות; עוד יותר — מבנה המסכת (פרקים) */
+  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+  const tpx=ATH*k, cpx=ACH*k;
+  const aCh=ramp(CW*k,72,100)*(1-ramp(k*FS,7,9)), aSed=1-ramp(tpx,48,80), aTr=ramp(tpx,48,80)*(1-ramp(CW*k,72,100));
+  const SFS=Math.max(13,Math.min(44,MINSW*k/2.6));
+  if(aSed>0.01){ ctx.globalAlpha=aSed;
+    for(let s=0;s<6;s++){
+      const cs=COLS.filter(c=>c.s===s); const x0=Math.min(...cs.map(c=>c.x0)), x1=Math.max(...cs.map(c=>c.x1));
+      if(sx(x1)<0||sx(x0)>W) continue;
+      const X=(sx(x0)+sx(x1))/2, Y=Math.min(Math.max(sy(WH/2),40),H-40), w=(x1-x0)*k;
+      ctx.font='600 '+SFS+'px "Noto Serif Hebrew",serif';
+      halo(SEDER_NAMES[s],X,Y,'#1E2125',true);
+    }
+    ctx.globalAlpha=1; }
+  if(aTr>0.01){ ctx.globalAlpha=aTr;
     for(const t of TR){
       const h=(t.y1-t.y0)*k, w=(t.x1-t.x0)*k; if(h<12||w<20) continue;
       const X=sx((t.x0+t.x1)/2), Y=sy((t.y0+t.y1)/2); if(X<-80||X>W+80||Y<-20||Y>H+20) continue;
-      const fs=Math.max(10,Math.min(18,Math.max(w/4.2,11),h*.7));
-      ctx.font='600 '+fs+'px Assistant,sans-serif'; ctx.fillStyle='#1E2125'; halo(t.he,X,Y,'#1E2125',true);
+      const fs=Math.max(11,Math.min(30,w/5,h*.45));
+      ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(t.he,X,Y,'#1E2125',true);
     }
-  }
+    ctx.globalAlpha=1; }
+  if(aCh>0.01){ ctx.globalAlpha=aCh;
+    for(const ch of CHAPS){
+      const g=ch.big; if(!g) continue; const c=COLS[g.c];
+      const X=sx((c.x0+c.x1)/2), Y=sy((g.y0+g.y1)/2), w=(c.x1-c.x0)*k, h=(g.y1-g.y0)*k;
+      if(X<-w||X>W+w||Y<-40||Y>H+40||h<22) continue;
+      const nm=chName(ch), fs=Math.max(11,Math.min(22,w/7,h*.3));
+      ctx.font='600 '+Math.round(fs*.62)+'px Assistant,sans-serif'; halo('פרק '+heNum(ch.ci+1),X,Y-fs*.72,'#874A24',true);
+      ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(nm,X,Y+fs*.18,'#1E2125',true);
+      const tp=chTopic(ch); if(tp&&h>fs*3.2){ ctx.font=Math.round(fs*.6)+'px "Frank Ruhl Libre",serif'; halo(tp,X,Y+fs*1.05,'#4a4f56',true); }
+    }
+    ctx.globalAlpha=1; }
   sugLabels();
   sunLabels();
 }
@@ -542,6 +572,9 @@ function sunLabels(){
   if(k*FS>=4){ const cx=cam.x, cy=cam.y; if(cx>S.x0&&cx<S.x1&&cy>S.y0-200&&cy<S.y1+200) sunNote(true); else sunNote(false); } else sunNote(false);
 }
 function halo(txt,x,y,col,light){ ctx.lineWidth=light?3:4; ctx.strokeStyle=light?'rgba(250,250,248,.85)':'rgba(244,242,237,.92)'; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillStyle=col; ctx.fillText(txt,x,y); }
+/* שם הפרק: השם המסורתי (מילות הפתיחה) או מן הטבלה, ונושא הפרק אם ידוע */
+function chName(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return (n&&n[0])||firstWords(ch.first.plain); }
+function chTopic(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return n&&n[1]||''; }
 function firstWords(p){ return p.split(/\s+/).slice(0,2).join(' ').replace(/[.,:;]+$/,''); }
 function loop(){ if(need) draw(); requestAnimationFrame(loop); }
 
