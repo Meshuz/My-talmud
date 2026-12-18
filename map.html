@@ -97,6 +97,17 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #zoom{left:14px;bottom:18px;display:flex;flex-direction:column}
 #zoom button{width:46px;height:44px;border:0;background:none;font-size:21px;color:var(--ink-2);cursor:pointer}
 #zoom button+button{border-top:1px solid var(--rule)}
+#zoom button.on{background:#5a2e12;color:#fff}
+#dbar{left:14px;top:76px;display:none;flex-direction:column;padding:8px 6px;width:190px}
+#dbar.on{display:flex}
+#dbar .dh{font:600 13px var(--f-ui);color:var(--accent-deep);padding:2px 8px 6px}
+#dbar .dn{font-size:11.5px;line-height:1.35;color:var(--gloss);padding:6px 8px 2px}
+#dbar button{border:0;background:none;text-align:right;padding:4px 8px;cursor:pointer;border-radius:2px;display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--ink-2)}
+#dbar button b{font:500 14px var(--f-disp)}
+#dbar button small{font:11.5px var(--f-ui);color:var(--gloss)}
+#dbar button.on{background:#5a2e12;color:#fff}
+#dbar button.on small{color:#f0e2d6}
+@media(max-width:700px){#dbar{top:84px;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;left:8px;right:8px;padding:4px}#dbar .dh,#dbar .dn{display:none}#dbar button{padding:4px 7px}#dbar button small{display:none}}
 #card{left:14px;bottom:18px;width:min(430px,calc(100vw - 28px));max-height:min(62vh,560px);overflow:auto;padding:16px 18px 16px;display:none;margin-left:58px}
 #card.on{display:block}
 #card .x{position:absolute;top:6px;left:6px}
@@ -113,7 +124,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #bar{width:220px;height:3px;background:var(--rule)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 @media (max-width:700px){
   #top{top:auto;bottom:18px;left:72px;right:auto;height:44px}
-  #top .tag{display:none} #top .dev{margin-right:2px}
+  #top .tag{display:none} #top .dev{position:absolute;top:-9px;left:10px;font-size:10px;padding:1px 6px}
   #top .wm{font-size:15px}
   #lcard{bottom:74px;max-height:60vh}
   #top .tag{display:none}
@@ -154,10 +165,12 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <div class="lsec"><div class="lmain">שכבות על המפה</div>
     <div class="lgh">תלמוד בבלי · ברכות</div><div class="lrows" id="blayers"></div><div id="blx"></div></div>
 </div>
+<div id="dbar" class="float" aria-label="ציר העומק"></div>
 <div id="zoom" class="float">
   <button id="zin" title="התקרבות" aria-label="התקרבות">+</button>
   <button id="zout" title="התרחקות" aria-label="התרחקות">−</button>
   <button id="zfit" title="מבט על המשנה" aria-label="מבט על המשנה">⤢</button>
+  <button id="zdepth" title="ציר העומק: המפות זו מאחורי זו, לפי הדורות" aria-label="ציר העומק">◫</button>
   <button id="zall" title="הכל: כל המפות על ציר הזמן" aria-label="מבט רחב: כל המפות על ציר הזמן">☉</button>
 </div>
 <div id="card" class="float" role="dialog" aria-live="polite"></div>
@@ -168,7 +181,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <script src="assets/meta.js"></script>
 <script>
 {
-const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const cv=document.getElementById('cv'); let ctx=cv.getContext('2d');
 const FS=13, LH=20, CW=380, CG=36, SG=110, TH=58, CHH=26, MG=5, TG=44, MTH=14;
 let TILE_NC=6;
 const FONT=FS+'px "Frank Ruhl Libre","Noto Serif Hebrew",serif';
@@ -295,6 +308,7 @@ function layout(){
   layoutBavli();
   layoutSun();
   layoutTime();
+  depthSetup();
   WB={x0:0,x1:WW,y0:-200,y1:WH};
   WB.all={x0:Math.min(...TMAPS.map(B=>B.x0)),x1:SUN.x1,y0:Math.min(WB.y0,SUN.y0,...TMAPS.map(B=>B.y0))-600,y1:WH+1400};
 }
@@ -626,19 +640,26 @@ function resize(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=i
 const sx=x=>(x-cam.x)*cam.k+W/2, sy=y=>(y-cam.y)*cam.k+H/2;
 function draw(){
   need=false;
-  const k=cam.k;
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
+  if(DEPTH) drawDepth(); else drawScene(null);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  learnDraw();
+  if(!DEPTH) drawRuler();
+}
+function drawScene(only){
+  const k=cam.k, OM=!only||only==='mishna';
   /* מעבר לעולם */
   ctx.setTransform(k*dpr,0,0,k*dpr,(W/2-cam.x*k)*dpr,(H/2-cam.y*k)*dpr);
   const vx0=cam.x-W/2/k, vx1=cam.x+W/2/k, vy0=cam.y-H/2/k, vy1=cam.y+H/2/k;
+  const textOn=k*FS>=6.2, greek=k*LH>=2.4;
+  const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
+  if(OM){
   /* רצועות הסדרים */
   for(let s=0;s<6;s++){
     const ts=TR.filter(t=>t.s===s); if(!ts.length) continue;
     const x0=ts[0].x0-CG, x1=ts[0].x1+CG, y1=Math.max(...ts.map(t=>t.y1));
     if(layer==='seder'){ ctx.fillStyle=rgba(SEDER_COLORS[s],.10); ctx.fillRect(x0,-120,x1-x0,y1+170); }
   }
-  const textOn=k*FS>=6.2, greek=k*LH>=2.4;
-  const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
   /* דף לבן מאחורי כל טור */
   for(const t of TR){ if(t.x1<vx0||t.x0>vx1||t.y1<vy0||t.y0>vy1) continue;
     /* אריח המסכת: נייר בלבד, בלי מסגרת */
@@ -687,14 +708,16 @@ function draw(){
       }
     }
   }
-  drawSun(vx0,vx1,vy0,vy1,greek);
-  drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade);
+  }
+  if(!only||only==='sun') drawSun(vx0,vx1,vy0,vy1,greek);
+  for(const B of TMAPS) if(!only||only===B.key) drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade);
   /* בחירה */
-  if(sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
+  if(OM&&sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
 
   /* תוצאות החיפוש: נקודה על כל מילה שנמצאה */
   if(HPTS){ const r=Math.max(3.6/k,1.2);
-    for(const p of HPTS){ if(p.x<vx0-r||p.x>vx1+r||p.y<vy0-r||p.y>vy1+r) continue;
+    const MB=only&&DMAPS.find(m=>m.id===only);
+    for(const p of HPTS){ if(p.x<vx0-r||p.x>vx1+r||p.y<vy0-r||p.y>vy1+r) continue; if(MB&&(p.x<MB.x0||p.x>MB.x1)) continue;
       if(textOn){ ctx.fillStyle='rgba(176,106,59,.20)'; ctx.fillRect(p.x-p.w/2-2,p.y-LH/2+1,p.w+4,LH-2); }
       else { ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.2832); ctx.fillStyle='#B06A3B'; ctx.fill(); ctx.lineWidth=Math.max(1.2/k,.4); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.stroke(); } } }
   /* ---------- שכבת מסך: תוויות ---------- */
@@ -705,6 +728,9 @@ function draw(){
   const tpx=ATH*k, cpx=ACH*k;
   const aCh=ramp(CW*k,72,100)*(1-ramp(k*FS,5.6,7.4)), aSed=1-ramp(tpx,48,80), aTr=ramp(tpx,48,80)*(1-ramp(CW*k,72,100));
   const SFS=Math.max(13,Math.min(44,MINSW*k/2.6));
+  /* בגיליון שבעומק — בלי תוויות (שם הגיליון מספיק) */
+  if(DEPTH&&only){ const m=DMAPS.find(x=>x.id===only); if(m&&m.z-ZF>.4){ if(m._fog){ const [X0,Y0,X1,Y1]=m._rect; ctx.fillStyle=rgba(PAPER,m._fog); ctx.fillRect(X0,Y0,X1-X0,Y1-Y0); } return; } }
+  if(OM){
   if(aSed>0.01){ ctx.globalAlpha=aSed;
     for(let s=0;s<6;s++){
       const cs=COLS.filter(c=>c.s===s); const x0=Math.min(...cs.map(c=>c.x0)), x1=Math.max(...cs.map(c=>c.x1));
@@ -741,11 +767,65 @@ function draw(){
         halo(tp,X,Y+fs*1.05,'#4a4f56',true); }
     }
     ctx.globalAlpha=1; }
-  sunLabels();
-  bavLabels();
-  learnDraw();
-  drawRuler();
+  }
+  if(!only||only==='sun') sunLabels();
+  for(const B of TMAPS) if(!only||only===B.key) tmLabels(B);
+  /* ערפל עומק על גיליון שמאחורי המוקד */
+  if(DEPTH&&only){ const m=DMAPS.find(x=>x.id===only); if(m&&m._fog){ const [X0,Y0,X1,Y1]=m._rect; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=rgba(PAPER,m._fog); ctx.fillRect(X0,Y0,X1-X0,Y1-Y0); } }
 }
+/* ---------- ציר העומק: המפות כגיליונות זה מאחורי זה. מלפנים — המאוחר (השולחן ערוך), ובעומק — המקור (התנ״ך). ---------- */
+let DEPTH=false, ZF=0, DMAPS=[], zAnim=null;
+function depthSetup(){
+  const pick={sa:TMAPS.find(b=>b.key==='sa'),tur:TMAPS.find(b=>b.key==='tur'),rambam:RMB,bavli:BAV,mishna:{x0:0,x1:WW,y0:0,y1:WH},sun:SUN};
+  DMAPS=['sa','tur','rambam','bavli','mishna','sun'].filter(id=>pick[id]).map((id,z)=>{ const o=pick[id]; return {id,z,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,ox:(o.x0+o.x1)/2-WW/2,w:WORKS[id]}; });
+}
+const DSC=.55, DUP=.085;   /* כמה קטן גיליון בכל צעד לעומק, וכמה הוא עולה במסך */
+function vcam(m){ const d=m.z-ZF, f=1/(1+DSC*d), k=cam.k*f;
+  return {d,f,k,x:cam.x+m.ox, y:cam.y+(d*H*DUP)/k}; }
+function dFocus(){ return DMAPS.reduce((a,m)=>Math.abs(m.z-ZF)<Math.abs(a.z-ZF)?m:a,DMAPS[0]); }
+function dMapAt(x){ return DMAPS.find(m=>x>=m.x0-2000&&x<=m.x1+2000)||DMAPS.find(m=>m.id==='mishna'); }
+function withCam(c,fn){ const s={x:cam.x,y:cam.y,k:cam.k}; cam.x=c.x; cam.y=c.y; cam.k=c.k; try{ fn(); } finally { cam.x=s.x; cam.y=s.y; cam.k=s.k; } }
+let OFF=null;
+function drawDepth(){
+  const list=DMAPS.filter(m=>m.z-ZF>-.7&&m.z-ZF<4.5).sort((a,b)=>b.z-a.z);
+  for(const m of list){ const c=vcam(m);
+    if(c.d<-.02){ /* גיליון שעובר על פני הצופה: מצויר בצד ונמוג */
+      if(!OFF) OFF=document.createElement('canvas');
+      if(OFF.width!==cv.width||OFF.height!==cv.height){ OFF.width=cv.width; OFF.height=cv.height; }
+      const main=ctx; ctx=OFF.getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,OFF.width,OFF.height);
+      try{ withCam(c,()=>{ sheet(m); drawScene(m.id); }); } finally { ctx=main; }
+      ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=Math.max(0,1+c.d/.7); ctx.drawImage(OFF,0,0); ctx.globalAlpha=1; continue; }
+    withCam(c,()=>{ sheet(m); drawScene(m.id); sheetTitle(m,c); });
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+/* שם הגיליון שבעומק, מעל קצהו (הגיליונות שלפניו מסתירים אותו כשצריך) */
+function sheetTitle(m,c){ if(c.d<.4) return; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.textAlign='center'; ctx.textBaseline='middle';
+    { const X=Math.min(sx(m.x1+260)-14,W-20), Y=sy(m.y0-340)+15; if(Y<8||Y>H) return; ctx.textAlign='right';
+      ctx.globalAlpha=Math.max(.45,1-.15*c.d); ctx.font='600 '+Math.round(Math.max(12,17-2*c.d))+'px "Noto Serif Hebrew",serif';
+      halo(m.w.he+' · '+hebYear(m.w.y0),X,Y,'#5a2e12',true); ctx.globalAlpha=1; } }
+/* הגיליון: נייר עם צל; לגיליונות שבעומק — ערפל אחרי התוכן */
+function sheet(m){ const d=m.z-ZF, X0=sx(m.x0-260), X1=sx(m.x1+260), Y0=sy(m.y0-340), Y1=sy(m.y1+220);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.save(); ctx.shadowColor='rgba(40,30,20,.20)'; ctx.shadowBlur=26; ctx.shadowOffsetY=6;
+  ctx.fillStyle=PAPER; ctx.fillRect(X0,Y0,X1-X0,Y1-Y0); ctx.restore();
+  ctx.strokeStyle='rgba(90,46,18,.18)'; ctx.lineWidth=1; ctx.strokeRect(X0+.5,Y0+.5,X1-X0-1,Y1-Y0-1);
+  m._fog=d>.05?Math.min(.72,.38*d):0; m._rect=[X0,Y0,X1,Y1];
+}
+function depthGo(z){ z=Math.max(0,Math.min(DMAPS.length-1,z)); const a=ZF, t0=performance.now(), dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:700;
+  cancelAnimationFrame(zAnim);
+  const step=now=>{ const t=dur?Math.min(1,(now-t0)/dur):1, e=t<.5?2*t*t:1-(-2*t+2)**2/2; ZF=a+(z-a)*e; need=true; depthUI(); if(t<1) zAnim=requestAnimationFrame(step); };
+  zAnim=requestAnimationFrame(step); }
+function depthOn(on){ if(on===DEPTH) return;
+  if(on){ const m0=dMapAt(cam.x); DEPTH=true; ZF=m0.z; cam.x-=m0.ox; }
+  else { const m=dFocus(); DEPTH=false; cancelAnimationFrame(zAnim); ZF=Math.round(ZF); cam.x+=m.ox; }
+  document.getElementById('zdepth').classList.toggle('on',DEPTH); document.getElementById('dbar').classList.toggle('on',DEPTH); depthUI(); need=true; }
+function depthUI(){ const f=dFocus(); document.querySelectorAll('#dbar [data-z]').forEach(b=>b.classList.toggle('on',DEPTH&&+b.dataset.z===f.z)); }
+function renderDbar(){ document.getElementById('dbar').innerHTML='<div class="dh">ציר העומק</div>'+DMAPS.map(m=>`<button data-z="${m.z}"><b>${esc(m.w.he)}</b><small>${hebYear(m.w.y0)}</small></button>`).join('')+'<div class="dn">מלפנים — המאוחר; בעומק — המקור</div>'; }
+document.getElementById('dbar').onclick=e=>{ const b=e.target.closest('[data-z]'); if(!b) return; const m=DMAPS[+b.dataset.z];
+  /* מעבר לגיליון אחר: אם הנקודה שבמרכז אינה בתוכו — למרכז הגיליון */
+  if(m===dFocus()&&Math.abs(ZF-m.z)<.01) return;
+  fitBox({x0:m.x0,x1:m.x1,y0:m.y0,y1:m.y1},true); };
 function amudHe(d){ return heNum(parseInt(d)).replace('׳','')+(d.slice(-1)==='a'?'.':':'); }
 function amudLong(d){ return heNum(parseInt(d)).replace('׳','')+' ע״'+(d.slice(-1)==='a'?'א':'ב'); }
 /* ---------- ציור מפת התנ״ך ---------- */
@@ -821,11 +901,12 @@ function clampK(k){ return Math.max(KMIN(),Math.min(KMAX,k)); }
 function fitBox(b,animate){ const P=W<700?0:400, bw=b.x1-b.x0, bh=b.y1-b.y0;
   let k=Math.min((W-P-60)/bw,(H-190)/bh); if(W<700) k*=1.8;
   let x=(b.x0+b.x1)/2+P/2/k, y=(b.y0+b.y1)/2; if(W<700&&b===WB){ x=WW-W/2/k+30/k; y=WH/2; }
-  if(animate) fly(x,y,k); else { cam.k=clampK(k); cam.x=x; cam.y=y; need=true; } }
+  if(animate||DEPTH) fly(x,y,k); else { cam.k=clampK(k); cam.x=x; cam.y=y; need=true; } }
 function fit(animate){ fitBox(WB,animate); }
 function fitAll(){ fitBox(WB.all,true); }
 let anim=null;
 function fly(x,y,k){
+  if(DEPTH){ const m=dMapAt(x); x-=m.ox; if(Math.abs(ZF-m.z)>.01) depthGo(m.z); }
   const a={...cam}, b={x,y,k:clampK(k)}, t0=performance.now(), dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:650;
   cancelAnimationFrame(anim);
   const step=now=>{ const t=dur?Math.min(1,(now-t0)/dur):1, e=t<.5?2*t*t:1-(-2*t+2)**2/2;
@@ -858,16 +939,20 @@ cv.addEventListener('wheel',e=>{ e.preventDefault(); hideHint(); cancelAnimation
 document.getElementById('zin').onclick=()=>zoomAt(1.8,W/2,H/2);
 document.getElementById('zout').onclick=()=>zoomAt(1/1.8,W/2,H/2);
 document.getElementById('zfit').onclick=()=>{ fit(true); };
-document.getElementById('zall').onclick=()=>fitAll();
+document.getElementById('zall').onclick=()=>{ if(DEPTH) depthOn(false); fitAll(); };
+document.getElementById('zdepth').onclick=()=>depthOn(!DEPTH);
 addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return;
   const s=80/cam.k; if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2,H/2); else if(e.key==='-') zoomAt(1/1.4,W/2,H/2);
   else if(e.key==='ArrowLeft'){cam.x-=s;need=true;} else if(e.key==='ArrowRight'){cam.x+=s;need=true;}
-  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); } });
+  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); }
+  else if(DEPTH&&(e.key==='PageDown'||e.key===']')){ depthGo(Math.round(ZF)+1); } else if(DEPTH&&(e.key==='PageUp'||e.key==='[')){ depthGo(Math.round(ZF)-1); } });
 addEventListener('resize',()=>{ resize(); });
 let hintT=null; function hideHint(){ document.getElementById('hint').style.opacity=0; }
 
 function tap(px,py){
-  const wx=cam.x+(px-W/2)/cam.k, wy=cam.y+(py-H/2)/cam.k;
+  if(DEPTH){ const c=vcam(dFocus()); return tapW(c.x+(px-W/2)/c.k, c.y+(py-H/2)/c.k); }
+  tapW(cam.x+(px-W/2)/cam.k, cam.y+(py-H/2)/cam.k); }
+function tapW(wx,wy){
   const bh=bavAt(wx,wy); if(bh){ if(!bh.T){ closeCard(); return; } if(cam.k<.03){ flyToBav(bh.T); openBav({T:bh.T}); return; } openBav(bh); return; }
   if(wx>SUN.x0-60&&wx<SUN.x1+60&&wy>SUN.y0-150&&wy<SUN.y1+150){
     const b=SUN.books.find(b=>wx>=b.x0-10&&wx<=b.x1+10&&wy-SUN.y0>=b.y0&&wy-SUN.y0<=b.y1);
@@ -985,11 +1070,11 @@ let LEARN=null, LSTEP=-1;
 const LCOL='#874A24';
 function learnPos(a){
   if(a.tanakh){ const b=SUN.books.find(b=>b.slug===a.tanakh[0]); if(!b) return null;
-    for(const c of b.cols){ const r=c.bars.find(r=>r.ci===a.tanakh[1]-1); if(r) return {x0:c.x0,x1:c.x1,y0:SUN.y0+r.y,y1:SUN.y0+r.y+LH*2,kz:.5}; } return null; }
-  if(a.mishna){ const [ti,ci,mi]=a.mishna, mm=TR[ti]&&TR[ti].ch[ci]&&TR[ti].ch[ci][mi]; if(!mm) return null; const g=mm.segs[0], c=COLS[g.c]; return {x0:c.x0,x1:c.x1,y0:g.y0,y1:g.y1,mm}; }
+    for(const c of b.cols){ const r=c.bars.find(r=>r.ci===a.tanakh[1]-1); if(r) return {id:'sun',x0:c.x0,x1:c.x1,y0:SUN.y0+r.y,y1:SUN.y0+r.y+LH*2,kz:.5}; } return null; }
+  if(a.mishna){ const [ti,ci,mi]=a.mishna, mm=TR[ti]&&TR[ti].ch[ci]&&TR[ti].ch[ci][mi]; if(!mm) return null; const g=mm.segs[0], c=COLS[g.c]; return {id:'mishna',x0:c.x0,x1:c.x1,y0:g.y0,y1:g.y1,mm}; }
   const B=TMAPS.find(b=>b.key===a.map), T=B&&B.trs.find(t=>t.en===a.tr); if(!T) return null;
   for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs) for(const g of S.segs)
-    if(a.li>=g.li&&a.li<g.li+g.n){ const y=g.y0+(a.li-g.li)*LH; return {x0:g.x0,x1:g.x1,y0:y,y1:Math.min(g.y1,y+a.n*LH),T,C,TL,S}; }
+    if(a.li>=g.li&&a.li<g.li+g.n){ const y=g.y0+(a.li-g.li)*LH; return {id:a.map,x0:g.x0,x1:g.x1,y0:y,y1:Math.min(g.y1,y+a.n*LH),T,C,TL,S}; }
   return null;
 }
 function learnOpen(id){
@@ -1030,10 +1115,12 @@ function learnDraw(){
   const cardMine=card.classList.contains('on')&&card.querySelector('#lall');
   document.getElementById('lpill').classList.toggle('on',!cardMine);
   if(!cardMine) card.onclick=null;
-  const pts=st.map((s,i)=>s.p?{i,x:sx((s.p.x0+s.p.x1)/2),y:sy((s.p.y0+s.p.y1)/2),p:s.p}:null).filter(Boolean);
+  /* במצב העומק כל שלב מוקרן דרך המצלמה של הגיליון שלו */
+  const PJ=(p,x,y)=>{ if(!DEPTH) return [sx(x),sy(y)]; const m=DMAPS.find(m=>m.id===p.id); if(!m) return null; const c=vcam(m); if(c.d<-.5) return null; return [(x-c.x)*c.k+W/2,(y-c.y)*c.k+H/2]; };
+  const pts=st.map((s,i)=>{ if(!s.p) return null; const a=PJ(s.p,s.p.x0,s.p.y0), b=PJ(s.p,s.p.x1,s.p.y1); if(!a) return null; return {i,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,p:s.p,r:[a[0],a[1],b[0],b[1]]}; }).filter(Boolean);
   ctx.save();
   /* הסימון במקום עצמו */
-  for(const q of pts){ const p=q.p, X0=sx(p.x0)-4, X1=sx(p.x1)+4, Y0=sy(p.y0)-3, Y1=sy(p.y1)+3;
+  for(const q of pts){ const X0=q.r[0]-4, X1=q.r[2]+4, Y0=q.r[1]-3, Y1=q.r[3]+3;
     if(X1-X0<6) continue; ctx.fillStyle=rgba(LCOL,q.i===LSTEP?.18:.10); ctx.fillRect(X0,Y0,X1-X0,Y1-Y0);
     ctx.strokeStyle=rgba(LCOL,q.i===LSTEP?.9:.55); ctx.lineWidth=q.i===LSTEP?2:1.2; ctx.strokeRect(X0,Y0,X1-X0,Y1-Y0); }
   /* הקווים: קשת מעל, משלב לשלב */
@@ -1066,6 +1153,7 @@ function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h==='meeimatai'||h==='s-meeimatai'||h==='berakhot'){ flyToBav(BAV.ber); openBav({T:BAV.ber}); return true; }
   if(h==='bavli'){ flyToBav(); openBav(null); return true; }
+  if(h==='depth'){ depthOn(true); return true; }
   if(h==='learn-shema'||h==='learn'){ learnOpen('shema'); return true; }
   { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam',tur:'tur',sa:'sa','shulchan-aruch':'sa'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
   const bm=h.match(/^b-([a-z-]+)$/); const bt=bm&&BAV.trs.find(t=>slug(t.en)===bm[1]); if(bt){ flyToBav(bt); openBav({T:bt}); return true; }
@@ -1078,7 +1166,7 @@ addEventListener('hashchange',fromHash);
 function boot(){
   layout();
   DMAX=Math.max(...TR.filter(t=>BAVLI[t.en]).map(dens));
-  resize(); fit(); renderLayers(); renderBLayers(); renderSugList(); renderNav();
+  resize(); fit(); renderLayers(); renderBLayers(); renderSugList(); renderNav(); renderDbar();
   setTimeout(()=>{ bavLoad(BAV.ber); TMAPS.forEach((B,i)=>{ if(B.key) setTimeout(()=>bavLoad(B.trs[0]),800*i); }); },1500);   /* ברכות — לחיפוש ולשכבות */
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
