@@ -11,7 +11,7 @@ G=json.load(open(os.path.join(os.path.dirname(__file__),'glyphs_frank13.json')))
 SP=G[' ']
 def ww(w): return sum(G.get(c,7.0) for c in w)
 LH,MG,CG,BCW=20,5,36,250
-SUGGAP=MG*2; BTG=40; BTP=10; BG=110; TTG=260; TPAD=70; SECG=700
+SUGGAP=MG*2; BTG=int(os.environ.get('BTG',22)); BTP=10; BG=int(os.environ.get('BG',60)); TTG=int(os.environ.get('TTG',120)); TPAD=70; SECG=int(os.environ.get('SECG',320))
 SEDERS=[('Zeraim',['Berakhot']),('Moed',['Shabbat','Eruvin','Pesachim','Yoma','Sukkah','Beitzah','Rosh Hashanah','Taanit','Megillah','Moed Katan','Chagigah']),
  ('Nashim',['Yevamot','Ketubot','Nedarim','Nazir','Sotah','Gittin','Kiddushin']),
  ('Nezikin',['Bava Kamma','Bava Metzia','Bava Batra','Sanhedrin','Makkot','Shevuot','Avodah Zarah','Horayot']),
@@ -124,54 +124,73 @@ def wrap(W,ix,cw):
     w0+=(SP if cur else 0)+x; cur.append(i)
   if cur: lines.append((cur,w0))
   return lines
-def place(sugs,cap,cb=None):
-  """מניח סוגיות (כל אחת: מספר שורות) בעמודות בגובה cap; מחזיר מספר עמודות"""
+def place(ls,cap,cb=None):
+  """מניח סוגיות (ls: רשימת השורות של כל סוגיה) בעמודות בגובה cap; מחזיר מספר עמודות"""
   n=1; y=0
-  for si,s in enumerate(sugs):
-    L=len(s['lines'])
+  for si,s in enumerate(ls):
+    L=len(s)
     for li in range(L):
       pre=SUGGAP if (li==0 and y>0) else 0
       need=pre+(LH*2 if li==0 and L>1 else LH)
       if y>0 and y+need>cap: n+=1; y=0; pre=0; cb and cb('col',None)
       y+=pre; cb and cb((si,li),y); y+=LH
   return n
-def tile_h(t,nc):
-  tot=sum(len(s['lines'])*LH+SUGGAP for s in t['sugs'])
+def ncols(ns,cap):
+  """כמו place, בלי לעבור שורה שורה (ns: מספר השורות של כל סוגיה)"""
+  n=1; y=0; cm=int(cap//LH)
+  for L in ns:
+    if y>0:
+      if y+SUGGAP+(LH*2 if L>1 else LH)>cap: n+=1; y=0
+      else: y+=SUGGAP
+    c=int((cap-y)//LH)
+    if L<=c: y+=L*LH; continue
+    r=L-c; k=-(-r//cm); n+=k; y=(r-(k-1)*cm)*LH
+  return n
+# רוחב העמודה של כל פרק נבחר מתוך CWS, כדי שהפרק ימלא את גובה המסכת בלי שארית גדולה (צמצום רווחים, משולם 18.12.2026)
+CWS=list(range(int(os.environ.get('CW0',220)),int(os.environ.get('CW1',290))+1,10)); PEN=float(os.environ.get('PEN',0.25))
+def tile_h(t,nc,cw):
+  key=(nc,cw); m=t.setdefault('hm',{})
+  if key in m: return m[key]
+  ns=t['ln'][cw]; tot=sum(n*LH+SUGGAP for n in ns)
   lo=max(LH*2,tot/nc-SUGGAP); hi=tot+LH*3
   for _ in range(22):
-    m=(lo+hi)/2
-    if place(t['sugs'],m)<=nc: hi=m
-    else: lo=m
-  return int(hi+.999)
-# ---------- מסכת: גובה לכל מספר עמודות ----------
+    mm=(lo+hi)/2
+    if ncols(ns,mm)<=nc: hi=mm
+    else: lo=mm
+  m[key]=int(hi+.999); return m[key]
 NMAX=48
 def prep(en):
   W,chs=structure(en)
   for ch in chs:
     for t in ch['tiles']:
-      for s in t['sugs']: s['lines']=wrap(W,s['ix'],BCW)
+      t['ln']={}
+      for cw in CWS: t['ln'][cw]=[len(wrap(W,s['ix'],cw)) for s in t['sugs']]
     memo={}
-    def chH(nc,ch=ch,memo=memo):
-      if nc not in memo: memo[nc]=sum(BTP+tile_h(t,nc) for t in ch['tiles'])+(len(ch['tiles'])-1)*BTG
-      return memo[nc]
+    def chH(nc,cw,ch=ch,memo=memo):
+      if (nc,cw) not in memo: memo[(nc,cw)]=sum(BTP+tile_h(t,nc,cw) for t in ch['tiles'])+(len(ch['tiles'])-1)*BTG
+      return memo[(nc,cw)]
     ch['H']=chH
   return {'en':en,'W':W,'chs':chs}
-P=BCW+CG
-def ncfor(ch,Ht):
-  lo,hi=1,NMAX
-  if ch['H'](NMAX)>Ht: return None
-  while lo<hi:
-    m=(lo+hi)//2
-    if ch['H'](m)<=Ht: hi=m
-    else: lo=m+1
-  return lo
+def chfit(ch,Ht):
+  """הצירוף (עמודות, רוחב עמודה) הצר ביותר שבו הפרק נכנס בגובה Ht; עם קנס קטן על סטייה מ-BCW"""
+  best=None
+  for cw in CWS:
+    if ch['H'](NMAX,cw)>Ht: continue
+    lo,hi=1,NMAX
+    while lo<hi:
+      m=(lo+hi)//2
+      if ch['H'](m,cw)<=Ht: hi=m
+      else: lo=m+1
+    w=lo*(cw+CG)-CG; sc=w+PEN*lo*abs(cw-BCW)
+    if best is None or sc<best[0]: best=(sc,w,lo,cw)
+  return best
 def tr_width(T,Ht):
-  ns=[ncfor(ch,Ht) for ch in T['chs']]
-  if None in ns: return None,None
-  return sum(n*P-CG for n in ns)+(len(ns)-1)*BG,ns
+  fs=[chfit(ch,Ht) for ch in T['chs']]
+  if None in fs: return None,None
+  return sum(f[1] for f in fs)+(len(fs)-1)*BG,fs
 def tr_height(T,Wsec):
   """הגובה הקטן ביותר שבו כל פרקי המסכת נכנסים ברוחב Wsec"""
-  lo=max(ch['H'](NMAX) for ch in T['chs']); hi=max(ch['H'](1) for ch in T['chs'])
+  lo=max(min(ch['H'](NMAX,cw) for cw in CWS) for ch in T['chs']); hi=max(ch['H'](1,CWS[-1]) for ch in T['chs'])
   w,_=tr_width(T,hi)
   if w>Wsec: return None
   for _ in range(30):
@@ -193,21 +212,23 @@ for heads,sds in SECTIONS:
       for en in ts: T=prep(en); T['sd']=sd; S.append(T); print(en,len(T['chs']),'chapters',sum(len(t['sugs']) for ch in T['chs'] for t in ch['tiles']),'sugyot',flush=True)
   secs.append({'he':' · '.join(heads),'trs':S})
 def sec_width(S,Hc):
-  lo=max(sum(1*P-CG for ch in T['chs'])+(len(T['chs'])-1)*BG for T in S); hi=200000
+  lo=max(sum(CWS[0] for ch in T['chs'])+(len(T['chs'])-1)*BG for T in S); hi=200000
   if sec_height(S,hi) is None or sec_height(S,hi)>Hc: return None
   for _ in range(28):
     m=(lo+hi)/2; h=sec_height(S,m)
     if h is not None and h<=Hc: hi=m
     else: lo=m
   return int(hi+.999)
-best=None
-for Hc in range(30000,60001,1000):
+best=None; AR=float(os.environ.get('AR',1.6))
+for Hc in range(int(os.environ.get('H0',28000)),60001,int(os.environ.get('HS',250))):
   ws=[sec_width(s['trs'],Hc) for s in secs]
   if None in ws: continue
-  tot=sum(ws)+(len(ws)-1)*SECG; sc=abs(__import__('math').log(tot/Hc/1.6))
-  print('Hc',Hc,'W',tot,round(tot/Hc,2),flush=True)
+  tot=sum(ws)+(len(ws)-1)*SECG; ar=tot/Hc
+  if ar>AR*1.1: continue
+  if ar<AR/1.1: break
+  sc=tot*Hc  # השטח הכולל: הטקסט קבוע, ולכן שטח קטן = פחות רווחים
+  print('Hc',Hc,'W',tot,round(ar,2),round(sc/1e9,3),flush=True)
   if best is None or sc<best[0]: best=(sc,Hc,ws)
-  if tot/Hc<1.6: break
 _,Hc,WS=best; print('chosen',Hc,WS)
 # ---------- מיקום ופלט ----------
 def heNum(n):
@@ -221,16 +242,19 @@ L={'v':1,'W':Wtot,'H':Hc,'LH':LH,'CG':CG,'BCW':BCW,'source':'תלמוד בבלי
 xr=Wtot; nlines=0
 for S,Wsec in zip(secs,WS):
   L['secs'].append({'he':S['he'],'x0':xr-Wsec,'x1':xr})
-  hs=[tr_height(T,Wsec) for T in S['trs']]; ex=(Hc-sum(hs)-(len(hs)-1)*TTG)/max(1,len(hs)-1); y=0
+  hs=[tr_height(T,Wsec) for T in S['trs']]; ex=TTG+(Hc-sum(hs)-(len(hs)-1)*TTG)/max(1,len(hs)-1); y=0
   for T,Ht in zip(S['trs'],hs):
-    W=T['W']; w,ns=tr_width(T,Ht); nch=len(T['chs']); g=BG+((Wsec-w)/(nch-1) if nch>1 else 0)
+    W=T['W']; w,fs=tr_width(T,Ht); nch=len(T['chs']); g=BG+((Wsec-w)/(nch-1) if nch>1 else 0)
     tr={'en':T['en'],'he':HE[T['en']],'sd':T['sd'],'x0':xr-Wsec,'x1':xr,'y0':y,'y1':y+Ht,'chs':[]}
     lines=[]; tags=[]; am=[]; cx=xr
-    for ci,(ch,nc) in enumerate(zip(T['chs'],ns)):
-      tw=nc*P-CG; c={'name':ch['name'] or ' '.join(w for w in [W[i][0] for i in ch['W'][:4]] if not w.startswith('מתני'))[:30].rsplit(' ',1)[0],'x0':round(cx-tw),'x1':round(cx),'nc':nc,'tiles':[]}
-      nt=len(ch['tiles']); exH=Ht-ch['H'](nc); gy=BTG+(exH/(nt-1) if nt>1 else 0); ty=y
+    for ci,(ch,f) in enumerate(zip(T['chs'],fs)):
+      nc,cw=f[2],f[3]; P_=cw+CG; tw=nc*P_-CG
       for t in ch['tiles']:
-        cap=tile_h(t,nc)+(exH if nt==1 else 0)
+        for s_ in t['sugs']: s_['lines']=wrap(W,s_['ix'],cw)
+      c={'name':ch['name'] or ' '.join(w for w in [W[i][0] for i in ch['W'][:4]] if not w.startswith('מתני'))[:30].rsplit(' ',1)[0],'x0':round(cx-tw),'x1':round(cx),'nc':nc,'cw':cw,'tiles':[]}
+      nt=len(ch['tiles']); exH=Ht-ch['H'](nc,cw); gy=BTG+(min(exH/(nt-1),LH*3) if nt>1 else 0); ty=y  # שארית גדולה — בסוף הפרק, לא חורים בין האריחים
+      for t in ch['tiles']:
+        cap=tile_h(t,nc,cw)+(exH if nt==1 else 0)
         nums=t['nums']
         if nums:
           same=all(a==ci for a,_ in nums); lab=('משנה ' if same else 'פרק '+heNum(nums[0][0]+1)+' משנה ')+heNum(nums[0][1]+1)+('–'+heNum(nums[-1][1]+1) if len(nums)>1 and nums[-1][0]==nums[0][0] and nums[-1][1]!=nums[0][1] else '')
@@ -241,7 +265,7 @@ for S,Wsec in zip(secs,WS):
         sg=[{'t':s['t'],'segs':[]} for s in t['sugs']]
         def cb(k,yy):
           if k=='col': col[0]+=1; return
-          si,li=k; s=t['sugs'][si]; x1=round(cx-col[0]*P); Y=round(yb+yy)
+          si,li=k; s=t['sugs'][si]; x1=round(cx-col[0]*P_); Y=round(yb+yy)
           sgs=sg[si]['segs']
           if sgs and sgs[-1][0]==x1 and sgs[-1][1]+sgs[-1][2]*LH==Y: sgs[-1][2]+=1
           else: sgs.append([x1,Y,1])
@@ -257,7 +281,7 @@ for S,Wsec in zip(secs,WS):
           for q,i in enumerate(ix):
             if W[i][1]: am.append([li_,q,W[i][1]])
           if li==len(s['lines'])-1: sg[si]['lw']=round(wid)
-        place(t['sugs'],cap,cb)
+        place([s_['lines'] for s_ in t['sugs']],cap,cb)
         tl['sugs']=sg; c['tiles'].append(tl); ty+=BTP+cap+gy
       tr['chs'].append(c); cx-=tw+g
     tr['nl']=len(lines); nlines+=len(lines)

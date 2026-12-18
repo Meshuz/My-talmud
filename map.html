@@ -348,10 +348,10 @@ function layoutBavli(){
   const B={x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
   L.trs.forEach((t,ti)=>{ const T={en:t.en,he:t.he,ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
     let li=0;
-    t.chs.forEach((c,ci)=>{ const C={name:c.name,ci,T,x0:c.x0+ox,x1:c.x1+ox,y0:T.y0,y1:T.y1,tiles:[]};
+    t.chs.forEach((c,ci)=>{ const C={name:c.name,ci,T,cw:c.cw||BCW,x0:c.x0+ox,x1:c.x1+ox,y0:T.y0,y1:T.y1,tiles:[]};
       c.tiles.forEach(tl=>{ const TL={label:tl.label,name:tl.name,C,T,x0:C.x0,x1:C.x1,y0:tl.y0+oy,y1:tl.y1+oy,sugs:[]};
-        tl.sugs.forEach(s=>{ const S={t:s.t,TL,lw:s.lw||BCW,segs:[]};
-          s.segs.forEach(g=>{ S.segs.push({x1:g[0]+ox,x0:g[0]+ox-BCW,y0:g[1]+oy,y1:g[1]+oy+g[2]*LH,n:g[2],li,S}); li+=g[2]; });
+        tl.sugs.forEach(s=>{ const S={t:s.t,TL,lw:s.lw||C.cw,segs:[]};
+          s.segs.forEach(g=>{ S.segs.push({x1:g[0]+ox,x0:g[0]+ox-C.cw,y0:g[1]+oy,y1:g[1]+oy+g[2]*LH,n:g[2],li,S}); li+=g[2]; });
           S.segs[S.segs.length-1].last=true; TL.sugs.push(S); });
         C.tiles.push(TL); });
       T.chs.push(C); });
@@ -376,8 +376,8 @@ function mwid(w){ let v=MWC.get(w); if(v===undefined){ if(!MWX){ MWX=document.cr
 /* גאומטריית השורה: מיקום כל מילה, יישור לשני הצדדים (חוץ מהשורה האחרונה בסוגיה), רצפי המקורות */
 function lgeo(L){ if(L.xs) return; mwid(' ');
   const ws=L.t.split(' '), wd=ws.map(mwid), sum=wd.reduce((a,b)=>a+b,0)+MWSP*(ws.length-1);
-  const jx=!L.last&&ws.length>1?Math.max(-MWSP*.4,(BCW-sum)/(ws.length-1)):0;
-  L.jx=jx; L.xs=[]; let x=0; ws.forEach((w,i)=>{ L.xs.push(x); x+=wd[i]+MWSP+jx; }); L.w=jx?BCW:sum; L.wd=wd;
+  const jx=!L.last&&ws.length>1?Math.max(-MWSP*.4,(L.C.cw-sum)/(ws.length-1)):0;
+  L.jx=jx; L.xs=[]; let x=0; ws.forEach((w,i)=>{ L.xs.push(x); x+=wd[i]+MWSP+jx; }); L.w=jx?L.C.cw:sum; L.wd=wd;
   if(L.tg){ const tags=[]; L.tg.replace(/([a-z])(\d+)/g,(_,g,n)=>{ for(let i=0;i<+n;i++) tags.push(g); });
     L.runs=[]; ws.forEach((w,i)=>{ const g=tags[i]||'g', x0=L.xs[i], x1=x0+wd[i], r=L.runs[L.runs.length-1]; if(r&&r.g===g) r.x1=x1; else L.runs.push({g,x0,x1}); }); }
   if(L.am) L.am.forEach(a=>a.x=L.xs[a.wi]||0); }
@@ -393,7 +393,7 @@ function drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade){
     for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue;
       for(const TL of C.tiles){ if(TL.y1<vy0||TL.y0>vy1) continue;
         for(const S of TL.sugs) for(const g of S.segs){ if(!bavVisible(g,vx0,vx1,vy0,vy1)) continue;
-          if(!greek&&!useL){ ctx.fillStyle='rgba(59,63,69,.22)'; const h=g.y1-g.y0-(g.last?LH:0); if(h>0) ctx.fillRect(g.x0,g.y0,BCW,h); if(g.last) ctx.fillRect(g.x1-S.lw,g.y1-LH,S.lw,LH); continue; }
+          if(!greek&&!useL){ ctx.fillStyle='rgba(59,63,69,.22)'; const h=g.y1-g.y0-(g.last?LH:0); if(h>0) ctx.fillRect(g.x0,g.y0,g.x1-g.x0,h); if(g.last) ctx.fillRect(g.x1-S.lw,g.y1-LH,S.lw,LH); continue; }
           const j0=Math.max(0,Math.floor((vy0-g.y0)/LH)), j1=Math.min(g.n-1,Math.ceil((vy1-g.y0)/LH));
           for(let j=j0;j<=j1;j++){ const y=g.y0+j*LH;
             if(useL){ const L=T.lines[g.li+j]; lgeo(L);
@@ -402,7 +402,7 @@ function drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade){
               const a=greek?fade:1; if(a<=0) continue;
               if(lsrc&&L.runs){ for(const r of L.runs){ const col=BSRC[r.g][1]; ctx.fillStyle=col?rgba(col,(greek?.85:.9)*a):rgba('#3B3F45',(greek?.38:.22)*a); ctx.fillRect(g.x1-r.x1,y+LH*(greek?.33:.1),r.x1-r.x0,LH*(greek?.36:.8)); } }
               else { ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(g.x1-L.w,y+LH*.33,L.w,LH*.36); }
-            } else { const a=textOn?1:fade; if(a<=0) continue; const w=g.last&&j===g.n-1?S.lw:BCW;
+            } else { const a=textOn?1:fade; if(a<=0) continue; const w=g.last&&j===g.n-1?S.lw:g.x1-g.x0;
               ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(g.x1-w,y+LH*.33,w,LH*.36); } } } } }
     if(bdaf&&isB&&T.lines) drawDafs(T,vx0,vx1,vy0,vy1,textOn);
   }
@@ -470,7 +470,7 @@ function bavLabels(){
       if(sx(mxx)<0||sx(mnx)>W||sy(mxy)<0||sy(mny)>H) continue;
       ctx.beginPath(); P.forEach((p,i)=>{ const X=sx(p[0]),Y=sy(p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     if(aSug>0.01){ ctx.globalAlpha=aSug;
-      for(const S of vis){ const g=S.segs.reduce((a,b)=>b.y1-b.y0>a.y1-a.y0?b:a), w=BCW*k, h=(g.y1-g.y0)*k;
+      for(const S of vis){ const g=S.segs.reduce((a,b)=>b.y1-b.y0>a.y1-a.y0?b:a), w=(g.x1-g.x0)*k, h=(g.y1-g.y0)*k;
         const X=sx((g.x0+g.x1)/2), Y=sy((g.y0+g.y1)/2); if(X<-w||X>W+w||Y<-40||Y>H+40||h<20) continue;
         const fs=Math.max(11,Math.min(19,w/8,h*.4)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
         halo(fitTxt(S.t,w*.94),X,Y,S.t==='המשנה'?'#874A24':'#1E2125',true); } }
