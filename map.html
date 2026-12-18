@@ -382,7 +382,7 @@ function layoutBavli(ww,sp){
       if(!cur) cur={ws:[],w:0,h:LH,gp:nb&&items.length?MG*2:0,sg:o.sg};
       if(cur.ws.length&&cur.w+SPm+o.x>CWb){ push(); cur={ws:[],w:0,h:LH,gp:0}; }
       cur.w+=(cur.ws.length?SPm:0)+o.x; cur.ws.push(o); });
-    push(); tl.items=items; tl.H=items.reduce((a,x)=>a+x.h+x.gp|0,0); };
+    push(); items.forEach((x,i)=>{ const nx=items[i+1]; x.end=!nx||nx.gp>0||!!nx.sg; }); tl.items=items; tl.H=items.reduce((a,x)=>a+x.h+x.gp|0,0); };
   const place=(tl,cap,cb)=>{ let n=1,y=0;
     for(const x of tl.items){ let pre=y>0?(x.gp||0):0; const need=pre+(x.sg?x.h*2:x.h);
       if(y>0&&y+need>cap){ n++; y=0; pre=0; cb&&cb('col'); }
@@ -409,9 +409,11 @@ function layoutBavli(ww,sp){
       const nc=()=>{ const i=tl.cols.length; col={ch:c.ci,tl,x1:c.x1-i*P,y0:yb,y1:yb+cap,lines:[]}; col.x0=col.x1-c.cw; tl.cols.push(col); c.cols.push(col); cols.push(col); };
       nc();
       place(tl,cap,(x,yy)=>{ if(x==='col'){ nc(); return; }
-        const o={col,y:yb+yy,w:x.w,t:x.ws.map(z=>z.w).join(' '),runs:[],ch:c.ci,tl,am:null};
+        /* יישור לשני הצדדים, כמו בדף: כל שורה חוץ מהאחרונה בפסקה */
+        const jx=!x.end&&x.ws.length>1?(c.cw-x.w)/(x.ws.length-1):0;
+        const o={col,y:yb+yy,w:jx?c.cw:x.w,t:x.ws.map(z=>z.w).join(' '),runs:[],ch:c.ci,tl,am:null,jx,xs:[]};
         if(x.sg||!sg){ sg={t:x.sg||'',tl,segs:[],hy:o.y,first:true}; sugs.push(sg); }
-        let xx=0; x.ws.forEach((wd,i)=>{ const x0=xx; xx+=wd.x+(i<x.ws.length-1?SPm:0); const r=o.runs[o.runs.length-1];
+        let xx=0; x.ws.forEach((wd,i)=>{ const x0=xx; o.xs.push(x0); xx+=wd.x+(i<x.ws.length-1?SPm+jx:0); const r=o.runs[o.runs.length-1];
           if(r&&r.g===wd.g) r.x1=x0+wd.x; else o.runs.push({g:wd.g,x0,x1:x0+wd.x});
           if(wd.d){ (o.am=o.am||[]).push({d:wd.d,x:x0}); amudim.push({d:wd.d,L:o}); } });
         o.sg=sg; const l=sg.segs[sg.segs.length-1]; if(l&&l.col===col) l.y1=o.y+LH; else sg.segs.push({col,y0:o.y,y1:o.y+LH});
@@ -427,7 +429,7 @@ function bavPoly(f){
   if(f.poly!==undefined) return f.poly;
   const g=f.segs; if(!g.length) return f.poly=null;
   const p=3, h=CG/2-5, A=g[0].col, B=g[g.length-1].col;
-  const yS=(f.first?f.hy:g[0].y0)+2, yE=g[g.length-1].y1+p;
+  const yS=(f.first?f.hy-MG:g[0].y0-p), yE=g[g.length-1].y1+p;
   if(g.length===1||A===B) return f.poly=[[A.x1+h,yS],[A.x1+h,yE],[A.x0-h,yE],[A.x0-h,yS]];
   const top=Math.min(...g.slice(1).map(z=>z.y0))-p, bot=Math.max(...g.slice(0,-1).map(z=>z.y1))+p;
   return f.poly=[[A.x1+h,yS],[A.x1+h,bot],[B.x1+h,bot],[B.x1+h,yE],[B.x0-h,yE],[B.x0-h,top],[A.x0-h,top],[A.x0-h,yS]];
@@ -444,7 +446,9 @@ function drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade){
       continue; }
     for(let i=greek?lo:0;i<ls.length&&ls[i].y<=vy1;i++){ const L=ls[i];
       if(textOn){ if(src) for(const r of L.runs){ const col=BSRC[r.g][1]; if(!col) continue; ctx.fillStyle=rgba(col,.16); ctx.fillRect(c.x1-r.x1-2,L.y+1,r.x1-r.x0+4,LH-2); }
-        ctx.font=FONT; ctx.fillStyle='#1E2125'; ctx.fillText(L.t,c.x1,L.y+LH/2+1); }
+        ctx.font=FONT; ctx.fillStyle='#1E2125';
+        if(L.jx){ const ws=L.t.split(' '); for(let j=0;j<ws.length;j++) ctx.fillText(ws[j],c.x1-L.xs[j],L.y+LH/2+1); }
+        else ctx.fillText(L.t,c.x1,L.y+LH/2+1); }
       const a=greek?fade:1; if(a<=0) continue;
       if(src){ for(const r of L.runs){ const col=BSRC[r.g][1]; ctx.fillStyle=col?rgba(col,(greek?.85:.9)*a):rgba('#3B3F45',(greek?.38:.22)*a); ctx.fillRect(c.x1-r.x1,L.y+LH*(greek?.33:.1),r.x1-r.x0,LH*(greek?.36:.8)); } }
       else { ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(c.x1-L.w,L.y+LH*.33,L.w,LH*.36); }
@@ -488,12 +492,15 @@ function bavLabels(){
       ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; let nm=t.name; while(nm.includes(' ')&&ctx.measureText(nm).width>w*.94) nm=nm.split(' ').slice(0,-1).join(' ');
       halo(nm,X,Y+fs*.2,'#1E2125',true); }
     ctx.globalAlpha=1; }
-  if(aCh>0.01){ ctx.globalAlpha=aCh;
+  /* הפוליגון של כל סוגיה נשאר גם בזום הקריאה (משולם, 18.12.2026); רק השמות נעלמים כשהטקסט עצמו נקרא */
+  const aPol=ramp(B.MINCW*k,72,100);
+  if(aPol>0.01){ ctx.globalAlpha=aPol;
     ctx.lineJoin='round'; ctx.lineWidth=1.2; ctx.strokeStyle='rgba(135,74,36,.34)'; ctx.fillStyle='rgba(135,74,36,.03)';
     for(const f of B.sugs){ const P=bavPoly(f); if(!P) continue;
       let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9; for(const p of P){ mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1]); }
       if(sx(mxx)<0||sx(mnx)>W||sy(mxy)<0||sy(mny)>H) continue;
       ctx.beginPath(); P.forEach((p,i)=>{ const X=sx(p[0]),Y=sy(p[1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.globalAlpha=aCh; if(aCh>0.01)
     for(const f of B.sugs){ /* שם הסוגיה (מילות הפתיחה) על הקטע הגדול שלה */
       const g=f.segs.reduce((a,b)=>b.y1-b.y0>a.y1-a.y0?b:a); const c=g.col, w=(c.x1-c.x0)*k, h=(g.y1-g.y0)*k;
       const X=sx((c.x0+c.x1)/2), Y=sy((g.y0+g.y1)/2); if(X<-w||X>W+w||Y<-40||Y>H+40||h<20) continue;
@@ -818,11 +825,11 @@ function chName(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; r
 function chTopic(ch){ const n=CHN&&CHN[TR[ch.ti].he]&&CHN[TR[ch.ti].he][ch.ci]; return n&&n[1]||''; }
 /* מיקום כל מופע של מחרוזת החיפוש ברמת המילה (בעולם): מרכז המילה בשורה */
 let MCX=null,MSP=0;
-function linePts(t,q,x1,y,out){
+function linePts(t,q,x1,y,out,jx){
   if(!MCX){ MCX=document.createElement('canvas').getContext('2d'); MCX.font=FONT; MSP=MCX.measureText(' ').width; }
   const ws=t.split(' '), pl=ws.map(plainHe), joined=pl.join(' ');
   let j=joined.indexOf(q); if(j<0) return 0;
-  const st=[], xs=[], wd=[]; let p=0,x=0; ws.forEach((w,i)=>{ st.push(p); p+=pl[i].length+1; const v=MCX.measureText(w).width; xs.push(x); wd.push(v); x+=v+MSP; });
+  const st=[], xs=[], wd=[]; let p=0,x=0; ws.forEach((w,i)=>{ st.push(p); p+=pl[i].length+1; const v=MCX.measureText(w).width; xs.push(x); wd.push(v); x+=v+MSP+(jx||0); });
   let n=0, last=-1;
   while(j>=0){ let i=st.length-1; while(i>0&&st[i]>j) i--;
     if(i!==last){ out.push({x:x1-xs[i]-wd[i]/2,y,w:wd[i]}); n++; last=i; }
@@ -832,7 +839,7 @@ function hitPoints(q){ const out=[], got=new Set();
   for(const L of LINES){ if(!hits.has(L.m.idx)) continue; if(linePts(L.t,q,COLS[L.c].x1,L.y+LH/2,out)) got.add(L.m.idx); }
   for(const mm of MISH){ if(hits.has(mm.idx)&&!got.has(mm.idx)){ const L=LINES.find(z=>z.m===mm&&z.first); if(L) out.push({x:COLS[L.c].x1-L.w/2,y:L.y+LH/2,w:L.w}); } }
   for(const {g,L} of GLINES) linePts(L.t,q,g.cols[L.c].x1,L.y+LH/2,out);
-  if(BAV) for(const L of BAV.lines) if(L.plain.includes(q)) linePts(L.t,q,L.col.x1,L.y+LH/2,out);
+  if(BAV) for(const L of BAV.lines) if(L.plain.includes(q)) linePts(L.t,q,L.col.x1,L.y+LH/2,out,L.jx);
   return out; }
 function firstWords(p){ return p.split(/\s+/).slice(0,2).join(' ').replace(/[.,:;]+$/,''); }
 function loop(){ if(need) draw(); requestAnimationFrame(loop); }
