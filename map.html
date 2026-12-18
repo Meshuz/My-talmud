@@ -348,7 +348,7 @@ function layoutBavli(){
   RMB=TMAPS.find(B=>B.key==='rambam')||null;
 }
 function shiftTM(B,dx){ const mv=o=>{ o.x0+=dx; o.x1+=dx; };
-  mv(B); B.secs.forEach(mv); B.trs.forEach(T=>{ mv(T); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); }); }); }); }
+  mv(B); B.secs.forEach(mv); B.trs.forEach(T=>{ mv(T); T.parts.forEach(mv); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); }); }); }); }
 function layoutTime(){
   const gapOf=(a,b)=>Math.round(Math.min(14000,Math.max(3000,2200+(b-a)*14)));
   /* התנ״ך — מימין למשנה, על קו הבסיס */
@@ -394,8 +394,10 @@ function drawRuler(){
 function layoutTM(L,ox,oy,dir){
   const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',chHead:L.chHead||'',strip:L.strip||'',short:L.short||'',hit:L.hit||'ch',cardBy:L.card||'label',desc:L.desc||'',dir,x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
   L.trs.forEach((t,ti)=>{ const T={B,en:t.en,he:t.he,ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
+    /* מסכת ארוכה ממשיכה בשורה הבאה: כל חלק — מלבן משלו */
+    T.parts=t.parts?t.parts.map(p=>({x0:p[0]+ox,x1:p[1]+ox,y0:p[2]+oy,y1:p[3]+oy})):[{x0:T.x0,x1:T.x1,y0:T.y0,y1:T.y1}];
     let li=0;
-    t.chs.forEach((c,ci)=>{ const C={name:c.name,head:c.head||'',ci,T,cw:c.cw||BCW,x0:c.x0+ox,x1:c.x1+ox,y0:T.y0,y1:T.y1,tiles:[]};
+    t.chs.forEach((c,ci)=>{ const C={name:c.name,head:c.head||'',ci,T,cw:c.cw||BCW,x0:c.x0+ox,x1:c.x1+ox,y0:c.y0!=null?c.y0+oy:T.y0,y1:c.y1!=null?c.y1+oy:T.y1,tiles:[]};
       c.tiles.forEach(tl=>{ const TL={label:tl.label,name:tl.name,C,T,x0:C.x0,x1:C.x1,y0:tl.y0+oy,y1:tl.y1+oy,sugs:[]};
         tl.sugs.forEach(s=>{ const S={t:s.t,TL,lw:s.lw||C.cw,segs:[]};
           s.segs.forEach(g=>{ S.segs.push({x1:g[0]+ox,x0:g[0]+ox-C.cw,y0:g[1]+oy,y1:g[1]+oy+g[2]*LH,n:g[2],li,S}); li+=g[2]; });
@@ -404,7 +406,7 @@ function layoutTM(L,ox,oy,dir){
       T.chs.push(C); });
     T.nl=li; B.trs.push(T); });
   const med=a=>{ const s=[...a].sort((p,q)=>p-q); return s[s.length>>1]||1; };
-  B.mTr=med(B.trs.map(t=>t.y1-t.y0)); B.mCh=med(B.trs.flatMap(t=>t.chs.map(c=>c.x1-c.x0)));
+  B.mTr=med(B.trs.flatMap(t=>t.parts.map(p=>p.y1-p.y0))); B.mCh=med(B.trs.flatMap(t=>t.chs.map(c=>c.x1-c.x0)));
   B.mTile=med(B.trs.flatMap(t=>t.chs.flatMap(c=>c.tiles.map(x=>x.y1-x.y0))));
   B.ber=B.trs.find(t=>t.en==='Berakhot');
   return B;
@@ -493,14 +495,14 @@ function tmLabels(B){
     ctx.globalAlpha=1; }
   const fitTxt=(t,w)=>{ if(ctx.measureText(t).width<=w) return t; let ws=t.replace(/…$/,'').split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w) ws.pop(); return ws.join(' ')+'…'; };
   if(aTr>0.01){ ctx.globalAlpha=aTr;
-    for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue; const w=(T.x1-T.x0)*k, h=(T.y1-T.y0)*k; if(h<12) continue;
+    for(const T of B.trs) for(const P of T.parts){ if(!bavVisible(P,vx0,vx1,vy0,vy1)) continue; const w=(P.x1-P.x0)*k, h=(P.y1-P.y0)*k; if(h<12) continue;
       const fs=Math.max(11,Math.min(40,w/6,h*.45)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
-      halo(T.he,sx((T.x0+T.x1)/2),Math.min(Math.max(sy((T.y0+T.y1)/2),30),H-30),'#1E2125',true); }
+      halo(T.he,sx((P.x0+P.x1)/2),Math.min(Math.max(sy((P.y0+P.y1)/2),30),H-30),'#1E2125',true); }
     ctx.globalAlpha=1; }
   if(aCh>0.01){ ctx.globalAlpha=aCh;
     for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
-      for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1) continue; const w=(C.x1-C.x0)*k, X=sx((C.x0+C.x1)/2), Y=Math.min(Math.max(sy((T.y0+T.y1)/2),50),H-40);
-        const fs=Math.max(10,Math.min(26,w/5.5,(T.y1-T.y0)*k*.2)); if(fs<10.5&&w<40) continue;
+      for(const C of T.chs){ if(C.x1<vx0||C.x0>vx1||C.y1<vy0||C.y0>vy1) continue; const w=(C.x1-C.x0)*k, X=sx((C.x0+C.x1)/2), Y=Math.min(Math.max(sy((C.y0+C.y1)/2),50),H-40);
+        const fs=Math.max(10,Math.min(26,w/5.5,(C.y1-C.y0)*k*.2)); if(fs<10.5&&w<40) continue;
         ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(fitTxt(rmb&&B.strip&&C.name.startsWith(B.strip)?C.name.slice(B.strip.length):C.name,w*.95),X,Y,'#1E2125',true);
         ctx.font='600 '+Math.max(8,Math.round(fs*.55))+'px Assistant,sans-serif'; halo(rmb?(C.head||B.chHead):T.he+' · פרק '+heNum(C.ci+1),X,Y-fs*.95,'#874A24',true); } }
     ctx.globalAlpha=1; }
@@ -543,8 +545,8 @@ function renderBLayers(){
 document.getElementById('blayers').onclick=e=>{ const b=e.target.closest('[data-bl]'); if(!b) return; if(b.dataset.bl==='daf') bdaf=!bdaf; else blayer=blayer===b.dataset.bl?'none':b.dataset.bl; if(bdaf||blayer==='src') bavLoad(BAV.ber); renderBLayers(); need=true; };
 function bavAt(wx,wy){ for(const B of TMAPS){ const r=tmAt(B,wx,wy); if(r) return r; } return null; }
 function tmAt(B,wx,wy){ if(!B||wx<B.x0-60||wx>B.x1+60||wy<B.y0-60||wy>B.y1+60) return null;
-  const T=B.trs.find(t=>wx>=t.x0-60&&wx<=t.x1+60&&wy>=t.y0-60&&wy<=t.y1+60); if(!T) return {};
-  const C=T.chs.find(c=>wx>=c.x0-CG&&wx<=c.x1+CG)||null; const TL=C&&C.tiles.find(t=>wy>=t.y0-20&&wy<=t.y1+20)||null;
+  const T=B.trs.find(t=>t.parts.some(p=>wx>=p.x0-60&&wx<=p.x1+60&&wy>=p.y0-60&&wy<=p.y1+60)); if(!T) return {};
+  const C=T.chs.find(c=>wx>=c.x0-CG&&wx<=c.x1+CG&&wy>=c.y0-60&&wy<=c.y1+60)||null; const TL=C&&C.tiles.find(t=>wy>=t.y0-20&&wy<=t.y1+20)||null;
   let S=null,g=null,L=null;
   if(TL) for(const s of TL.sugs){ const z=s.segs.find(z=>wx>=z.x0-8&&wx<=z.x1+CG*.6&&wy>=z.y0&&wy<z.y1); if(z){ S=s; g=z; break; } }
   if(g&&T.lines) L=T.lines[g.li+Math.floor((wy-g.y0)/LH)];
