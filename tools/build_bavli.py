@@ -215,140 +215,34 @@ for heads,sds in SECTIONS:
   S=[]
   for sd,ts in SEDERS:
     if sd in sds:
-      for en in ts: T=prep(en); T['sd']=sd; S.append(T); print(en,len(T['chs']),'chapters',sum(len(t['sugs']) for ch in T['chs'] for t in ch['tiles']),'sugyot',flush=True)
+      for en in ts: W_,chs_=structure(en); T={'en':en,'W':W_,'chs':chs_}; T['sd']=sd; S.append(T); print(en,len(T['chs']),'chapters',sum(len(t['sugs']) for ch in T['chs'] for t in ch['tiles']),'sugyot',flush=True)
   secs.append({'he':' · '.join(heads),'trs':S})
-# ---------- הפריסה הכללית (משולם, 18.12.2026: ״לאותה לוגיקה של מסכת ברכות״) ----------
-# כל הפרקים בכל הבבלי באותו גובה H0 — כמו פרקי ברכות — ורוחב כל פרק לפי גודלו.
-# בכל חטיבה הפרקים זורמים בשורות, מסכת אחר מסכת, מימין לשמאל (מסכת ארוכה ממשיכה בשורה הבאה);
-# כל החטיבות באותו מספר שורות, כלומר באותו גובה (כמו סדרי המשנה); כל שורה מיושרת לרוחב החטיבה.
-TG=int(os.environ.get('TG',320)); RG=int(os.environ.get('RG',300)); SPLIT=float(os.environ.get('SPLIT',4e6))
-def rows_of(items,n):
-  """items: [(רוחב, מסכת)] של הפרקים לפי הסדר. חלוקה ל-n שורות: רוחב מרבי קטן ככל האפשר; בתוכו — שורות מאוזנות ופחות פיצול מסכתות"""
-  m=len(items)
-  if n>m: return None
-  pre=[0]
-  for w,_ in items: pre.append(pre[-1]+w)
-  tb=[0]*(m+1)
-  for j in range(1,m): tb[j]=1 if items[j][1]!=items[j-1][1] else 0
-  ctb=[0]
-  for j in range(1,m+1): ctb.append(ctb[-1]+(tb[j] if j<m else 0))
-  def rw(i,j):  # רוחב השורה: פרקים i..j-1 עם הרווחים שביניהם
-    ntb=ctb[j-1]-ctb[i] if j-1>i else 0
-    return pre[j]-pre[i]+(j-i-1-ntb)*BG+ntb*TG
-  INF=float('inf')
-  D=[[INF]*(m+1) for _ in range(n+1)]; D[0][0]=0
-  for k in range(1,n+1):
-    for j in range(1,m+1):
-      for i in range(k-1,j):
-        v=max(D[k-1][i],rw(i,j))
-        if v<D[k][j]: D[k][j]=v
-  R=D[n][m]*float(os.environ.get('RF',1.015))   # מעט מרווח, כדי לאפשר שבירה במקום טוב יותר
-  E=[[INF]*(m+1) for _ in range(n+1)]; P=[[0]*(m+1) for _ in range(n+1)]; E[0][0]=0
-  for k in range(1,n+1):
-    for j in range(1,m+1):
-      pen=SPLIT if (j<m and not tb[j]) else 0
-      for i in range(k-1,j):
-        w=rw(i,j)
-        if w>R: continue
-        v=E[k-1][i]+(R-w)**2+pen
-        if v<E[k][j]: E[k][j]=v; P[k][j]=i
-  br=[]; j=m
-  for k in range(n,0,-1): i=P[k][j]; br.append((i,j)); j=i
-  return R,br[::-1],rw
-best=None; AR=float(os.environ.get('AR',1.6))
-for H0 in range(int(os.environ.get('HA',2400)),int(os.environ.get('HB',4400))+1,int(os.environ.get('HS',100))):
-  IT=[]
-  for sct in secs:
-    it=[]
-    for T in sct['trs']:
-      w,fs=tr_width(T,H0)
-      if w is None: it=None; break
-      it+= [(f[1],T['en']) for f in fs]
-    if it is None: IT=None; break
-    IT.append(it)
-  if IT is None: continue
-  for n in range(1,12):
-    rs=[rows_of(it,n) for it in IT]
-    if None in rs: break
-    Wt=sum(r[0] for r in rs)+(len(rs)-1)*SECG; Ht=n*H0+(n-1)*RG; ar=Wt/Ht
-    if ar>AR*1.15 or ar<AR/1.15: continue
-    sc=Wt*Ht
-    if best is None or sc<best[0]: best=(sc,H0,n,rs,IT); print('H0',H0,'rows',n,'W',round(Wt),'H',Ht,round(ar,2),round(sc/1e9,3),flush=True)
-_,H0,NR,RS,IT=best; print('chosen H0',H0,'rows',NR)
-# ---------- מיקום ופלט ----------
+# ---------- הפריסה (משולם, 18.12.2026, מחליף את ״כל הפרקים באותו גובה״): tools/tilemap.py ----------
+# חטיבה = סדר (שוות גובה); מסכת = אריח מלא ברוחב קבוע, גובהו לפי גודלה; בתוכה הפרקים זה מתחת לזה;
+# בכל פרק אריח לכל משנה (מ״מתני׳״ עד הבא) — זה לצד זה, ומספר העמודות של כל אריח לפי אורך המשנה והגמרא שאחריה.
 def heNum(n):
   o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'];t=['','י','כ','ל','מ','נ','ס','ע','פ','צ']
   if n==15: return 'ט״ו'
   if n==16: return 'ט״ז'
   s=t[n//10]+o[n%10]; return (s[:-1]+'״'+s[-1]) if len(s)>1 else s+'׳'
-os.makedirs(os.path.join(OUT,'t'),exist_ok=True)
-Wtot=round(sum(r[0] for r in RS)+(len(RS)-1)*SECG); Hc=NR*H0+(NR-1)*RG
-L={'v':2,'W':Wtot,'H':Hc,'LH':LH,'CG':CG,'BCW':BCW,'H0':H0,'source':'תלמוד בבלי — ויקיטקסט דרך ספריא (Wikisource Talmud Bavli), CC-BY-SA','secs':[],'trs':[]}
-xs=Wtot; nlines=0
-for S,(Rsec,brs,rw),it in zip(secs,RS,IT):
-  L['secs'].append({'he':S['he'],'x0':round(xs-Rsec),'x1':round(xs)})
-  # מקום כל פרק: (שורה, x הימני)
-  pos=[]
-  for r,(i,j) in enumerate(brs):
-    slack=Rsec-rw(i,j); add=slack/(j-i-1) if j-i>1 else 0; x=xs
-    for q in range(i,j):
-      if q>i: x-=(TG if it[q][1]!=it[q-1][1] else BG)+add
-      pos.append((r,x)); x-=it[q][0]
-  ci_=0
+for S in secs:
   for T in S['trs']:
-    W=T['W']; w,fs=tr_width(T,H0); nch=len(T['chs']); Ht=H0
-    mypos=pos[ci_:ci_+nch]; ci_+=nch
-    parts=[]
-    for (r,x),f in zip(mypos,fs):
-      y0=r*(H0+RG)
-      if parts and parts[-1]['r']==r: parts[-1]['x0']=round(x-f[1])
-      else: parts.append({'r':r,'x0':round(x-f[1]),'x1':round(x),'y0':y0,'y1':y0+H0})
-    tr={'en':T['en'],'he':HE[T['en']],'sd':T['sd'],'x0':min(p['x0'] for p in parts),'x1':max(p['x1'] for p in parts),'y0':parts[0]['y0'],'y1':parts[-1]['y1'],'chs':[],
-        'parts':[[p['x0'],p['x1'],p['y0'],p['y1']] for p in parts]}
-    lines=[]; tags=[]; am=[]
-    for ci,(ch,f) in enumerate(zip(T['chs'],fs)):
-      nc,cw=f[2],f[3]; P_=cw+CG; tw=nc*P_-CG; cx=mypos[ci][1]; y=mypos[ci][0]*(H0+RG)
+    W=T['W']; T['he']=HE[T['en']]; chs=[]
+    for ci,ch in enumerate(T['chs']):
+      name=ch['name'] or ' '.join(w for w in [W[i][0] for i in ch['W'][:4]] if not w.startswith('מתני'))[:30].rsplit(' ',1)[0]
+      tiles=[]
       for t in ch['tiles']:
-        for s_ in t['sugs']: s_['lines']=wrap(W,s_['ix'],cw)
-      c={'name':ch['name'] or ' '.join(w for w in [W[i][0] for i in ch['W'][:4]] if not w.startswith('מתני'))[:30].rsplit(' ',1)[0],'x0':round(cx-tw),'x1':round(cx),'y0':y,'y1':y+H0,'nc':nc,'cw':cw,'tiles':[]}
-      nt=len(ch['tiles']); exH=Ht-ch['H'](nc,cw); gy=BTG+(min(exH/(nt-1),LH*3) if nt>1 else 0); ty=y  # שארית גדולה — בסוף הפרק, לא חורים בין האריחים
-      for t in ch['tiles']:
-        cap=tile_h(t,nc,cw)+(exH if nt==1 else 0)
         nums=t['nums']
         if nums:
           same=all(a==ci for a,_ in nums); lab=('משנה ' if same else 'פרק '+heNum(nums[0][0]+1)+' משנה ')+heNum(nums[0][1]+1)+('–'+heNum(nums[-1][1]+1) if len(nums)>1 and nums[-1][0]==nums[0][0] and nums[-1][1]!=nums[0][1] else '')
         else: lab='משנה' if t['m'] else ''
         nm=re.sub(r'\([^)]*\)','',' '.join(t['mw'][1 if t['m'] else 0:])).replace('(','').replace(')','').split()
-        tl={'label':lab,'name':re.sub(r'[.,:]$','',' '.join(nm[:4])),'y0':round(ty),'y1':round(ty+BTP+cap),'sugs':[]}
-        yb=ty+BTP; col=[0]
-        sg=[{'t':s['t'],'segs':[]} for s in t['sugs']]
-        def cb(k,yy):
-          if k=='col': col[0]+=1; return
-          si,li=k; s=t['sugs'][si]; x1=round(cx-col[0]*P_); Y=round(yb+yy)
-          sgs=sg[si]['segs']
-          if sgs and sgs[-1][0]==x1 and sgs[-1][1]+sgs[-1][2]*LH==Y: sgs[-1][2]+=1
-          else: sgs.append([x1,Y,1])
-          ix,wid=s['lines'][li]; li_=len(lines)
-          lines.append(' '.join(W[i][0] for i in ix))
-          if TAGGER or T['en']=='Berakhot':
-            r=[]
-            for i in ix:
-              g_=W[i][3] or 'g'
-              if r and r[-1][0]==g_: r[-1][1]+=1
-              else: r.append([g_,1])
-            tags.append(''.join(f'{a}{b}' for a,b in r))
-          for q,i in enumerate(ix):
-            if W[i][1]: am.append([li_,q,W[i][1]])
-          if li==len(s['lines'])-1: sg[si]['lw']=round(wid)
-        place([s_['lines'] for s_ in t['sugs']],cap,cb)
-        tl['sugs']=sg; c['tiles'].append(tl); ty+=BTP+cap+gy
-      tr['chs'].append(c)
-    tr['nl']=len(lines); nlines+=len(lines)
-    out={'en':T['en'],'lines':lines,'am':am}
-    if tags: out['tg']=tags
-    json.dump(out,open(os.path.join(OUT,'t',T['en'].replace(' ','_')+'.json'),'w'),ensure_ascii=False,separators=(',',':'))
-    L['trs'].append(tr)
-  xs-=Rsec+SECG
-json.dump(L,open(os.path.join(OUT,'layout.json'),'w'),ensure_ascii=False,separators=(',',':'))
-print('lines',nlines,'W',Wtot,'H',Hc)
+        tiles.append({'label':lab,'name':re.sub(r'[.,:]$','',' '.join(nm[:4])),'sugs':t['sugs']})
+      chs.append({'name':name,'tiles':tiles})
+    T['chs']=chs
+    if not TAGGER and T['en']!='Berakhot':
+      for w in W: w[3]=None
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import tilemap
+meta={'source':'תלמוד בבלי — ויקיטקסט דרך ספריא (Wikisource Talmud Bavli), CC-BY-SA'}
+tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',16)),AR=float(os.environ.get('AR',1.6)))
 if TAGGER: print('tags',TAGGER.stats,'refs',TAGGER.refs)

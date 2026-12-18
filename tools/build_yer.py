@@ -1,5 +1,5 @@
 # python3 -I tools/build_yer.py <dir of "<Seder>__Jerusalem Talmud <X>.json"> data/yer
-# מפת התלמוד הירושלמי (בקשת משולם, 18.12.2026: ״בדומה לתלמוד הבבלי״), בפריסה של הבבלי (tools/flowmap.py):
+# מפת התלמוד הירושלמי (בקשת משולם, 18.12.2026: ״בדומה לתלמוד הבבלי״), בפריסה של הבבלי (tools/tilemap.py — אריח מלא לכל מסכת):
 #   ארבע חטיבות שוות גובה — זרעים · מועד · נשים · נזיקין וטהרות (בטהרות יש ירושלמי רק לנדה);
 #   מסכת = יחידה; פרק = ״פרק״ בגובה אחיד (H0), זורם בשורות; הלכה = אריח (״הלכה א׳״ + מילות הפתיחה של המשנה);
 #   בתוך ההלכה: המשנה (תג m) ואחריה הסוגיות = הפסקאות של המהדורה (פסקה קצרה מ-40 מילים מצטרפת לקודמת).
@@ -9,7 +9,7 @@
 # אין במהדורה סימני דפים, ולכן אין במפה הזו שכבת ״דפים״.
 import json,re,sys,os,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import flowmap as fm
+import flowmap as fm, tilemap
 SRC,OUT=sys.argv[1:3]
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data')
 CHN=json.load(open(os.path.join(D,'chapters.json')))['t']
@@ -49,6 +49,6 @@ for she,seders in SECS:
   trs.sort(key=lambda x:x[0]); secs.append({'he':she,'trs':[t for _,t in trs]})
 nt=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs']) for s in secs for t in s['trs'])
 meta={'kind':'yer','key':'yer','title':'התלמוד הירושלמי','chHead':'','short':'ירושלמי','hit':'ch','card':'label',
-  'desc':f"{nt} מסכתות בארבע חטיבות, {npk} פרקים. כל פרק עמודה בגובה אחיד, כל הלכה אריח: המשנה ואחריה הסוגיות.",
+  'desc':f"{nt} מסכתות בארבע חטיבות, {npk} פרקים. כל מסכת אריח מלא, ובו הפרקים זה מתחת לזה; בכל פרק אריח לכל הלכה — המשנה ואחריה הסוגיות.",
   'source':'תלמוד ירושלמי — דפוס ונציה רפ״ג (ספריא; הספרייה הלאומית)'}
-fm.build(secs,OUT,meta,range(int(os.environ.get('HA',1200)),int(os.environ.get('HB',3400))+1,100),float(os.environ.get('AR',1.6)))
+tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',12)),AR=float(os.environ.get('AR',1.6)))

@@ -1,11 +1,11 @@
 # python3 -I tools/build_rambam.py <dir of Wikisource Mishneh Torah json: "<Sefer>__Mishneh Torah, <Hilchot>.json"> <order json> data/rambam
 # משנה תורה לרמב״ם כולו — 14 הספרים (בקשת משולם, 18.12.2026; קודם: ספר אהבה וספר זמנים), בפריסה של הבבלי (tools/flowmap.py):
-#   ספר = חטיבה; הלכות = יחידה (כמו מסכת); פרק = ״פרק״ בגובה אחיד, זורם בשורות; הלכה = פסקה עם פוליגון.
+#   ספר = חטיבה; הלכות = אריח מלא (רוחב קבוע, גובה לפי גודלן, tools/tilemap.py); בתוכו אריח לכל פרק; הלכה = פסקה עם פוליגון.
 # הנוסח: ויקיטקסט דרך ספריא (Wikisource Mishneh Torah, CC-BY-SA) — לא תורת אמת 363, שהיא CC-BY-NC.
 # הסדר: שדה order באינדקס של ספריא לכל הלכות (schemas/Mishneh_Torah,_<Hilchot>.json), שמור ב-<order json>.
 import json,re,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import flowmap as fm
+import flowmap as fm, tilemap
 SRC,ORD,OUT=sys.argv[1:4]
 def clean(s): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',s)).strip()
 R=[r for r in json.load(open(ORD)) if r[1]]; R.sort(key=lambda r:r[1])
@@ -27,11 +27,13 @@ for f,order,cats in R:
       sugs.append({'t':('' if hag or ordp else 'הלכה '+fm.heNum(hi+1)+' · ')+' '.join(ws[:4]).rstrip('.:,')+'…','ix':ix})
     if not sugs: continue
     lab='נוסח ההגדה' if hag else 'פרק '+fm.heNum(ci+1)
-    chs.append({'name':lab,'tiles':[{'label':'','name':'','sugs':sugs}]})
+    chs.append({'label':'','name':lab,'sugs':sugs})
+  # הלכות = אריח מלא; בתוכו הפרקים (אריח לכל פרק, זה לצד זה, בשורות) וההלכות שבהם (משולם, 18.12.2026)
+  chs=[{'name':'','tiles':chs}]
   secs[-1]['trs'].append({'en':en,'he':he,'sd':book,'W':W,'chs':chs})
   print(book,'·',he,len(chs),'פרקים',len(W),'מילים',flush=True)
-nh=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs']) for s in secs for t in s['trs'])
+nh=sum(len(s['trs']) for s in secs); npk=sum(len(c['tiles']) for s in secs for t in s['trs'] for c in t['chs'])
 meta={'kind':'rambam','title':'משנה תורה לרמב״ם','chHead':'','short':'רמב״ם','hit':'ch','card':'label',
-  'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל פרק עמודה בגובה אחיד; כל הלכה פסקה עם פוליגון.",
+  'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל הלכות אריח מלא; בתוכו אריח לכל פרק, וכל הלכה פסקה עם פוליגון.",
   'source':'משנה תורה לרמב״ם — ויקיטקסט דרך ספריא (Wikisource Mishneh Torah), CC-BY-SA'}
-fm.build(secs,OUT,meta,range(int(os.environ.get('HA',800)),int(os.environ.get('HB',3400))+1,100),float(os.environ.get('AR',1.6)))
+tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',1.6)),rowpen=int(os.environ.get("RP",150)))  # פרקים קצרים: שורות של כמה פרקים, ולא שורה אחת של עמודות בודדות
