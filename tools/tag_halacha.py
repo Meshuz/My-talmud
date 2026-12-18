@@ -8,7 +8,7 @@
 #   h הגה      : בשו״ע — הגהות הרמ״א (סומנו כבר בבנייה, tools/build_tursa.py, מתוך <small>), כשאינן ציטוט
 #   g          : לשון החיבור עצמו
 # וגם בירושלמי (data/yer): t תנ״ך, ו-m המשנה (סומנה בבנייה, tools/build_yer.py).
-# הפלט: tg (רצפי תגים לכל שורה) בקבצי השורות data/<rambam|tur|sa|yer>/t/*.json — אותו פורמט כמו בבבלי; תג קיים (h / m) נשמר כבסיס.
+# הפלט: tg (רצפי תגים לכל שורה) בקבצי השורות data/<shm|rambam|tur|sa|yer>/t/*.json — אותו פורמט כמו בבבלי; תג קיים (h / m) נשמר כבסיס.
 import json,re,sys,os,glob
 from collections import Counter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -97,6 +97,7 @@ def run(k,extra):
     en=os.path.basename(f)[:-5]; w=words_of(f); write(k,en,tag(w,base_of(f,len(w)),extra))
 def G5(k): return grams([nw(' '.join(json.load(open(f))['lines'])) for f in files(k)],5,3)
 run('yer',[])
+run('shm',[('m',M5,5),('l',L5,5)])
 run('rambam',[('m',M5,5),('l',L5,5)])
 R5=G5('rambam')
 run('tur',[('m',M5,5),('l',L5,5),('r',R5,5)])
