@@ -30,19 +30,39 @@ def pick(ch,H):
     w=nc*(cw+CG)-CG; fill=min(1,tot/(nc*H)); sc=w*(1+1.5*(1-fill))
     if best is None or sc<best[0]: best=(sc,cw,nc,w)
   return best[1:]
-def unit(T,K):
-  """מסכת = לבנה ברוחב K עמודות (משולם, 18.12.2026 11:53): הפרקים זה לצד זה (חטיבות ברוחב משתנה), בכל פרק עמודות
-  לכל גובה המסכת; הגובה = הקטן ביותר שבו כל הפרקים נכנסים ברוחב המסכת"""
-  n=len(T['chs']); TW=K*P-CG
+def unit(T,TW):
+  """מסכת = לבנה ברוחב TW (משולם, 18.12.2026 11:53): הפרקים זה לצד זה (חטיבות ברוחב משתנה), בכל פרק עמודות
+  לכל גובה המסכת; הגובה = הקטן ביותר שבו כל הפרקים נכנסים ברוחב. מחזיר (גובה, בחירת רוחב ועמודות לכל פרק)"""
+  m_=T.setdefault('memo',{})
+  if TW in m_: return m_[TW]
+  n=len(T['chs'])
   tot=max(sum(ch['ns'][CWS[0]])+len(ch['ns'][CWS[0]])*2 for ch in T['chs'])+4
   def fits(m): return sum(pick(ch,m*LH)[2] for ch in T['chs'])+(n-1)*CHG<=TW
   lo=2; hi=tot
+  if not fits(hi): m_[TW]=None; return None
   while lo<hi:
     m=(lo+hi)//2
     if fits(m): hi=m
     else: lo=m+1
-  H=lo*LH; T['pk']=[pick(ch,H) for ch in T['chs']]
-  return H
+  H=lo*LH; m_[TW]=(H,[pick(ch,H) for ch in T['chs']]); return m_[TW]
+def min_tw(T):
+  mc=len(T['chs']); return mc*(CWS[0]+CG)-CG+(mc-1)*CHG
+def sec_h(S,TW):
+  hs=[unit(T,TW) for T in S['trs']]
+  if any(h is None for h in hs): return float('inf')
+  return sum(h[0] for h in hs)+(len(hs)-1)*UGY
+def sec_w(S,HS,step=20):
+  """הרוחב הקטן ביותר (בצעדים של step) שבו כל מסכתות החטיבה, זו מעל זו, נכנסות בגובה HS"""
+  lo=max(min_tw(T) for T in S['trs']); lo=int(math.ceil(lo/step)*step); hi=lo
+  while sec_h(S,hi)>HS:
+    hi*=2
+    if hi>lo*64: return None
+  while hi-lo>step:
+    m=int(((lo+hi)//2)//step*step)
+    if m<=lo: break
+    if sec_h(S,m)<=HS: hi=m
+    else: lo=m
+  return hi if sec_h(S,lo)>HS else lo
 def cols_of(hs,HS):
   """יחידות החטיבה בעמודות (לפי הסדר, מלמעלה למטה) בגובה HS"""
   cols=[[]]; y=0
@@ -50,32 +70,38 @@ def cols_of(hs,HS):
     if cols[-1] and y+UGY+h>HS: cols.append([]); y=0
     y+=(UGY if cols[-1] else 0)+h; cols[-1].append(i)
   return cols
-def build(secs,OUT,meta,K=16,AR=1.6,log=print,rowpen=None,KM=1.25):
-  """K = רוחב מזערי (בעמודות); בכל חטיבה רוחב אחיד לכל המסכתות, רחב דיו למסכת עם הכי הרבה פרקים"""
+def build(secs,OUT,meta,K=16,AR=1.6,log=print,rowpen=None,KM=None):
+  """משולם, 18.12.2026 12:07: בכל חטיבה מסכת אחת לרוחב — המסכתות זו מעל זו ברוחב החטיבה; כל החטיבות באותו גובה,
+  ורוחב כל חטיבה משתנה כדי שזה יתקיים (כמו בתנ״ך ובמשנה). HS נבחר כך שיחס הרוחב לגובה של המפה קרוב ל-AR."""
   for S in secs:
-    mc=max(len(T['chs']) for T in S['trs']); S['K']=max(K,math.ceil(mc*KM+(mc-1)*(CHG-CG)/P)); S['TW']=S['K']*P-CG
-    for T in S['trs']: prep(T); T['h']=unit(T,S['K'])
-  HS0=max(T['h'] for S in secs for T in S['trs'])
-  best=None
-  for q in range(0,400):
-    HS=HS0*(1+q*0.01)
-    C=[cols_of([T['h'] for T in S['trs']],HS) for S in secs]
-    Wt=sum(len(c)*(S['TW']+UGX)-UGX for c,S in zip(C,secs))+(len(C)-1)*SECG; ar=Wt/HS
-    sc=Wt*HS*(1+3*abs(math.log(ar/AR)))
-    if best is None or sc<best[0]: best=(sc,HS,C,Wt,ar)
-  _,HS,C,Wt,ar=best; HS=round(HS); log('  K',[S['K'] for S in secs],'HS',HS,'W',round(Wt),'AR',round(ar,2))
+    for T in S['trs']: prep(T)
+  def widths(HS):
+    ws=[sec_w(S,HS) for S in secs]
+    if any(w is None for w in ws): return None
+    return ws
+  hmin=max(sec_h(S,max(min_tw(T) for T in S['trs'])*8) for S in secs)
+  hmax=max(sec_h(S,int(math.ceil(max(min_tw(T) for T in S['trs'])/20)*20)) for S in secs)
+  lo,hi=hmin,hmax; best=None
+  for _ in range(14):
+    HS=(lo*hi)**.5; ws=widths(HS)
+    if ws is None: lo=HS; continue
+    Wt=sum(ws)+(len(ws)-1)*SECG; ar=Wt/HS; best=(HS,ws,Wt,ar) if best is None or abs(math.log(ar/AR))<abs(math.log(best[3]/AR)) else best
+    if ar>AR: lo=HS
+    else: hi=HS
+  if best is None: HS=hmax; ws=widths(HS); Wt=sum(ws)+(len(ws)-1)*SECG; best=(HS,ws,Wt,Wt/HS)
+  HS,ws,Wt,ar=best; HS=max(sec_h(S,w) for S,w in zip(secs,ws)); Wt=round(Wt)
+  log('  widths',ws,'HS',round(HS),'W',Wt,'AR',round(Wt/HS,2))
   os.makedirs(os.path.join(OUT,'t'),exist_ok=True)
-  L=dict(meta); L.update({'v':2,'lay':'tiles','W':round(Wt),'H':HS,'LH':LH,'CG':CG,'BCW':BCW,'K':K,'secs':[],'trs':[]})
+  L=dict(meta); L.update({'v':2,'lay':'tiles','W':Wt,'H':round(HS),'LH':LH,'CG':CG,'BCW':BCW,'K':K,'secs':[],'trs':[]})
   xs=Wt; nlines=0
-  for S,cl in zip(secs,C):
-    TW=S['TW']; sw=len(cl)*(TW+UGX)-UGX; L['secs'].append({'he':S['he'],'x0':round(xs-sw),'x1':round(xs)})
-    for k,col in enumerate(cl):
-      ux1=xs-k*(TW+UGX); y=0
-      for i in col:
-        T=S['trs'][i]; tr=layout_unit(T,ux1,y,TW,OUT); L['trs'].append(tr); nlines+=tr['nl']; y+=T['h']+UGY
-    xs-=sw+SECG
+  for S,TW in zip(secs,ws):
+    L['secs'].append({'he':S['he'],'x0':round(xs-TW),'x1':round(xs)})
+    n=len(S['trs']); sh=sec_h(S,TW); gy=UGY+((HS-sh)/(n-1) if n>1 else 0); y=0   # המסכתות ממלאות את גובה החטיבה
+    for T in S['trs']:
+      T['h'],T['pk']=unit(T,TW); tr=layout_unit(T,xs,y,TW,OUT); L['trs'].append(tr); nlines+=tr['nl']; y+=T['h']+gy
+    xs-=TW+SECG
   json.dump(L,open(os.path.join(OUT,'layout.json'),'w'),ensure_ascii=False,separators=(',',':'))
-  log('  lines',nlines,'W',L['W'],'H',HS)
+  log('  lines',nlines,'W',L['W'],'H',L['H'])
   return L
 def layout_unit(T,ux1,uy,TW,OUT):
   W=T['W']; ux0=ux1-TW
