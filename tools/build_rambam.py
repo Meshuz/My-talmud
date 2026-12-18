@@ -27,13 +27,12 @@ for f,order,cats in R:
       sugs.append({'t':('' if hag or ordp else 'הלכה '+fm.heNum(hi+1)+' · ')+' '.join(ws[:4]).rstrip('.:,')+'…','ix':ix})
     if not sugs: continue
     lab='נוסח ההגדה' if hag else 'פרק '+fm.heNum(ci+1)
-    chs.append({'label':'','name':lab,'sugs':sugs})
-  # הלכות = אריח מלא; בתוכו הפרקים (אריח לכל פרק, זה לצד זה, בשורות) וההלכות שבהם (משולם, 18.12.2026)
-  chs=[{'name':'','tiles':chs}]
+    chs.append({'name':lab,'tiles':[{'label':'','name':'','sugs':sugs}]})
+  # הלכות = לבנה מלאה; בתוכה הפרקים זה לצד זה (חטיבות), וההלכות שבהם בעמודות (משולם, 18.12.2026)
   secs[-1]['trs'].append({'en':en,'he':he,'sd':book,'W':W,'chs':chs})
   print(book,'·',he,len(chs),'פרקים',len(W),'מילים',flush=True)
-nh=sum(len(s['trs']) for s in secs); npk=sum(len(c['tiles']) for s in secs for t in s['trs'] for c in t['chs'])
+nh=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs']) for s in secs for t in s['trs'])
 meta={'kind':'rambam','title':'משנה תורה לרמב״ם','chHead':'','short':'רמב״ם','hit':'ch','card':'label',
   'desc':f"{len(secs)} ספרים, {nh} הלכות, {npk} פרקים. כל ספר חטיבה, וכל הלכות אריח מלא; בתוכו אריח לכל פרק, וכל הלכה פסקה עם פוליגון.",
   'source':'משנה תורה לרמב״ם — ויקיטקסט דרך ספריא (Wikisource Mishneh Torah), CC-BY-SA'}
-tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',1.6)),rowpen=int(os.environ.get("RP",150)))  # פרקים קצרים: שורות של כמה פרקים, ולא שורה אחת של עמודות בודדות
+tilemap.build(secs,OUT,meta,K=int(os.environ.get('K',8)),AR=float(os.environ.get('AR',6)),KM=1.0)  # פרקים קצרים: שורות של כמה פרקים, ולא שורה אחת של עמודות בודדות
