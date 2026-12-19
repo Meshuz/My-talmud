@@ -80,6 +80,23 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .moonrow b{font:500 15px var(--f-disp);color:var(--ink);display:block}
 #lfab{right:14px;bottom:18px;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
 #lfab.on{background:var(--action);color:#fff}
+#yfab{right:14px;bottom:72px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
+#yfab.on{background:var(--action);color:#fff}
+#ycard{z-index:7;right:14px;bottom:128px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 160px);overflow:auto;padding:4px 16px 14px;display:none}
+#ycard.on{display:block}
+#ycard .lhead{display:flex;align-items:center;justify-content:space-between}
+#ycard h3{font:500 18px var(--f-disp);margin:8px 0 0}
+.ydate{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 4px;padding:6px 4px;border-radius:4px;background:rgba(135,74,36,.05)}
+.ydate>div{text-align:center;flex:1}.ydate b{display:block;font:600 15px var(--f-ui);color:var(--ink)}.ydate small{display:block;font:12.5px var(--f-ui);color:var(--gloss)}
+.ydate .ib{font-size:24px}
+.lrow.ytoday{justify-content:center;color:var(--accent-deep);font-weight:600;padding:4px}
+.ybox{margin:8px 0 4px;padding:10px 12px;border-radius:4px;border-right:3px solid var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}
+.ybox .yref{font:600 12px var(--f-ui);color:var(--c)}
+.ybox h2{font-size:21px;margin:2px 0 8px;line-height:1.3}
+.ybox .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ybox .btn{min-height:40px;font-size:14.5px;padding:0 14px}
+.ybox .btn.ydone{background:#3f7f54;border-color:#3f7f54;color:#fff}
+.ybar{height:5px;background:rgba(0,0,0,.07);border-radius:3px;margin-top:10px;overflow:hidden}.ybar i{display:block;height:100%;background:#3f7f54}
 #lfab.act::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-deep);margin-right:-4px}
 #lfab.on.act::after{background:#fff}
 #tourcap{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:rgba(251,248,241,.97);border:1px solid #d9cdb6;border-radius:12px;padding:9px 20px;font:600 clamp(16px,2.2vw,22px) "Noto Serif Hebrew",serif;color:#1E2125;box-shadow:0 6px 24px rgba(60,40,20,.15);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
@@ -147,6 +164,8 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   #top .tag{display:none} #top .dev{position:absolute;top:-9px;left:10px;font-size:10px;padding:1px 6px}
   #top .wm{font-size:15px}
   #lcard{bottom:74px;max-height:60vh}
+  #yfab{bottom:72px;padding:0 12px}
+  #ycard{bottom:128px;max-height:calc(100vh - 230px);right:8px;width:calc(100vw - 16px)}
   #top .tag{display:none}
   #panel{max-height:46vh}
   #card{margin-left:0;bottom:80px;max-height:48vh}
@@ -184,6 +203,11 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <div class="lhead"><h3>שכבות</h3><span class="lhr"><button class="lreset" id="lreset" hidden>לכבות הכל</button><button class="ib" id="lclose" aria-label="סגירה">×</button></span></div>
   <div class="lsec"><div class="lmain">צבעי המשנה</div><div class="lgd">בחירה אחת: לפי מה לצבוע את המשניות במפת המשנה</div><div class="lrows" id="layers" role="radiogroup" aria-label="צבעי המשנה"></div><div id="lextra"></div></div>
   <div id="lmenu"></div>
+</div>
+<button id="yfab" class="float" aria-expanded="false" aria-controls="ycard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="1.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7 13h3v3H7zM14 13h3v3h-3z" fill="currentColor" stroke="none" opacity=".55"/></svg>לימוד יומי</button>
+<div id="ycard" class="float" role="dialog" aria-label="לימוד יומי">
+  <div class="lhead"><h3>לימוד יומי</h3><button class="ib" id="yclose" aria-label="סגירה">×</button></div>
+  <div id="ybody"><p class="note">טוען…</p></div>
 </div>
 <div id="dbar" class="float" aria-label="ציר העומק"></div>
 <div id="zoom" class="float">
@@ -774,7 +798,7 @@ function draw(){
   need=false; OVA=DEPTH?0:1-Math.max(0,Math.min(1,(WW*cam.k-60)/50));
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
   if(DEPTH){ drawDepth(); ctx.setTransform(dpr,0,0,dpr,0,0); learnDraw(); }
-  else { LQ=[]; drawScene(null); ctx.setTransform(dpr,0,0,dpr,0,0); linksDraw(); LPRI=2; learnDraw(); LPRI=0;
+  else { LQ=[]; drawScene(null); ctx.setTransform(dpr,0,0,dpr,0,0); linksDraw(); LPRI=2; learnDraw(); yomiLabels(); LPRI=0;
     const RY=Math.min(sy(WH)+18, H-(W<700?118:92)); flushLabels(TLINE.length&&RY>=40?[0,(RY-26)*dpr,W*dpr,(RY+46)*dpr]:null); }
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!DEPTH) drawRuler();
@@ -846,6 +870,7 @@ function drawScene(only){
   }
   if(showC&&(!only||only==='sun')) drawSun(vx0,vx1,vy0,vy1,greek);
   if(showC) for(const B of TMAPS) if(!only||only===B.key) drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade);
+  if(showC) yomiDraw(vx0,vx1,vy0,vy1,only,textOn);
   ctx.globalAlpha=1; if(ova>0) drawOverview(ova);
   /* בחירה */
   if(OM&&sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
@@ -1147,7 +1172,7 @@ document.getElementById('zdepth').onclick=()=>depthOn(!DEPTH);
 addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; tourStop();
   const s=80/cam.k; if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2,H/2); else if(e.key==='-') zoomAt(1/1.4,W/2,H/2);
   else if(e.key==='ArrowLeft'){cam.x-=s;need=true;} else if(e.key==='ArrowRight'){cam.x+=s;need=true;}
-  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); }
+  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); yomiOpen(false); }
   else if(DEPTH&&(e.key==='PageDown'||e.key===']')){ depthGo(Math.round(ZF)+1); } else if(DEPTH&&(e.key==='PageUp'||e.key==='[')){ depthGo(Math.round(ZF)-1); } });
 addEventListener('resize',()=>{ resize(); });
 let hintT=null; function hideHint(){ document.getElementById('hint').style.opacity=0; }
@@ -1156,6 +1181,7 @@ function tap(px,py){
   if(DEPTH){ const c=vcam(dFocus()); return tapW(c.x+(px-W/2)/c.k, c.y+(py-H/2)/c.k); }
   tapW(cam.x+(px-W/2)/cam.k, cam.y+(py-H/2)/cam.k); }
 function tapW(wx,wy){
+  if(YON&&cam.k*FS<6.2){ const d=yomiAt(wx,wy); if(d){ yomiTap(d); return; } }
   const bh=bavAt(wx,wy); if(bh){ if(!bh.T){ closeCard(); return; } if(cam.k<.03){ flyToBav(bh.T); openBav({T:bh.T}); return; } openBav(bh); return; }
   if(wx>SUN.x0-60&&wx<SUN.x1+60&&wy>SUN.y0-150&&wy<SUN.y1+150){
     const b=SUN.books.find(b=>wx>=b.x0-10&&wx<=b.x1+10&&wy-SUN.y0>=b.y0&&wy-SUN.y0<=b.y1);
@@ -1202,7 +1228,7 @@ function closeCard(){ card.classList.remove('on'); sel=null; LSEL=null; need=tru
 /* ---------- חלונית: שכבות, ירחים, ניווט, חיפוש ---------- */
 const lh=document.getElementById('layers'), lx=document.getElementById('lextra');
 const lfab=document.getElementById('lfab'), lcard=document.getElementById('lcard');
-function layersOpen(on){ lcard.classList.toggle('on',on); lfab.classList.toggle('on',on); lfab.setAttribute('aria-expanded',on); if(on&&W<700) document.getElementById('panel').classList.add('shut'); }
+function layersOpen(on){ if(on&&typeof yomiOpen==='function') yomiOpen(false); lcard.classList.toggle('on',on); lfab.classList.toggle('on',on); lfab.setAttribute('aria-expanded',on); if(on&&W<700) document.getElementById('panel').classList.add('shut'); }
 lfab.onclick=()=>layersOpen(!lcard.classList.contains('on'));
 document.getElementById('lclose').onclick=()=>layersOpen(false);
 
@@ -1475,6 +1501,8 @@ function fromHash(){
   if(h==='tanakh'||h==='sun'){ fitBox({x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1},true); return true; }
   { const k={aggada:'ha','halakha-aggada':'ha',moves:'mh','mahalach':'mh'}[h]; if(k){ blayer=k; renderBLayers(); flyToBav(); return true; } }
   if(h==='depth'){ depthOn(true); return true; }
+  if(h==='yomi'){ yomiOpen(true); return true; }
+  { const k={'mishna-yomit':'mishna','daf-yomi':'daf','rambam-yomi':'r3','rambam-3':'r3','rambam-1':'r1'}[h]; if(k){ yLoad().then(()=>{ YON=k; YOFF=0; yomiOpen(true); const d=yBuild(k)[yCyc(k,yToday()).i]; if(d&&d.bb) yGo(d); need=true; }); return true; } }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
   if(h==='learn'){ learnIndex(); return true; }
   if(/^learn-[a-z-]+$/.test(h)){ learnOpen(h.slice(6)); return true; }
@@ -1484,6 +1512,134 @@ function fromHash(){
   const t=TR.find(t=>slug(t.en)===m[1]); const mm=t&&t.ch[+m[2]-1]&&t.ch[+m[2]-1][+m[3]-1]; if(!mm) return false;
   openMish(mm); flyToMish(mm,1.1); return true;
 }
+
+/* ---------- לימוד יומי (משולם, 19.12.2026: ״כפתור של לימוד יומי … שכבה בסגנון של לוח שחמט של חלוקת הטקסט לקטעי לימוד יומיים …
+   ואפשר לגשת משם ללימוד היומי. ולסמן למדתי״). הלוחות: data/yomi.json (tools/build_yomi.py, מ-@hebcal/learning);
+   כל יום = קטע במפה (מלבנים בעולם), בגוון מתחלף — יום כן יום לא — כמו משבצות; ״למדתי״ נשמר בדפדפן (localStorage), לכל מחזור לחוד. */
+let YD=null, YON=null, YOFF=0, YSEL=null, YL={}, YPEND=null;
+const YPROG=[['mishna','משנה יומית','שתי משניות ביום · כל המשנה בכשש שנים'],['daf','דף יומי','דף בבלי ביום · כל הש״ס בשבע שנים וחצי'],
+  ['r3','רמב״ם · שלושה פרקים ביום','כל משנה תורה בשנה'],['r1','רמב״ם · פרק אחד ביום','כל משנה תורה בכשלוש שנים']];
+const YCOL={mishna:'#874A24',daf:'#2f6f86',r3:'#6b4f9a',r1:'#6b4f9a'}, YMAP={mishna:'המשנה',daf:'התלמוד הבבלי',r3:'משנה תורה',r1:'משנה תורה'};
+const YDONE='#3f7f54';
+try{ YL=JSON.parse(localStorage.getItem('mytalmud.yomi')||'{}')||{}; }catch(e){ YL={}; }
+const yAbs=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const yAbsS=s=>{ const [y,m,d]=s.split('-').map(Number); return Math.floor(Date.UTC(y,m-1,d)/864e5); };
+const yDate=a=>{ const t=new Date(a*864e5); return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()); };
+const yToday=()=>yAbs(new Date());
+function yHeb(a,wd){ const d=yDate(a); try{ const p={}; new Intl.DateTimeFormat('he-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(d).forEach(x=>p[x.type]=x.value);
+    return (wd?p.weekday+', ':'')+heNum(+p.day)+' ב'+p.month+' '+hebYear(+p.year).replace(/^ה׳/,''); }catch(e){ return d.toLocaleDateString('he'); } }
+function yCyc(k,a){ const P=YD[k], e=a-yAbsS(P.start); return {c:Math.floor(e/P.len),i:((e%P.len)+P.len)%P.len}; }
+function yCycNo(k,c){ return k==='daf'?8+c:c+1; }   /* הדף היומי: המחזור הראשון באורך של היום (2,711) הוא השמיני */
+/* קטעי המפה: מלבנים [x0,y0,x1,y1] */
+function yLineRects(T,a,b){ const R=[]; if(!T||b<=a) return R;
+  for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs) for(const g of S.segs){ const l0=g.li, l1=g.li+g.n; if(l1<=a||l0>=b) continue;
+    const A=Math.max(a,l0), Bn=Math.min(b,l1), ia=Math.floor(A), fa=A-ia, ib=Math.floor(Bn), fb=Bn-ib, cw=g.x1-g.x0;
+    let f0=ia; if(fa>.02){ R.push([g.x0,g.y0+(ia-l0)*LH,g.x1-fa*cw,g.y0+(ia-l0+1)*LH]); f0=ia+1; }
+    if(ib>f0) R.push([g.x0,g.y0+(f0-l0)*LH,g.x1,g.y0+(ib-l0)*LH]);
+    if(fb>.02&&ib<l1){ if(ib===ia&&fa>.02){ R[R.length-1][0]=g.x1-fb*cw; } else R.push([g.x1-fb*cw,g.y0+(ib-l0)*LH,g.x1,g.y0+(ib-l0+1)*LH]); } }
+  return R; }
+const yMishRects=ms=>ms.flatMap(mm=>mm.segs.map(g=>{ const c=COLS[g.c]; return [c.x0,g.y0,c.x1,g.y1]; }));
+const yTileRects=TL=>TL.sugs.flatMap(S=>S.segs.map(g=>[g.x0,g.y0,g.x1,g.y1]));
+function yMishName(ms){ const a=ms[0], b=ms[ms.length-1], t=TR[a.ti];
+  if(a.ti!==b.ti) return t.he+' '+heNum(a.ci+1)+', '+heNum(a.mi+1)+' – '+TR[b.ti].he+' '+heNum(b.ci+1)+', '+heNum(b.mi+1);
+  if(a.ci!==b.ci) return t.he+' '+heNum(a.ci+1)+', '+heNum(a.mi+1)+' – '+heNum(b.ci+1)+', '+heNum(b.mi+1);
+  return t.he+' '+heNum(a.ci+1)+', '+heNum(a.mi+1)+(b!==a?'–'+heNum(b.mi+1):''); }
+/* כל ימי המחזור של לוח אחד: {i, name, short, map, rects, bb, go} */
+function yBuild(k){ const P=YD[k]; if(P.days) return P.days; const days=[];
+  if(k==='mishna'){ for(let i=0;i<P.len;i++){ const ms=MISH.slice(i*2,i*2+2); days.push({i,name:yMishName(ms),short:heNum(ms[0].ci+1)+', '+heNum(ms[0].mi+1)+(ms[1]&&ms[1].ci===ms[0].ci?'–'+heNum(ms[1].mi+1):''),map:'mishna',rects:yMishRects(ms),mm:ms[0]}); } }
+  else if(k==='daf'){ const yer=TMAPS.find(B=>B.key==='yer');
+    for(const [mk,en,he,f,l] of P.trs){
+      const T=mk==='bavli'?BAV.trs.find(t=>t.en===en):mk==='yer'&&yer?yer.trs.find(t=>t.en===en):null, pos=P.pos[en];
+      const ms=mk==='mishna'?MISH.filter(m=>TR[m.ti].en===en):null, nd=l-f+1;
+      for(let n=f;n<=l;n++){ const j=n-f; let rects=[], map=mk, T0=T, a=0;
+        if(ms){ rects=yMishRects(ms.slice(Math.floor(j*ms.length/nd),Math.floor((j+1)*ms.length/nd))); }
+        else if(T&&pos){ a=pos[j]; rects=yLineRects(T,a,pos[j+1]); }
+        if(en==='Kinnim'&&n===l){ const Tm=BAV.trs.find(t=>t.en==='Tamid'), tp=P.pos.Tamid; if(Tm&&tp) rects=rects.concat(yLineRects(Tm,0,tp[0])); }   /* תמיד מתחיל בכ״ה ע״ב */
+        days.push({i:days.length,name:he+' '+heNum(n),short:heNum(n),map,rects,T:T0,a,ms:ms&&ms[Math.floor(j*ms.length/nd)]}); } } }
+  else { const R=RMB, per=P.per, chs=[];
+    P.books.forEach(([en,he,n,ours,parts])=>{ const T=en&&R?R.trs.find(t=>t.en===en):null, TLs=T?T.chs.flatMap(c=>c.tiles):[];
+      for(let c=1;c<=n;c++){ let tl=[]; if(TLs.length){ tl=[TLs[Math.min(c,TLs.length)-1]]; if(c===n&&TLs.length>n) tl=tl.concat(TLs.slice(n)); }   /* הלוח מאחד פרקים אחרונים (סדר תפילות, חמץ ומצה) */
+        chs.push({en,he:he.replace(/^הלכות /,''),full:he,c,label:parts?parts[c-1]:heNum(c),tl}); } });
+    for(let i=0;i<P.len;i++){ const cs=chs.slice(i*per,i*per+per), a=cs[0], b=cs[cs.length-1];
+      const rng=x=>x.label||'', name=a.full===b.full?(a.full+(rng(a)?' '+rng(a)+(b!==a&&rng(b)?'–'+rng(b):''):'')):(a.full+' '+rng(a)+' – '+b.he+' '+rng(b));
+      const tl=[...new Set(cs.flatMap(x=>x.tl))];
+      days.push({i,name:name.replace(/\s+/g,' ').trim(),short:a.full===b.full?(rng(a)+(b!==a?'–'+rng(b):'')):rng(a)+'–'+rng(b),map:'rambam',rects:tl.flatMap(yTileRects),tl:tl[0]}); } }
+  /* מלבנים באותה עמודה, זה מתחת לזה — מלבן אחד (בלי הרווחים שבין סוגיות ומשניות) */
+  const merge=R=>{ const o=[]; [...R].sort((a,b)=>b[2]-a[2]||a[0]-b[0]||a[1]-b[1]).forEach(r=>{ const l=o[o.length-1]; if(l&&l[0]===r[0]&&l[2]===r[2]&&r[1]-l[3]<=LH*2+12&&r[1]>=l[1]) l[3]=Math.max(l[3],r[3]); else o.push(r.slice()); }); return o; };
+  days.forEach(d=>{ d.rects=merge(d.rects); });
+  days.forEach(d=>{ if(!d.rects.length) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,big=null,ba=-1; for(const r of d.rects){ x0=Math.min(x0,r[0]); y0=Math.min(y0,r[1]); x1=Math.max(x1,r[2]); y1=Math.max(y1,r[3]); const ar=(r[2]-r[0])*(r[3]-r[1]); if(ar>ba){ ba=ar; big=r; } } d.bb={x0,y0,x1,y1}; d.big=big; });
+  return P.days=days; }
+function yKey(k,c){ return k+':'+yCycNo(k,c); }
+function yIsDone(k,c,i){ const a=YL[yKey(k,c)]; return !!(a&&a.includes(i)); }
+function ySetDone(k,c,i,on){ const key=yKey(k,c); let a=YL[key]||[]; a=a.filter(x=>x!==i); if(on) a.push(i); YL[key]=a; try{ localStorage.setItem('mytalmud.yomi',JSON.stringify(YL)); }catch(e){} need=true; }
+async function yLoad(){ if(YD) return YD; if(!YPEND) YPEND=fetch('data/yomi.json').then(r=>r.json()).then(d=>{ YD=d; return d; }); return YPEND; }
+/* ציור המשבצות — בעולם (בתוך drawScene) */
+function yomiDraw(vx0,vx1,vy0,vy1,only,textOn){
+  if(!YON||!YD) return; const P=YD[YON], days=yBuild(YON), k=cam.k, col=YCOL[YON], now=yCyc(YON,yToday()+0), sel=yCyc(YON,yToday()+YOFF);
+  const mk={mishna:'mishna',daf:null,r3:'rambam',r1:'rambam'};
+  const am=textOn?.5:1;
+  for(const d of days){ const b=d.bb; if(!b||b.x1<vx0||b.x0>vx1||b.y1<vy0||b.y0>vy1) continue; if(only&&only!==d.map) continue;
+    const done=yIsDone(YON,now.c,d.i);
+    ctx.fillStyle=done?rgba(YDONE,(d.i%2?.46:.32)*am):d.i===now.i?rgba(col,.55*am):rgba(col,(d.i%2?.44:.10)*am);
+    for(const r of d.rects) ctx.fillRect(r[0],r[1]-1,r[2]-r[0],r[3]-r[1]+2); }
+  const hl=(i,c,w,dash)=>{ const d=days[i]; if(!d||!d.bb||(only&&only!==d.map)) return; ctx.save(); ctx.strokeStyle=c; ctx.lineWidth=Math.max(w/k,1.5); if(dash) ctx.setLineDash([6/k,4/k]);
+    for(const r of d.rects) ctx.strokeRect(r[0]-3,r[1]-3,r[2]-r[0]+6,r[3]-r[1]+6); ctx.restore(); };
+  hl(now.i,col,2.6,false); if(sel.i!==now.i) hl(sel.i,'#1E2125',2,true);
+}
+/* תוויות המשבצות והסמן של היום — על המסך */
+function yomiLabels(){
+  if(!YON||!YD||DEPTH) return; const days=yBuild(YON), k=cam.k, now=yCyc(YON,yToday()), sel=yCyc(YON,yToday()+YOFF), col=YCOL[YON];
+  ctx.save(); ctx.textAlign='center'; ctx.textBaseline='middle';
+  const vx0=cam.x-W/2/k, vx1=cam.x+W/2/k, vy0=cam.y-H/2/k, vy1=cam.y+H/2/k, textOn=k*FS>=6.2;
+  if(!textOn&&OVA<.99) for(const d of days){ const r=d.big; if(!r||d.bb.x1<vx0||d.bb.x0>vx1||d.bb.y1<vy0||d.bb.y0>vy1) continue;
+    const w=(r[2]-r[0])*k, h=(r[3]-r[1])*k; if(w<34||h<16) continue;
+    const done=yIsDone(YON,now.c,d.i), fs=Math.max(10,Math.min(15,h*.3,w/5));
+    ctx.font='700 '+fs+'px Assistant,sans-serif'; halo((done?'✓ ':'')+(d.i===now.i?'היום · ':'')+d.short,sx((r[0]+r[2])/2),sy((r[1]+r[3])/2),done?YDONE:d.i===now.i?col:'#3B3F45',true); }
+  /* סמן ״היום״ — גם מרחוק */
+  const d=days[now.i]; if(d&&d.bb){ const X=sx((d.bb.x0+d.bb.x1)/2), Y=sy(d.bb.y0); if(X>-40&&X<W+40&&Y>-40&&Y<H+40&&(d.bb.x1-d.bb.x0)*k<60){
+    ctx.beginPath(); ctx.arc(X,Y-10,6,0,6.2832); ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke();
+    ctx.font='700 13px Assistant,sans-serif'; halo('היום · '+d.name,X,Y-26,col,true); } }
+  ctx.restore();
+}
+function yomiAt(wx,wy){ if(!YON||!YD) return null; for(const d of yBuild(YON)){ const b=d.bb; if(!b||wx<b.x0||wx>b.x1||wy<b.y0-2||wy>b.y1+2) continue; for(const r of d.rects) if(wx>=r[0]&&wx<=r[2]&&wy>=r[1]-2&&wy<=r[3]+2) return d; } return null; }
+/* מעבר ללימוד: אל תחילת הקטע, בזום שבו קוראים */
+function yGo(d){ if(!d||!d.bb) return;
+  if(d.mm){ openMish(d.mm); flyToMish(d.mm,1.1); }
+  else { const r=d.rects[0], kk=Math.max(cam.k,1.05); fly((r[0]+r[2])/2-(W<700?0:120/kk), r[1]+Math.min(H*.3,(H/2-90))/kk, kk);
+    if(d.tl&&RMB) setTimeout(()=>{ const S=d.tl.sugs[0], g=S&&S.segs[0]; if(g) { const h=bavAt(g.x0+5,g.y0+5); if(h) openBav(h); } },700); }
+  if(W<700) yomiOpen(false); }
+/* החלונית */
+const yfab=document.getElementById('yfab'), ycard=document.getElementById('ycard');
+function yomiOpen(on){ ycard.classList.toggle('on',on); yfab.classList.toggle('on',on); yfab.setAttribute('aria-expanded',on);
+  if(on){ layersOpen(false); if(W<700) document.getElementById('panel').classList.add('shut'); yLoad().then(()=>yRender()); } }
+yfab.onclick=()=>yomiOpen(!ycard.classList.contains('on'));
+function yRender(){ if(!YD) return; const a=yToday()+YOFF, body=document.getElementById('ybody');
+  const rows=[['',
+    'בלי לוח','רק הטקסט'],...YPROG].map(([k,n,dsc])=>{ let small=dsc; if(k){ const cc=yCyc(k,a), d=yBuild(k)[cc.i]; small=(d?d.name:'')+(yIsDone(k,cc.c,cc.i)?' · ✓ נלמד':''); }
+      return lrow('rad',k,'data-y',n,esc(small),(YON||'')===k,k?YCOL[k]:null); }).join('');
+  let box='';
+  if(YON){ const k=YON, P=YD[k], cc=yCyc(k,a), d=yBuild(k)[cc.i], done=yIsDone(k,cc.c,cc.i), past=yCyc(k,yToday()), cyc=YL[yKey(k,cc.c)]||[];
+    const pct=Math.round(cyc.length/P.len*1000)/10;
+    box=`<div class="ybox" style="--c:${YCOL[k]}"><div class="yref">${esc(YPROG.find(x=>x[0]===k)[1])} · יום ${(cc.i+1).toLocaleString('he')} מתוך ${P.len.toLocaleString('he')} · מחזור ${yCycNo(k,cc.c)}</div>
+      <h2>${esc(d.name)}</h2>${d.bb?'':`<p class="note" style="margin:0 0 6px">הקטע הזה לא נמצא על המפה (ההקדמה ומניין המצוות שבראש משנה תורה).</p>`}
+      <div class="acts"><button class="btn primary" id="ygo"${d.bb?'':' disabled'}>ללימוד ←</button><button class="btn${done?' ydone':''}" id="ydone" aria-pressed="${done}">${done?'✓ למדתי':'סימון: למדתי'}</button></div>
+      <div class="ybar"><i style="width:${Math.min(100,pct)}%"></i></div>
+      <div class="note" style="margin-top:4px">במחזור הזה סימנת ${cyc.length.toLocaleString('he')} ימים מתוך ${P.len.toLocaleString('he')}${cc.c===past.c?` · עד היום עברו ${(past.i+1).toLocaleString('he')}`:''}. המשבצות הירוקות במפה — מה שלמדת.</div></div>`; }
+  body.innerHTML=`<div class="ydate"><button class="ib" id="yprev" aria-label="יום קודם">›</button><div><b>${YOFF===0?'היום':YOFF===1?'מחר':YOFF===-1?'אתמול':esc(yDate(a).toLocaleDateString('he',{weekday:'long'}))}</b><small>${esc(yHeb(a,YOFF!==0&&Math.abs(YOFF)>1?false:false))} · ${esc(yDate(a).toLocaleDateString('he'))}</small></div><button class="ib" id="ynext" aria-label="יום הבא">‹</button></div>
+    ${YOFF?'<button class="lrow ytoday" id="ytoday">חזרה להיום</button>':''}
+    ${box}<div class="lgh">${YON?'לוח אחר':'בוחרים לוח — והמפה מתחלקת למשבצות של יום'}</div><div class="lrows" role="radiogroup" aria-label="לוח הלימוד">${rows}</div>
+    <p class="note">כל יום משבצת במפה, בגוון מתחלף; המסגרת — הלימוד של היום. לוחות הלימוד המקובלים (משנה יומית, הדף היומי, הרמב״ם היומי), מחושבים לפי התאריך; מיקום הקטעים במפה מקורב. הסימונים נשמרים בדפדפן הזה בלבד.</p>`;
+  body.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ const k=b.dataset.y||null; YON=k; need=true; yRender(); if(k){ const d=yBuild(k)[yCyc(k,a).i]; if(d&&d.bb) fitBox(d.bb.x1-d.bb.x0<300?{x0:d.bb.x0-1500,x1:d.bb.x1+1500,y0:d.bb.y0-1200,y1:d.bb.y1+1200}:d.bb,true); } });
+  body.querySelector('#yprev').onclick=()=>{ YOFF--; need=true; yRender(); };
+  body.querySelector('#ynext').onclick=()=>{ YOFF++; need=true; yRender(); };
+  const yt=body.querySelector('#ytoday'); if(yt) yt.onclick=()=>{ YOFF=0; need=true; yRender(); };
+  if(YON){ const k=YON, cc=yCyc(k,a), d=yBuild(k)[cc.i];
+    body.querySelector('#ygo').onclick=()=>yGo(d);
+    body.querySelector('#ydone').onclick=()=>{ ySetDone(k,cc.c,cc.i,!yIsDone(k,cc.c,cc.i)); yRender(); }; }
+}
+/* לחיצה על משבצת: היום שלה בחלונית */
+function yomiTap(d){ const now=yCyc(YON,yToday()); YOFF=d.i-now.i; yomiOpen(true); yRender(); need=true; }
+document.getElementById('yclose').onclick=()=>{ yomiOpen(false); YOFF=0; need=true; };
 
 /* ---------- סיור מהיר במפה (משולם, 18.12.2026: ״יותר מהיר … להיכנס לתוך האתר ולעשות מהלך … זום אאוט, הדלקה וכיבוי של כמה שכבות,
    הזזה ימינה שמאלה״) — כחצי דקה, בתוך המפה עצמה; כל נגיעה, גלגלת או מקש עוצרים אותו. #tour או הכפתור בחלונית. */
