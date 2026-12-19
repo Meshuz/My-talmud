@@ -6,6 +6,14 @@
 <title>מפת המקורות · התורה כולה – פרוסה לפניך</title>
 <meta name="claude:search" content="מפה אינטראקטיבית של כל ששת סדרי המשנה: 63 מסכתות, 525 פרקים ו־4,192 משניות פרוסים כטקסט אחד על קנבס שאפשר להתקרב אליו עד המילה. שכבות צבע לסוג המשנה, לחכמים, לגמרא בבלי וירושלמי ולנושאים, וחיפוש מילים. סביב המשנה, במרחק, שבע סוגיות מן הבבלי פרוסות גם הן כמפות טקסט של נוסח הגמרא, ומפת התנ״ך עומדת רחוק יותר, כמו שמש.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F4F2ED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="התלמוד שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/talmud.css">
@@ -164,7 +172,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   </div>
   <div id="pbody">
     <div id="results"></div>
-    <div class="sec"><button class="btn" id="tourbtn" style="width:100%;margin-bottom:10px">▶ סיור של חצי דקה במפה</button><h3>המפות</h3><div id="moons"></div>
+    <div class="sec"><button class="btn" id="tourbtn" style="width:100%;margin-bottom:10px">▶ סיור של חצי דקה במפה</button><button class="btn" data-install hidden style="width:100%;margin-bottom:10px">📲 התקנה כאפליקציה בנייד</button><p class="note" data-install-tip hidden>באייפון: לחצו על כפתור השיתוף בתחתית ספארי ובחרו ״הוספה למסך הבית״. באנדרואיד: תפריט הדפדפן ⋮ ← ״התקנת האפליקציה״.</p><h3>המפות</h3><div id="moons"></div>
       <p class="note">כל המפות על קנבס אחד, לפי ציר הזמן: התנ״ך מימין, אחריו המשנה, התלמוד, הרמב״ם, הטור והשולחן ערוך. מתרחקים כדי לראות את כולן ואת סרגל התקופות שמתחתן.</p></div>
     <div class="sec"><h3>מסכתות</h3><div id="nav"></div></div>
     <p class="note">נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. הסיווגים בשכבות נעשו אוטומטית לפי מילות מפתח או ברמת מסכת, ואינם מדויקים בכל משנה.</p>
@@ -1495,5 +1503,6 @@ function boot(){
 }
 }
 </script>
+<script src="assets/pwa.js"></script>
 </body>
 </html>
