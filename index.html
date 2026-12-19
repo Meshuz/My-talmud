@@ -6,6 +6,14 @@
 <title>התלמוד שלי · My Talmud</title>
 <meta name="claude:search" content="התלמוד שלי: דף בית למפת המשנה והגמרא, מקבילה להתנ״ך שלי. כל ששת סדרי המשנה כמפת טקסט עם שכבות, ולצדם, לפי ציר הזמן, התלמוד הירושלמי והבבלי, הרמב״ם, הטור והשולחן ערוך, ומפת התנ״ך. עיצוב נייר בהיר בשפת ציון עם צבע לכל סדר.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F4F2ED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="התלמוד שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/talmud.css">
@@ -62,7 +70,7 @@ footer .cr{display:block;margin-top:10px;color:var(--ink-2);font-weight:600}
   <section class="hero">
     <h1>התלמוד שלי<span>מן התנ״ך ועד השולחן ערוך, על מפה אחת</span></h1>
     <p class="lead">כמו מפת התנ״ך, גם כאן הטקסט עצמו הוא המפה: כל 4,192 המשניות פרוסות ברצף, מזרעים ועד טהרות, ואפשר להתקרב עד המילה. מתרחקים מן המשנה ורואים את כל התורה שבעל פה לפי סדר הדורות: מימין התנ״ך, אחריו המשנה, התלמוד הירושלמי והבבלי כולם, ספר המצוות ומשנה תורה לרמב״ם, וארבעת חלקי הטור והשולחן ערוך — וסרגל של לוחות זמנים מתחתם.</p>
-    <div class="cta"><a class="btn primary" href="map.html">לפתוח את המפה</a><a class="btn" href="map.html#learn">הלכה ממקורה: עשרה כרטיסי לימוד</a></div>
+    <div class="cta"><a class="btn primary" href="map.html">לפתוח את המפה</a><a class="btn" href="map.html#learn">הלכה ממקורה: עשרה כרטיסי לימוד</a><button class="btn" data-install hidden>📲 התקנה כאפליקציה</button><p class="note" data-install-tip hidden style="font-size:14px;color:var(--gloss)">באייפון: לחצו על כפתור השיתוף בתחתית ספארי ובחרו ״הוספה למסך הבית״. באנדרואיד: תפריט הדפדפן ⋮ ← ״התקנת האפליקציה״.</p></div>
   </section>
   <section class="mapsec" aria-label="ששת הסדרים">
     <div class="mini" id="mini"></div>
@@ -95,5 +103,6 @@ document.getElementById('mini').addEventListener('focusin',show);
 document.getElementById('mini').addEventListener('mouseleave',()=>peek.textContent=base);
 }
 </script>
+<script src="assets/pwa.js"></script>
 </body>
 </html>
