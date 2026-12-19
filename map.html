@@ -520,11 +520,11 @@ function tmLabels(B){
   const aChN=rmb?aCh:ramp(B.mCh*k,cA,cB)*(1-ramp(BCW*k,72,100));   /* יחידה בלי שמות אריחים — שם הפרק נשאר עד הפוליגונים */
   const vx0=cam.x-W/2/k,vx1=cam.x+W/2/k,vy0=cam.y-H/2/k,vy1=cam.y+H/2/k;
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  { const a=rmb?1-ramp((B.y1-B.y0)*k,900,1600):1-ramp(B.mTr*k,30,80); if(a>0.01){ ctx.globalAlpha=a; const w=(B.x1-B.x0)*k, fs=Math.max(14,Math.min(46,w/12));
+  { const a=!DEPTH?0:rmb?1-ramp((B.y1-B.y0)*k,900,1600):1-ramp(B.mTr*k,30,80); if(a>0.01){ ctx.globalAlpha=a; const w=(B.x1-B.x0)*k, fs=Math.max(14,Math.min(46,w/12));
       ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; LPRI=1; halo(B.title,sx((B.x0+B.x1)/2),sy(B.y0)-fs*.9,'#1E2125',true); LPRI=0; ctx.globalAlpha=1; } }
   /* כותרות בגודל אחיד בכל רמה (משולם, 18.12.2026 14:33: ״שהכותרות יהיו בגודל אחיד״) — לפי החציון, לא לפי גודל כל אריח */
   const medk=a=>{ a=a.slice().sort((x,y)=>x-y); return a[a.length>>1]||0; };
-  const fsS=Math.round(Math.max(14,Math.min(40,medk(B.secs.map(s=>s.x1-s.x0))*k/6))), fsT=Math.round(Math.max(12,Math.min(30,B.mTr*k*(B.tiles?.2:.32)))),
+  const fsS=secFS(), fsT=Math.round(Math.max(12,Math.min(30,B.mTr*k*(B.tiles?.2:.32)))),
         fsC=Math.round(Math.max(10,Math.min(26,B.mCh*k/5.5))), fsL=Math.round(Math.max(11,Math.min(24,B.mTile*k*.3)));
   if(aSec>0.01||aTr>0.01){
     B.secs.forEach((s,si)=>{ const a=s.solo?Math.max(aSec,aTr):aSec; if(a<=0.01) return; ctx.globalAlpha=a; const w=(s.x1-s.x0)*k, X=sx((s.x0+s.x1)/2), Y=Math.min(Math.max(sy((B.y0+B.y1)/2),40),H-40); if(X<-w||X>W+w) return;
@@ -706,7 +706,7 @@ const LAYERS=[['none','רגיל','הטקסט בלבד, בלי צבעים'],['sed
 function resize(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; need=true; }
 const sx=x=>(x-cam.x)*cam.k+W/2, sy=y=>(y-cam.y)*cam.k+H/2;
 function draw(){
-  need=false;
+  need=false; OVA=DEPTH?0:1-Math.max(0,Math.min(1,(WW*cam.k-60)/50));
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
   if(DEPTH){ drawDepth(); ctx.setTransform(dpr,0,0,dpr,0,0); learnDraw(); }
   else { LQ=[]; drawScene(null); ctx.setTransform(dpr,0,0,dpr,0,0); LPRI=2; learnDraw(); LPRI=0;
@@ -721,7 +721,9 @@ function drawScene(only){
   const vx0=cam.x-W/2/k, vx1=cam.x+W/2/k, vy0=cam.y-H/2/k, vy1=cam.y+H/2/k;
   const textOn=k*FS>=6.2, greek=k*LH>=2.4;
   const fade=textOn?Math.max(.0,1-(k*FS-6.2)/3):1;
-  if(OM){
+  const ova=only?0:OVA, showC=ova<.99;   /* בזום הרחוק — בלי תוכן (drawOverview) */
+  if(ova>0) ctx.globalAlpha=1-ova;
+  if(OM&&showC){
   /* רצועות הסדרים */
   for(let s=0;s<6;s++){
     const ts=TR.filter(t=>t.s===s); if(!ts.length) continue;
@@ -777,8 +779,9 @@ function drawScene(only){
     }
   }
   }
-  if(!only||only==='sun') drawSun(vx0,vx1,vy0,vy1,greek);
-  for(const B of TMAPS) if(!only||only===B.key) drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade);
+  if(showC&&(!only||only==='sun')) drawSun(vx0,vx1,vy0,vy1,greek);
+  if(showC) for(const B of TMAPS) if(!only||only===B.key) drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade);
+  ctx.globalAlpha=1; if(ova>0) drawOverview(ova);
   /* בחירה */
   if(OM&&sel&&sel.mm){ ctx.strokeStyle='#874A24'; ctx.lineWidth=2/k; for(const g of sel.mm.segs){ const c=COLS[g.c]; ctx.strokeRect(c.x0-4,g.y0-2,c.x1-c.x0+8,g.y1-g.y0+4);} }
 
@@ -795,12 +798,12 @@ function drawScene(only){
   const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
   const tpx=ATH*k, cpx=ACH*k;
   const aCh=ramp(CW*k,72,100)*(1-ramp(k*FS,5.6,7.4)), aSed=1-ramp(tpx,48,80), aTr=ramp(tpx,48,80)*(1-ramp(CW*k,72,100));
-  const SFS=Math.max(13,Math.min(44,MINSW*k/2.6));
+  const SFS=secFS();
   /* בגיליון שבעומק — בלי תוויות (שם הגיליון מספיק) */
   if(DEPTH&&only){ const m=DMAPS.find(x=>x.id===only); if(m&&m.z-ZF>.4){ if(m._fog){ const [X0,Y0,X1,Y1]=m._rect; ctx.fillStyle=rgba(PAPER,m._fog); ctx.fillRect(X0,Y0,X1-X0,Y1-Y0); } return; } }
   if(OM){
   /* כותרת המשנה, כמו כותרות שאר המפות */
-  { const a=1-ramp(MINSW*k,40,110); if(a>0.01){ ctx.globalAlpha=a; const fs=Math.max(14,Math.min(46,WW*k/12));
+  { const a=DEPTH?1-ramp(MINSW*k,40,110):0; if(a>0.01){ ctx.globalAlpha=a; const fs=Math.max(14,Math.min(46,WW*k/12));
       ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; const tw=ctx.measureText('ששה סדרי משנה').width, X0=sx(0), X1=sx(WW); let X=(X0+X1)/2; if(X1-X0>tw+20) X=Math.min(Math.max(X,Math.max(X0,0)+tw/2+10),Math.min(X1,W)-tw/2-10); if(X1>0&&X0<W){ LPRI=1; halo('ששה סדרי משנה',X,sy(0)-fs*.9,'#1E2125',true); LPRI=0; } ctx.globalAlpha=1; } }
   if(aSed>0.01){ ctx.globalAlpha=aSed;
     for(let s=0;s<6;s++){
@@ -841,6 +844,7 @@ function drawScene(only){
   }
   if(!only||only==='sun') sunLabels();
   for(const B of TMAPS) if(!only||only===B.key) tmLabels(B);
+  if(ova>0) overviewLabels();
   /* ערפל עומק על גיליון שמאחורי המוקד */
   if(DEPTH&&only){ const m=DMAPS.find(x=>x.id===only); if(m&&m._fog){ const [X0,Y0,X1,Y1]=m._rect; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=rgba(PAPER,m._fog); ctx.fillRect(X0,Y0,X1-X0,Y1-Y0); } }
 }
@@ -899,6 +903,33 @@ document.getElementById('dbar').onclick=e=>{ const b=e.target.closest('[data-z]'
   fitBox({x0:m.x0,x1:m.x1,y0:m.y0,y1:m.y1},true); };
 function amudHe(d){ return heNum(parseInt(d)).replace('׳','')+(d.slice(-1)==='a'?'.':':'); }
 function amudLong(d){ return heNum(parseInt(d)).replace('׳','')+' ע״'+(d.slice(-1)==='a'?'א':'ב'); }
+/* ---------- הזום הרחוק (משולם, 19.12.2026: ״בזום הרחוק צריך לראות על כל מפה את שם הספר … לא לראות תוכן״) ----------
+   כל מפה — צורת החטיבות שלה בלבד, בגוון אחיד, ומעליה שם הספר; בלי תוכן ובלי תוויות פנימיות. מתחלף בהדרגה עם המבט הרגיל (OVA). */
+/* שמות החטיבות — גודל אחד בכל המפות (משולם, 19.12.2026: ״גודל הפונט של כותרות החטיבות צריך להיות אחיד״) */
+const secFS=()=>Math.round(Math.max(W<700?14:17,Math.min(30,MINSW*cam.k/2.6)));
+const OVNAME={sun:'תנ״ך',mishna:'משנה',yer:'תלמוד ירושלמי',bavli:'תלמוד בבלי',shm:'ספר המצוות',rambam:'משנה תורה',tur:'טור',sa:'שולחן ערוך'};
+function ovMaps(){ const L=[];
+  if(SUN) L.push({id:'sun',x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1,bl:SUN.secs.map(s=>[s.x0,SUN.y0+s.y0,s.x1,SUN.y0+s.y1])});
+  { const bl=[]; for(let s=0;s<6;s++){ const cs=COLS.filter(c=>c.s===s); if(!cs.length) continue; const ts=TR.filter(t=>t.s===s);
+      bl.push([Math.min(...cs.map(c=>c.x0)),0,Math.max(...cs.map(c=>c.x1)),ts.length?Math.max(...ts.map(t=>t.y1)):WH]); }
+    L.push({id:'mishna',x0:0,x1:WW,y0:0,y1:WH,bl}); }
+  for(const B of TMAPS) L.push({id:B.key,x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1,bl:B.secs.map(s=>[s.x0,B.y0,s.x1,B.y1])});
+  return L; }
+function drawOverview(a){ ctx.globalAlpha=a; ctx.fillStyle='rgba(59,63,69,.22)';
+  for(const m of ovMaps()) for(const b of m.bl) ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);
+  ctx.globalAlpha=1; }
+function overviewLabels(){ const a=OVA; if(a<=.01) return;
+  const ms=ovMaps().sort((p,q)=>q.x1-p.x1), fs=W<700?14:17;   /* מימין לשמאל, כמו ציר הזמן */
+  ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
+  OVL=true; LPRI=3; ctx.globalAlpha=a;
+  /* מפות צפופות: השמות לסירוגין בשתי שורות, וקו דק מהשם אל המפה */
+  ms.forEach((m,i)=>{ const X=sx((m.x0+m.x1)/2), top=sy(m.y0); if(X<-80||X>W+80) return;
+    const prev=ms[i-1], next=ms[i+1], w=ctx.measureText(OVNAME[m.id]).width;
+    const near=o=>o&&Math.abs(sx((o.x0+o.x1)/2)-X)<w/2+ctx.measureText(OVNAME[o.id]).width/2+8;
+    const up=(near(prev)||near(next))&&i%2?fs*1.35:0, Y=Math.min(top-8-up, H-130);
+    if(up){ ctx.strokeStyle='rgba(30,33,37,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X,Y+4); ctx.lineTo(X,top-3); ctx.stroke(); }
+    halo(OVNAME[m.id],X,Y,'#1E2125',true); });
+  OVL=false; LPRI=0; ctx.restore(); }
 /* ---------- ציור מפת התנ״ך ---------- */
 const SEC_COL=['#8a6d3b','#6b5a8e','#4f7a6a'], SEC_NAME=['תורה','נביאים','כתובים'];
 function drawSun(vx0,vx1,vy0,vy1,greek){
@@ -916,7 +947,7 @@ function sunLabels(){
   /* כמו במפת התנ״ך: רחוק — החלקים; קרוב יותר — הספרים; עוד יותר — הפרשות (בתורה) */
   const uh=(S.units[0].y1-S.units[0].y0)*k, aSec=1-ramp(uh,60,110), aBk=ramp(uh,60,110)*(1-ramp(uh,330,520)), aBkN=ramp(uh,60,110)*(1-ramp(k*LH,5,8)), aPar=ramp(uh,300,480)*(1-ramp(k*LH,6,9));
   if(aSec>.01){ ctx.globalAlpha=aSec; for(const s_ of S.secs){ const w=(s_.x1-s_.x0)*k, X=sx((s_.x0+s_.x1)/2), Y=Math.min(Math.max(sy(S.y0+(s_.y0+s_.y1)/2),40),H-40); if(X<-w||X>W+w) continue;
-    ctx.font='600 '+Math.max(13,Math.min(44,w/4))+'px "Noto Serif Hebrew",serif'; halo(s_.he,X,Y,'#1E2125',true); } ctx.globalAlpha=1; }
+    ctx.font='600 '+secFS()+'px "Noto Serif Hebrew",serif'; halo(s_.he,X,Y,'#1E2125',true); } ctx.globalAlpha=1; }
   if(aBkN>.01){
     for(const u of S.units){ const ys=S.y0+u.y0, ye=S.y0+u.y1; if(sx(u.x1)<0||sx(u.x0)>W||sy(ye)<0||sy(ys)>H) continue;
       /* יחידה של כמה ספרים (תרי עשר, משלי ואיוב…) — כל ספר בשמו; ספר אחד — שמו */
@@ -930,14 +961,14 @@ function sunLabels(){
     ctx.globalAlpha=1; }
   /* כותרת השמש כשרואים אותה מרחוק */
   const w=(S.x1-S.x0)*k;
-  if(w<W*1.2){ const X=(X0+X1)/2, Y=sy(S.y1)+26; if(Y<H+30){ ctx.font='500 '+Math.max(15,Math.min(26,w/14))+'px "Noto Serif Hebrew",serif'; LPRI=1; halo('מפת התנ״ך שלי',X,Y,'#1E2125'); LPRI=0;
+  if(w<W*1.2){ const X=(X0+X1)/2, Y=sy(S.y1)+26; if(Y<H+30){ ctx.font='500 '+Math.max(15,Math.min(26,w/14))+'px "Noto Serif Hebrew",serif'; if(DEPTH){ LPRI=1; halo('מפת התנ״ך שלי',X,Y,'#1E2125'); LPRI=0; }
       ctx.font='600 12px Assistant,sans-serif'; halo('הטקסט המלא — באתר התנ״ך שלי',X,Y+22,'#5a2e12'); } }
   /* קרוב: אין כאן טקסט, יש קישור */
   if(k*FS>=4){ const cx=cam.x, cy=cam.y; if(cx>S.x0&&cx<S.x1&&cy>S.y0-200&&cy<S.y1+200) sunNote(true); else sunNote(false); } else sunNote(false);
 }
 /* תוויות בלי חפיפה (משולם, 18.12.2026): בזמן ציור המפה התוויות נאספות, ואז מצוירות מהגדולה לקטנה — תווית שחופפת תווית שכבר צוירה (או את סרגל הזמנים) מושמטת */
-let LQ=null, LPRI=0; const MAINCTX=ctx;
-function halo(txt,x,y,col,light){ if(LQ&&ctx===MAINCTX&&txt){ LQ.push({txt,x,y,col,light,font:ctx.font,al:ctx.textAlign,bl:ctx.textBaseline,ga:ctx.globalAlpha,tf:ctx.getTransform(),i:LQ.length,p:LPRI}); return; } haloNow(txt,x,y,col,light); }
+let LQ=null, LPRI=0, OVA=0, OVL=false; const MAINCTX=ctx;
+function halo(txt,x,y,col,light){ if(LQ&&ctx===MAINCTX&&txt){ LQ.push({txt,x,y,col,light,font:ctx.font,al:ctx.textAlign,bl:ctx.textBaseline,ga:ctx.globalAlpha*(OVL?1:1-OVA),tf:ctx.getTransform(),i:LQ.length,p:LPRI}); return; } haloNow(txt,x,y,col,light); }
 function flushLabels(block){ const q=LQ; LQ=null; if(!q||!q.length) return;
   const fsz=f=>{ const m=/(\d+(?:\.\d+)?)px/.exec(f); return m?+m[1]:12; };
   q.forEach(L=>{ L.fs=fsz(L.font); });
