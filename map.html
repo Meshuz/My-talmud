@@ -333,6 +333,12 @@ function layout(){
    השכבות (מקורות, דפים) — בכל המסכתות. ---------- */
 const BCW=250;
 const BSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],s:['תוספתא','#2f7f86'],b:['ברייתא','#c9962e'],g:['גמרא',null]};
+/* שכבות על מילות הבבלי (משולם, 19.12.2026): כל שכבה = שדה בקובץ המסכת (רצפים לכל שורה, כמו tg); אות גדולה = המונח עצמו */
+const BHA={a:['אגדה','#2f7f86'],h:['הלכה',null]};
+const HANOTE='אגדה = מה שנמצא ב״עין יעקב״ (לקט האגדות של הבבלי, שלוניקי 1516): כל רצף של 4+ מילים מעין יעקב של אותה מסכת מסמן את המקום בגמרא. חישובי ומקורב — עין יעקב מביא לפעמים גם משנה או הלכה שהאגדה צריכה לה (בייחוד בברכות). כ־21% מהבבלי מסומן כאגדה.';
+const BMH={q:['שאלה ובעיה','#3f6688'],k:['קושיה','#a8442a'],r:['תירוץ','#2f7f5a'],x:['תיובתא','#6d3b57'],p:['ראיה (תא שמע, שמע מינה)','#c9962e'],h:['פסק הלכה (הלכתא)','#874A24'],s:['מעשה','#7a5a9e']};
+const MHNOTE='לפי מונחי המשא ומתן: מאי טעמא, מנלן, איבעיא להו · מיתיבי, והתניא, איני · לא קשיא, הכא במאי עסקינן · תיובתא · תא שמע, שמע מינה · הלכתא · ההוא גברא, מעשה ב… המונח מודגש, והמשכו בגוון בהיר עד המונח הבא או סוף היחידה בדפוס. חישובי ומקורב.';
+const BLAY={src:{f:'tg',M:BSRC},ha:{f:'ha',M:BHA},mh:{f:'mh',M:BMH}};
 const amudHe2=d=>heNum(parseInt(d))+(d.slice(-1)==='a'?' ע״א':' ע״ב');
 const HSRC={t:['תנ״ך','#3f6688'],m:['משנה','#874A24'],l:['תלמוד','#6d3b57'],r:['רמב״ם','#2f7f86'],u:['טור','#c9962e'],h:['הגהות הרמ״א','#7a5a9e'],g:['לשון המחבר',null]};
 const HNOTE='תיוג חישובי ומקורב: רצף של 6+ מילים (בתנ״ך 4+) שמופיע גם במקור קודם — פסוק, משנה, בבלי, רמב״ם, טור. בירושלמי — המשנה שבראש כל הלכה ופסוקים. בשולחן ערוך הגהות הרמ״א מסומנות לפי ״הגה״ שבדפוס. שינויי נוסח קטנים ופרפרזות לא נתפסים.';
@@ -441,7 +447,7 @@ function bavLoad(T){ if(T.lines||T.loading) return; T.loading=true;
   fetch(T.B.dir+'t/'+T.en.replace(/ /g,'_')+'.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(d=>{ bavMaterialize(T,d); need=true; if(document.getElementById('q').value.trim().length>=2) search(); }).catch(()=>{ T.loading=false; }); }
 function bavMaterialize(T,d){ const lines=[]; let dd=null;
   for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs) for(const g of S.segs) for(let j=0;j<g.n;j++){
-    const idx=g.li+j; lines.push({T,C,TL,S,col:g,y:g.y0+j*LH,t:d.lines[idx]||'',last:g.last&&j===g.n-1,tg:d.tg?d.tg[idx]:null,am:null,idx}); }
+    const idx=g.li+j; lines.push({T,C,TL,S,col:g,y:g.y0+j*LH,t:d.lines[idx]||'',last:g.last&&j===g.n-1,tg:d.tg?d.tg[idx]:null,ha:d.ha?d.ha[idx]:null,mh:d.mh?d.mh[idx]:null,am:null,idx}); }
   (d.am||[]).forEach(([li,wi,a])=>{ const L=lines[li]; if(L) (L.am=L.am||[]).push({wi,d:a}); });
   T.amudim=[]; lines.forEach(L=>{ L.plain=plainHe(L.t); if(L.am){ L.am.forEach(a=>T.amudim.push({d:a.d,L})); dd=L.am[0].wi===0?L.am[L.am.length-1].d:dd; L.d0=dd; dd=L.am[L.am.length-1].d; } else L.d0=dd; L.d=dd; });
   T.lines=lines; }
@@ -452,17 +458,21 @@ function lgeo(L){ if(L.xs) return; mwid(' ');
   const ws=L.t.split(' '), wd=ws.map(mwid), sum=wd.reduce((a,b)=>a+b,0)+MWSP*(ws.length-1);
   const jx=!L.last&&ws.length>1?Math.max(-MWSP*.4,(L.C.cw-sum)/(ws.length-1)):0;
   L.jx=jx; L.xs=[]; let x=0; ws.forEach((w,i)=>{ L.xs.push(x); x+=wd[i]+MWSP+jx; }); L.w=jx?L.C.cw:sum; L.wd=wd;
-  if(L.tg){ const tags=[]; L.tg.replace(/([a-z])(\d+)/g,(_,g,n)=>{ for(let i=0;i<+n;i++) tags.push(g); });
-    L.runs=[]; ws.forEach((w,i)=>{ const g=tags[i]||'g', x0=L.xs[i], x1=x0+wd[i], r=L.runs[L.runs.length-1]; if(r&&r.g===g) r.x1=x1; else L.runs.push({g,x0,x1}); }); }
+  L.R={}; if(L.tg) L.runs=lruns(L,'tg','g');
   if(L.am) L.am.forEach(a=>a.x=L.xs[a.wi]||0); }
+/* רצפי השכבה f בשורה (tg / ha / mh): [{g, x0, x1, hd}] — hd = אות גדולה (המונח עצמו) */
+function lruns(L,f,dflt){ if(L.R[f]!==undefined) return L.R[f]; const s=L[f]; if(!s) return L.R[f]=null; const tags=[];
+  s.replace(/([a-zA-Z])(\d+)/g,(_,g,n)=>{ for(let i=0;i<+n;i++) tags.push(g); }); const out=[];
+  L.wd.forEach((w,i)=>{ const t=tags[i]||dflt, g=t.toLowerCase(), hd=t!==g, x0=L.xs[i], x1=x0+w, r=out[out.length-1]; if(r&&r.g===g&&r.hd===hd) r.x1=x1; else out.push({g,hd,x0,x1}); });
+  return L.R[f]=out; }
 function bavVisible(o,vx0,vx1,vy0,vy1){ return !(o.x1<vx0||o.x0>vx1||o.y1<vy0||o.y0>vy1); }
 function drawBavli(vx0,vx1,vy0,vy1,greek,textOn,fade){ for(const B of TMAPS) drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade); }
 function drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade){
   if(!B||!bavVisible(B,vx0,vx1,vy0,vy1)) return;
-  const k=cam.k, src=blayer==='src';
+  const k=cam.k, src=blayer!=='none', BL=BLAY[blayer];
   for(const T of B.trs){ if(!bavVisible(T,vx0,vx1,vy0,vy1)) continue;
     /* שכבות המקורות והדפים — בכל מסכת בבבלי (משולם, 18.12.2026); הטקסט נטען כשהמסכת גדולה דיה על המסך */
-    const isB=B.kind==='bavli', lsrc=(src&&isB)||(hsrc&&!isB), SRC=isB?BSRC:HSRC;
+    const isB=B.kind==='bavli', lsrc=(src&&isB)||(hsrc&&!isB), SRC=isB?(BL?BL.M:BSRC):HSRC, fld=isB&&BL?BL.f:'tg';
     if((textOn||(((isB&&(src||bdaf))||lsrc)&&(T.x1-T.x0)*k>160))&&!T.lines) bavLoad(T);
     const useL=T.lines&&(textOn||lsrc);
     if(textOn&&useL){ ctx.font=FONT; }
@@ -473,10 +483,11 @@ function drawTM(B,vx0,vx1,vy0,vy1,greek,textOn,fade){
           const j0=Math.max(0,Math.floor((vy0-g.y0)/LH)), j1=Math.min(g.n-1,Math.ceil((vy1-g.y0)/LH));
           for(let j=j0;j<=j1;j++){ const y=g.y0+j*LH;
             if(useL){ const L=T.lines[g.li+j]; lgeo(L);
-              if(textOn){ if(lsrc&&L.runs) for(const r of L.runs){ const col=(SRC[r.g]||SRC.g)[1]; if(!col) continue; ctx.fillStyle=rgba(col,.16); ctx.fillRect(g.x1-r.x1-2,y+1,r.x1-r.x0+4,LH-2); }
+              const RS=lsrc?lruns(L,fld,'g'):null;
+              if(textOn){ if(RS) for(const r of RS){ const col=(SRC[r.g]||[])[1]; if(!col) continue; ctx.fillStyle=rgba(col,r.hd?.34:.16); ctx.fillRect(g.x1-r.x1-2,y+1,r.x1-r.x0+4,LH-2); }
                 ctx.font=FONT; ctx.fillStyle='#1E2125'; const ws=L.t.split(' '); for(let q=0;q<ws.length;q++) ctx.fillText(ws[q],g.x1-L.xs[q],y+LH/2+1); }
               const a=greek?fade:1; if(a<=0) continue;
-              if(lsrc&&L.runs){ for(const r of L.runs){ const col=(SRC[r.g]||SRC.g)[1]; ctx.fillStyle=col?rgba(col,(greek?.85:.9)*a):rgba('#3B3F45',(greek?.38:.22)*a); ctx.fillRect(g.x1-r.x1,y+LH*(greek?.33:.1),r.x1-r.x0,LH*(greek?.36:.8)); } }
+              if(RS){ for(const r of RS){ const col=(SRC[r.g]||[])[1]; ctx.fillStyle=col?rgba(col,(blayer==='mh'&&!r.hd?.42:greek?.85:.9)*a):rgba('#3B3F45',(greek?.38:.22)*a); ctx.fillRect(g.x1-r.x1,y+LH*(greek?.33:.1),r.x1-r.x0,LH*(greek?.36:.8)); } }
               else { ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(g.x1-L.w,y+LH*.33,L.w,LH*.36); }
             } else { const a=textOn?1:fade; if(a<=0) continue; const w=g.last&&j===g.n-1?S.lw:g.x1-g.x0;
               ctx.fillStyle=rgba('#3B3F45',.38*a); ctx.fillRect(g.x1-w,y+LH*.33,w,LH*.36); } } } } }
@@ -614,6 +625,8 @@ const LMENU=[
   {id:'text',he:'סימונים בתוך הטקסט',d:'צבע וסימון על המילים עצמן — נראים כשמתקרבים לקריאה',rows:[
     {k:'bsrc',he:'מקורות בבבלי',d:'תנ״ך, משנה, תוספתא, ברייתא וגמרא — כל אחד בצבעו',col:'#c9962e',on:()=>blayer==='src',tog:()=>{ blayer=blayer==='src'?'none':'src'; bavLoad(BAV.ber); },x:()=>legendOf(BSRC,BNOTE)},
     {k:'hsrc',he:'מקורות בירושלמי ובהלכה',d:'מה בלשון הירושלמי, הרמב״ם, הטור והשולחן ערוך בא מפסוק, ממשנה, מהתלמוד או מפוסק קודם; הגהות הרמ״א',col:'#6d3b57',on:()=>hsrc,tog:()=>{ hsrc=!hsrc; },x:()=>legendOf(HSRC,HNOTE)},
+    {k:'bha',he:'הלכה ואגדה',d:'בכל הבבלי: קטעי האגדה (לפי עין יעקב) מול קטעי ההלכה',col:BHA.a[1],on:()=>blayer==='ha',tog:()=>{ blayer=blayer==='ha'?'none':'ha'; },x:()=>legendOf({a:BHA.a,h:['הלכה','#b9b4aa']},HANOTE)},
+    {k:'bmh',he:'מהלך הסוגיה',d:'בכל הבבלי: שאלה, קושיה, תירוץ, תיובתא, ראיה, פסק הלכה ומעשה — לפי מונחי הגמרא',col:BMH.k[1],on:()=>blayer==='mh',tog:()=>{ blayer=blayer==='mh'?'none':'mh'; },x:()=>legendOf(BMH,MHNOTE)},
     {k:'daf',he:'דפים ועמודים',d:'בבבלי: היכן מתחיל כל דף ועמוד בדפוס וילנא',col:'#874A24',on:()=>bdaf,tog:()=>{ bdaf=!bdaf; bavLoad(BAV.ber); }}]},
   {id:'links',he:'קווים בין המקורות',d:'קו מכל מקום בתלמוד אל המקבילות, אל הפסוק ואל ההלכה. רחוק — מקובצים, קרוב — כל קישור לבדו',rows:[]}];
 function lmenuRows(){ const L=LMENU.find(g=>g.id==='links');
@@ -634,6 +647,11 @@ function tmAt(B,wx,wy){ if(!B||wx<B.x0-60||wx>B.x1+60||wy<B.y0-60||wy>B.y1+60) r
   if(TL) for(const s of TL.sugs){ const z=s.segs.find(z=>wx>=z.x0-8&&wx<=z.x1+CG*.6&&wy>=z.y0&&wy<z.y1); if(z){ S=s; g=z; break; } }
   if(g&&T.lines) L=T.lines[g.li+Math.floor((wy-g.y0)/LH)];
   return {T,C,TL,S,g,L}; }
+/* כרטיס השורה: אגדה / הלכה, והמונחים של מהלך הסוגיה שבשורה */
+function bavTags(L){ lgeo(L); const t=[], tag=(n,c)=>`<span class="tag" style="background:${rgba(c,.14)};color:${c}">${n}</span>`;
+  const ha=lruns(L,'ha','h'); if(ha) t.push(ha.some(r=>r.g==='a')?tag('אגדה · עין יעקב',BHA.a[1]):tag('הלכה','#6b665d'));
+  const mh=lruns(L,'mh','n'); if(mh) [...new Set(mh.filter(r=>r.hd).map(r=>r.g))].forEach(g=>BMH[g]&&t.push(tag(BMH[g][0],BMH[g][1])));
+  return t.length?`<div class="tags">${t.join('')}</div>`:''; }
 function openBav(h,B0){
   sel=null; need=true; hideHint(); LSEL=null;
   const HB=h&&h.T?h.T.B:(B0||BAV);
@@ -649,6 +667,7 @@ function openBav(h,B0){
    ${TL?`<div class="ref">${TL.label?esc(TL.label)+' · ':''}${esc(TL.name)}${S&&S.t&&S.t!=='המשנה'?' — סוגיה: '+esc(S.t):''}</div>`:''}
    ${L?`<div class="txt">${esc(L.t)}</div>`:''}
    ${isB&&L&&L.tg?`<div class="tags">${(lgeo(L),[...new Set(L.runs.map(r=>r.g))]).map(g=>`<span class="tag"${BSRC[g][1]?` style="background:${rgba(BSRC[g][1],.14)};color:${BSRC[g][1]}"`:''}>${BSRC[g][0]}</span>`).join('')}</div>`:''}
+   ${isB&&L?bavTags(L):''}
    ${lnkList(h)}
    <p class="note">${esc(BAV.source)}</p>
    <div class="acts">${isB?`<button class="btn" id="bsrc">${blayer==='src'?'בלי שכבת המקורות':'להראות את המקורות'}</button>`:''}${C&&TR.find(t=>t.en===T.en)?`<button class="btn" id="bmish">למשנה ${esc(T.he)} ${heNum(C.ci+1)}</button>`:''}</div>`;
@@ -1416,6 +1435,7 @@ function fromHash(){
   if(h==='meeimatai'||h==='s-meeimatai'||h==='berakhot'){ flyToBav(BAV.ber); openBav({T:BAV.ber}); return true; }
   if(h==='bavli'){ flyToBav(); openBav(null); return true; }
   { const k={shas:'shas','masoret-hashas':'shas','torah-or':'torah','ein-mishpat':'ein'}[h]; if(k){ lnkOn[k]=true; lnkLoad(k); renderBLayers(); fitBox({x0:Math.min(BAV.x0,k==='ein'?Math.min(...TMAPS.filter(b=>['rambam','tur','sa'].includes(b.key)).map(b=>b.x0)):BAV.x0),x1:k==='torah'?SUN.x1:BAV.x1,y0:Math.min(BAV.y0,SUN.y0),y1:BAV.y1},true); return true; } }
+  { const k={aggada:'ha','halakha-aggada':'ha',moves:'mh','mahalach':'mh'}[h]; if(k){ blayer=k; renderBLayers(); flyToBav(); return true; } }
   if(h==='depth'){ depthOn(true); return true; }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
   if(h==='learn'){ learnIndex(); return true; }
