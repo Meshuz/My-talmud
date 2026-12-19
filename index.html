@@ -21,7 +21,7 @@
 .wrap{max-width:1180px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
 .mast{border-bottom:1px solid var(--rule)}
 .mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
-.mast nav{display:flex;gap:22px;font:600 15px var(--f-ui)}
+.mast nav{display:flex;align-items:center;gap:22px;font:600 15px var(--f-ui)}
 .mast nav a{text-decoration:none;color:var(--ink-2)}.mast nav a:hover{color:var(--accent-deep)}
 .hero{padding-block:clamp(32px,5vw,72px) clamp(28px,4vw,48px)}
 .hero h1{font-weight:300;font-size:clamp(46px,7vw,88px);line-height:1.08}
@@ -64,7 +64,7 @@ footer .cr{display:block;margin-top:10px;color:var(--ink-2);font-weight:600}
 <div class="devbar">גרסה בפיתוח — המפה עדיין משתנה, וייתכנו בה טעויות.</div>
 <header class="mast"><div class="wrap">
   <a class="brand" href="./"><img src="assets/talmud-mark.svg" alt="" width="24" height="24"><span class="wm">התלמוד שלי</span><span class="tag">מבית ציון</span></a>
-  <nav><a href="map.html">המפה</a><a href="map.html#bavli">הבבלי</a><a href="map.html#learn">הלכה ממקורה</a><a href="https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa">התנ״ך שלי</a></nav>
+  <nav><a href="map.html">המפה</a><a href="map.html#bavli">הבבלי</a><a href="map.html#learn">הלכה ממקורה</a><a href="map.html#mine">הסימניות שלי</a><a href="https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa">התנ״ך שלי</a></nav>
 </div></header>
 <main class="wrap">
   <section class="hero">
@@ -104,5 +104,7 @@ document.getElementById('mini').addEventListener('mouseleave',()=>peek.textConte
 }
 </script>
 <script src="assets/pwa.js"></script>
+<script src="assets/zion-db.js"></script>
+<script src="assets/zion-auth.js" defer data-site="my-talmud" data-sync="mytalmud.yomi mytalmud.marks" data-host=".mast nav"></script>
 </body>
 </html>
