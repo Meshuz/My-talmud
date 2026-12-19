@@ -78,7 +78,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #tourcap.on{opacity:1}#tourcap small{display:block;font:400 13px var(--f-ui);color:#6b5a45;margin-top:2px}
 #lcard{right:14px;bottom:74px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 110px);overflow:auto;padding:4px 16px 16px;display:none}
 #lcard.on{display:block}
-#lcard .lhead{display:flex;align-items:center;justify-content:space-between}
+#lcard .lhead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-4px;z-index:2;margin:-4px -16px 0;padding:4px 16px 6px;background:rgb(250,250,248);border-bottom:1px solid var(--rule)}   /* הכותרת והסגירה נשארות למעלה גם כשגוללים (משולם, 19.12.2026) */
 #lcard h3{font:500 18px var(--f-disp);margin:8px 0 0}
 #lcard h4{font:600 13px var(--f-ui);color:var(--gloss);margin:0 0 7px}
 .lsec{padding:8px 0 4px}.lsec+.lsec{border-top:1px solid var(--rule);margin-top:6px}
