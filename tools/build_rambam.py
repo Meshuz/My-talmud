@@ -12,7 +12,7 @@ R=[r for r in json.load(open(ORD)) if r[1]]; R.sort(key=lambda r:r[1])
 secs=[]
 for f,order,cats in R:
   book=cats[-1]
-  if not secs or secs[-1]['he']!=book: secs.append({'he':book,'trs':[]})
+  if not secs or secs[-1]['he']!=book.removeprefix('ספר '): secs.append({'he':book.removeprefix('ספר '),'trs':[]})   # בכותרת: ״אהבה״, לא ״ספר אהבה״ (משולם 19.12.2026)
   d=json.load(open(f if os.path.isabs(f) else os.path.join(SRC,os.path.basename(f)))); assert d['license']=='CC-BY-SA',f
   en=f.split('__')[1][:-5].replace('Mishneh Torah, ','').replace(',','').replace(' ','_')
   he=d['heTitle'].replace('משנה תורה, ','')
