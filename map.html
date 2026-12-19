@@ -1003,32 +1003,45 @@ function overviewLabels(){ const a=OVA; if(a<=.01) return;
 /* ---------- ציור מפת התנ״ך ---------- */
 const SEC_COL=['#8a6d3b','#6b5a8e','#4f7a6a'], SEC_NAME=['תורה','נביאים','כתובים'];
 function drawSun(vx0,vx1,vy0,vy1,greek){
-  const S=SUN; if(S.x1<vx0||S.x0>vx1||S.y1<vy0||S.y0>vy1) return;
+  /* כמו rDraw של מפת התנ״ך שלי (משולם, 19.12.2026: ״עדיין לא זהה לפריסה שקיימת בדף מפת התנ״ך״): כל יחידה מלבן מלא בגוון הקלף,
+     ועליו הספרים — ובתורה כל פרשה — בשני גוונים לסירוגין; קו מקווקו לרוחב החטיבה בכל שורה; קווי מתאר לפי הזום; ומעל — שורות הטקסט בדיו */
+  const S=SUN, k=cam.k; if(S.x1<vx0||S.x0>vx1||S.y1<vy0||S.y0>vy1) return;
+  const N=SUN_NEUTRAL, ramp=(v,a,b)=>{ const t=Math.max(0,Math.min(1,(v-a)/(b-a))); return t*t*(3-2*t); };
+  const {aBooks,aPanel}=sunAlphas();
+  ctx.save();
+  for(const u of S.units){ const sec=S.secs[u.sec], y0=S.y0+u.y0, y1=S.y0+u.y1; if(y1<vy0||y0>vy1||sec.x1<vx0||sec.x0>vx1) continue;
+    if(aBooks>.02){ ctx.globalAlpha=aBooks*.5; ctx.strokeStyle=N.dash; ctx.setLineDash([7/k,5/k]); ctx.lineWidth=1/k; ctx.strokeRect(sec.x0,y0,sec.x1-sec.x0,y1-y0); ctx.setLineDash([]); }
+    ctx.globalAlpha=1; ctx.fillStyle=N.unitFill; ctx.fillRect(u.x0,y0,u.x1-u.x0,y1-y0);
+    if(aBooks>.02){ ctx.globalAlpha=aBooks; ctx.strokeStyle=N.unitStroke; ctx.lineWidth=1.4/k; ctx.strokeRect(u.x0,y0,u.x1-u.x0,y1-y0); }
+    if(aPanel>.02) for(const b of u.books) b.panels.forEach((p,pi)=>{ ctx.globalAlpha=aPanel; ctx.fillStyle=pi%2?N.panelFillA:N.panelFillB; ctx.fillRect(p.x0,S.y0+p.y0,p.x1-p.x0,p.y1-p.y0);
+      ctx.strokeStyle=N.panelStroke; ctx.lineWidth=.9/k; ctx.strokeRect(p.x0,S.y0+p.y0,p.x1-p.x0,p.y1-p.y0); }); }
+  ctx.globalAlpha=1;
+  /* שורות הטקסט: רחוק — מרקם דק; קרוב — כל שורה ברוחבה, וכותרות הספרים והפרקים בחום */
+  const thin=k*LH<1.2;
   for(const p of S.panels){ if(p.x1<vx0||p.x0>vx1||S.y0+p.y1<vy0||S.y0+p.y0>vy1) continue;
     for(const c of p.cols){ if(c.x1<vx0||c.x0>vx1) continue;
-      if(!greek){ ctx.fillStyle='rgba(59,63,69,.22)'; ctx.fillRect(c.x0,S.y0+c.y0,c.x1-c.x0,c.y-c.y0); continue; }
+      if(thin){ ctx.fillStyle='rgba(70,52,38,.13)'; ctx.fillRect(c.x0,S.y0+c.y0,c.x1-c.x0,c.y-c.y0); continue; }
       for(const r of c.bars){ const y=S.y0+r.y; if(y>vy1||y+LH<vy0) continue;
-        ctx.fillStyle=r.k?'rgba(135,74,36,.55)':'rgba(59,63,69,.32)'; ctx.fillRect(c.x1-r.w,y+LH*.33,r.w,LH*(r.k===2?.5:.36)); } } }
+        ctx.fillStyle=r.k?'rgba(135,74,36,.6)':'rgba(70,52,38,.34)'; ctx.fillRect(c.x1-r.w,y+LH*.33,r.w,LH*(r.k===2?.5:.34)); } } }
+  ctx.restore();
 }
+/* שלבי הזום כמו ב-rDraw של מפת התנ״ך שלי: יחס הזום לזום שבו כל התנ״ך נכנס במסך */
+function sunAlphas(){ const S=SUN, sst=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+  const f=Math.min(W/((S.x1-S.x0)*1.04),H/((S.y1-S.y0)*1.08)), r=cam.k/f, aWords=sst(7,13,r);
+  return {aBooks:sst(1.1,1.6,r),aPanel:sst(2.2,4.5,r)*(1-.5*aWords),aWords}; }
+const SUN_NEUTRAL={unitFill:'hsl(38 20% 85%)',unitStroke:'hsla(28,16%,28%,.42)',dash:'hsla(28,16%,28%,.32)',panelFillA:'hsl(40 28% 93.5%)',panelFillB:'hsl(38 24% 90.5%)',panelStroke:'hsla(28,14%,40%,.38)'};
 function sunLabels(){
   const S=SUN, k=cam.k; ctx.textAlign='center'; ctx.textBaseline='middle';
   const X0=sx(S.x0), X1=sx(S.x1); if(X1<-40||X0>W+40) return;
-  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
-  /* כמו במפת התנ״ך: רחוק — החלקים; קרוב יותר — הספרים; עוד יותר — הפרשות (בתורה) */
-  const uh=(S.units[0].y1-S.units[0].y0)*k, aSec=1-ramp(uh,60,110), aBk=ramp(uh,60,110)*(1-ramp(uh,330,520)), aBkN=ramp(uh,60,110)*(1-ramp(k*LH,5,8)), aPar=ramp(uh,300,480)*(1-ramp(k*LH,6,9));
-  if(aSec>.01){ ctx.globalAlpha=aSec; for(const s_ of S.secs){ const w=(s_.x1-s_.x0)*k, X=sx((s_.x0+s_.x1)/2), Y=Math.min(Math.max(sy(S.y0+(s_.y0+s_.y1)/2),40),H-40); if(X<-w||X>W+w) continue;
-    ctx.font='600 '+secFS()+'px "Noto Serif Hebrew",serif'; halo(s_.he,X,Y,'#1E2125',true); } ctx.globalAlpha=1; }
-  if(aBkN>.01){
-    for(const u of S.units){ const ys=S.y0+u.y0, ye=S.y0+u.y1; if(sx(u.x1)<0||sx(u.x0)>W||sy(ye)<0||sy(ys)>H) continue;
-      /* יחידה של כמה ספרים (תרי עשר, משלי ואיוב…) — כל ספר בשמו; ספר אחד — שמו */
-      for(const b of u.books){ const w=(b.x1-b.x0)*k, h=(b.y1-b.y0)*k; if(w<24||h<12) continue; const a=b.panels.some(p=>p.he)?aBk:aBkN; if(a<=.01) continue; ctx.globalAlpha=a;
-        const fs=Math.max(11,Math.min(34,w/5,h*.5)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
-        halo(b.he,sx((b.x0+b.x1)/2),Math.min(Math.max(sy(S.y0+(b.y0+b.y1)/2),30),H-30),'#1E2125',true); } }
-    ctx.globalAlpha=1; }
-  if(aPar>.01){ ctx.globalAlpha=aPar;
-    for(const p of S.panels){ if(!p.he) continue; const w=(p.x1-p.x0)*k, h=(p.y1-p.y0)*k; if(w<26) continue; const X=sx((p.x0+p.x1)/2), Y=sy(S.y0+(p.y0+p.y1)/2); if(X<-w||X>W+w||sy(S.y0+p.y1)<0||sy(S.y0+p.y0)>H) continue;
-      const fs=Math.max(10,Math.min(22,w/5)); ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif'; halo(p.he,X,Math.min(Math.max(Y,30),H-30),'#1E2125',true); }
-    ctx.globalAlpha=1; }
+  /* בדיוק כמו התוויות של מפת התנ״ך שלי: רחוק — החלקים; כשמתקרבים (פי 1.1–1.6 מהזום שבו כל התנ״ך על המסך) — שמות היחידות
+     (בראשית, שמואל, תרי עשר…); ועוד (פי 2.2–4.5) — הספרים, ובתורה הפרשות, ושם היחידה נעלם */
+  const A=sunAlphas(), aBooks=A.aBooks, aPanel=A.aPanel;
+  const put=(x0,x1,y0,y1,text,fs,alpha,weight)=>{ if(alpha<=.03) return; const sw=(x1-x0)*k; if(sw<Math.max(30,fs*1.6)) return;
+    const X=sx((x0+x1)/2), Y=sy(S.y0+(y0+y1)/2); if(X<-200||X>W+200||Y<-80||Y>H+80) return;
+    ctx.globalAlpha=alpha; ctx.font=weight+' '+fs+'px "Noto Serif Hebrew",serif'; halo(text,X,Y,'#2f2a25',true); ctx.globalAlpha=1; };
+  if(aPanel>.15) for(const u of S.units) for(const b of u.books){ if(b.panels.some(p=>p.he)) b.panels.forEach(p=>put(p.x0,p.x1,p.y0,p.y1,p.he,13,aPanel,600)); else put(b.x0,b.x1,b.y0,b.y1,b.he,13,aPanel,600); }
+  if(aBooks>.15) for(const u of S.units) put(u.x0,u.x1,u.y0,u.y1,u.he,16,aBooks*(1-aPanel),700);
+  for(const s_ of S.secs){ ctx.font='600 '+secFS()+'px "Noto Serif Hebrew",serif'; put(s_.x0,s_.x1,s_.y0,s_.y1,s_.he,secFS(),1-aBooks,600); }
   /* כותרת השמש כשרואים אותה מרחוק */
   const w=(S.x1-S.x0)*k;
   if(w<W*1.2){ const X=(X0+X1)/2, Y=sy(S.y1)+26; if(Y<H+30){ ctx.font='500 '+Math.max(15,Math.min(26,w/14))+'px "Noto Serif Hebrew",serif'; if(DEPTH){ LPRI=1; halo('מפת התנ״ך שלי',X,Y,'#1E2125'); LPRI=0; }
@@ -1459,6 +1472,7 @@ function fromHash(){
   if(h==='meeimatai'||h==='s-meeimatai'||h==='berakhot'){ flyToBav(BAV.ber); openBav({T:BAV.ber}); return true; }
   if(h==='bavli'){ flyToBav(); openBav(null); return true; }
   { const k={shas:'shas','masoret-hashas':'shas','torah-or':'torah','ein-mishpat':'ein'}[h]; if(k){ lnkOn[k]=true; lnkLoad(k); renderBLayers(); fitBox({x0:Math.min(BAV.x0,k==='ein'?Math.min(...TMAPS.filter(b=>['rambam','tur','sa'].includes(b.key)).map(b=>b.x0)):BAV.x0),x1:k==='torah'?SUN.x1:BAV.x1,y0:Math.min(BAV.y0,SUN.y0),y1:BAV.y1},true); return true; } }
+  if(h==='tanakh'||h==='sun'){ fitBox({x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1},true); return true; }
   { const k={aggada:'ha','halakha-aggada':'ha',moves:'mh','mahalach':'mh'}[h]; if(k){ blayer=k; renderBLayers(); flyToBav(); return true; } }
   if(h==='depth'){ depthOn(true); return true; }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
