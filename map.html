@@ -1017,8 +1017,11 @@ function overviewLabels(){ const a=OVA; if(a<=.01) return;
   ms.forEach((m,i)=>{ const X=sx((m.x0+m.x1)/2), Y0=sy(m.y0), Y1=sy(m.y1); if(X<-80||X>W+80) return;
     const prev=ms[i-1], next=ms[i+1], w=ctx.measureText(OVNAME[m.id]).width;
     const near=o=>o&&o.y0<m.y1&&o.y1>m.y0&&Math.abs(sx((o.x0+o.x1)/2)-X)<w/2+ctx.measureText(OVNAME[o.id]).width/2+8;   /* מפות זו מעל זו — לא צפופות */
+    const nm=OVNAME[m.id], sw=sx(m.x1)-sx(m.x0);
+    /* שם רחב מהמפה (״תלמוד ירושלמי״ בטלפון) — בשתי שורות על המפה, כדי שלא ייפול בגלל השכנים */
+    if(nm.includes(' ')&&w>sw*1.05&&Y1-Y0>=fs*2.6){ const i0=nm.indexOf(' '), Yc=Math.min((Y0+Y1)/2,Y1-fs*1.15-12,H-140); halo(nm.slice(0,i0),X,Yc-fs*.55,'#1E2125',true); halo(nm.slice(i0+1),X,Yc+fs*.55,'#1E2125',true); return; }
     const st=(near(prev)||near(next))?(i%2?-1:1)*fs*.8:0;
-    halo(OVNAME[m.id],X,Math.min((Y0+Y1)/2+st,Y1-fs*.6-12,H-140),'#1E2125',true); });   /* לא על סרגל הזמנים */
+    halo(nm,X,Math.min((Y0+Y1)/2+st,Y1-fs*.6-12,H-140),'#1E2125',true); });   /* לא על סרגל הזמנים */
   /* כותרת־על מעל כל המפות (משולם, 19.12.2026): ״מפת המקורות — התורה כולה, פרוסה לפניך״ */
   { const x0=sx(Math.min(...ms.map(m=>m.x0))), x1=sx(Math.max(...ms.map(m=>m.x1))), top=Math.min(...ms.map(m=>sy(m.y0)));
     const X=Math.min(Math.max((Math.max(x0,0)+Math.min(x1,W))/2,140),W-140), f1=Math.round(fs*1.9), Y=Math.max(top-fs*3.2,W<700?120:110);
@@ -1679,7 +1682,8 @@ addEventListener('hashchange',fromHash);
 function boot(){
   layout();
   DMAX=Math.max(...TR.filter(t=>BAVLI[t.en]).map(dens));
-  resize(); fit(); renderLayers(); renderBLayers(); renderSugList(); renderNav(); renderDbar();
+  resize(); fitBox(WB.all,false); if(W<700){ cam.x=WB.all.x1-W/2/cam.k+16/cam.k; }   /* פותחים בזום הרחוק (משולם, 19.12.2026: ״שהמפה תיפתח במצב הזה … בדיפולט״); בטלפון — מימין, מהתנ״ך */
+  renderLayers(); renderBLayers(); renderSugList(); renderNav(); renderDbar();
   setTimeout(()=>{ bavLoad(BAV.ber); TMAPS.forEach((B,i)=>{ if(B.key) setTimeout(()=>bavLoad(B.trs[0]),800*i); }); },1500);   /* ברכות — לחיפוש ולשכבות */
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
