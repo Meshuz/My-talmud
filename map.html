@@ -218,11 +218,18 @@ async function getJSON(url,approx,onp){
   const buf=new Uint8Array(got); let o=0; for(const p of parts){buf.set(p,o);o+=p.length;}
   return JSON.parse(new TextDecoder().decode(buf));
 }
+/* כל מפות הטקסט שמחוץ לבבלי (layout.json לכל אחת), וסדרן על ציר הזמן מימין לשמאל */
+const XKEYS=['yer','shm','rambam','tur','sa','tos','mhl','rbh','agd','zhr'];
+const TORDER=['tos','mhl','yer','bavli','rbh','agd','shm','rambam','zhr','tur','sa'];
+/* מפות שעומדות זו מעל זו, ולא רק לאורך ציר הזמן (משולם, 19.12.2026: ״המשנה והתוספתא יכולות להיות ממוקמות אחת מעל השנייה … לא להסתיר אחת את השנייה״):
+   המפה עומדת מעל מפת הבסיס, ממורכזת אליה, ברווח VGAP. הסדר חשוב: מדרשי ההלכה מעל התוספתא שמעל המשנה. */
+const MIDK=['tos','mhl','rbh','agd','zhr'];
+const STACK=[['tos','mishna'],['mhl','tos'],['agd','rbh']], VGAP=2600;
 const bar=document.querySelector('#bar i'), lmsg=document.getElementById('lmsg');
 Promise.all([
   getJSON('data/mishna.json',3091421,(g,a)=>{bar.style.width=Math.min(100,g/a*100)+'%'; lmsg.textContent='טוען את ששת הסדרים… '+(g/1048576).toFixed(1)+' מ״ב';}),
   getJSON('data/bavli/layout.json'),
-  Promise.all(['yer','shm','rambam','tur','sa'].map(k=>fetch('data/'+k+'/layout.json').then(r=>r.ok?r.json():null).catch(()=>null))),
+  Promise.all(XKEYS.map(k=>fetch('data/'+k+'/layout.json').then(r=>r.ok?r.json():null).catch(()=>null))),
   getJSON('data/tanakh.json'),
   getJSON('data/tanakh_layout.json'),
   fetch('data/chapters.json').then(r=>r.ok?r.json():null).catch(()=>null),
@@ -370,6 +377,11 @@ const WORKS={sun:{he:'התנ״ך',y0:2448,y1:3448,note:'ממתן תורה עד �
   yer:{he:'התלמוד הירושלמי',y0:3980,y1:4120,note:'מרבי יוחנן עד חתימתו בארץ ישראל'},
   bavli:{he:'התלמוד הבבלי',y0:3980,y1:4260,note:'מרב ושמואל עד רבינא ורב אשי'},
   shm:{he:'ספר המצוות לרמב״ם',y0:4925,y1:4928,note:'נכתב בערבית, לפני משנה תורה'},
+  tos:{he:'התוספתא',y0:3950,y1:3990,note:'רבי חייא ורבי אושעיא, סוף ימי התנאים'},
+  mhl:{he:'מדרשי ההלכה',y0:3880,y1:3990,note:'מבית מדרשם של רבי ישמעאל ורבי עקיבא'},
+  rbh:{he:'מדרש רבה',y0:4160,y1:4900,note:'בראשית רבה מימי האמוראים; המאוחרים — מימי הגאונים ואחריהם'},
+  agd:{he:'מדרשי האגדה',y0:4200,y1:4900,note:'מפסיקתא דרב כהנא ותנחומא ועד פרקי דרבי אליעזר'},
+  zhr:{he:'ספר הזוהר',y0:5040,y1:5060,note:'מיוחס לרבי שמעון בר יוחאי; התגלה ונפוץ בספרד בסוף המאה ה־13'},
   rambam:{he:'משנה תורה לרמב״ם',y0:4928,y1:4940,note:'נכתב בשנים ד׳תתקכ״ח–ד׳תתק״מ'},
   tur:{he:'ארבעה טורים',y0:5070,y1:5100,note:'רבי יעקב בן הרא״ש'},
   sa:{he:'שולחן ערוך',y0:5315,y1:5338,note:'רבי יוסף קארו; הגהות הרמ״א'}};
@@ -377,11 +389,12 @@ let TLINE=[];   /* נקודות עיגון: [שנה, x] */
 function layoutBavli(){
   const L=BV_DATA; BAV=layoutTM(L,0,WH-L.H,'data/bavli/'); BAV.key='bavli'; TMAPS=[BAV];
   /* הירושלמי לפני הבבלי (סדר הדורות, מימין לשמאל); אחריהם ספר המצוות לרמב״ם (מפה נפרדת, לצד משנה תורה), משנה תורה, הטור והשולחן ערוך */
-  ['yer','shm','rambam','tur','sa'].forEach((k,i)=>{ const R=RM_DATA&&RM_DATA[i]; if(!R) return; const B=layoutTM(R,0,WH-R.H,'data/'+k+'/'); B.key=k; if(k==='yer') TMAPS.unshift(B); else TMAPS.push(B); });
+  XKEYS.forEach((k,i)=>{ const R=RM_DATA&&RM_DATA[i]; if(!R) return; const B=layoutTM(R,0,WH-R.H,'data/'+k+'/'); B.key=k; if(MIDK.includes(k)) B.mCh=B.mTile*.3; TMAPS.push(B); });   /* פרק אחד בלי שם בכל לבנה: שם הלבנה נשאר עד שמופיעים שמות האזורים */
+  TMAPS.sort((a,b)=>TORDER.indexOf(a.key)-TORDER.indexOf(b.key));
   RMB=TMAPS.find(B=>B.key==='rambam')||null;
 }
-function shiftTM(B,dx){ const mv=o=>{ o.x0+=dx; o.x1+=dx; };
-  mv(B); B.secs.forEach(mv); B.trs.forEach(T=>{ mv(T); T.parts.forEach(mv); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); TL.poly=undefined; tmTileGeo(TL); }); }); }); }
+function shiftTM(B,dx,dy=0){ const mv=o=>{ o.x0+=dx; o.x1+=dx; if(dy&&o.y0!=null){ o.y0+=dy; o.y1+=dy; } };
+  mv(B); B.secs.forEach(o=>{ o.x0+=dx; o.x1+=dx; }); B.trs.forEach(T=>{ mv(T); T.parts.forEach(mv); T.chs.forEach(C=>{ mv(C); C.tiles.forEach(TL=>{ mv(TL); TL.sugs.forEach(S=>{ S.poly=null; S.segs.forEach(mv); }); TL.poly=undefined; tmTileGeo(TL); }); }); }); }
 function layoutTime(){
   const gapOf=(a,b)=>Math.round(Math.min(14000,Math.max(3000,2200+(b-a)*14)));
   /* התנ״ך — מימין למשנה, על קו הבסיס */
@@ -389,8 +402,11 @@ function layoutTime(){
   shiftSun(S,dx); S.x0+=dx; S.x1+=dx; S.y1=WH; S.y0=WH-h;
   TLINE=[[WORKS.sun.y0,S.x1],[WORKS.sun.y1,S.x0],[WORKS.mishna.y0,WW],[WORKS.mishna.y1,0]];
   let x=0, prev=WORKS.mishna;
-  for(const B of TMAPS){ const w=WORKS[B.key]; if(!w) continue; const x1=x-gapOf(prev.y1,w.y0); shiftTM(B,x1-B.x1); B.work=w;
+  for(const B of TMAPS){ const w=WORKS[B.key]; if(!w) continue; if(STACK.some(([k])=>k===B.key)){ B.work=w; B.stack=true; continue; } const x1=x-gapOf(prev.y1,w.y0); shiftTM(B,x1-B.x1); B.work=w;
     const ly=TLINE[TLINE.length-1][0]; TLINE.push([Math.max(w.y0,ly),B.x1],[Math.max(w.y1,ly+1),B.x0]); x=B.x0; prev=w; }   /* תקופות חופפות (הירושלמי והבבלי): הסרגל ממשיך מסוף הקודמת */
+  /* המפות שמעל: ממורכזות מעל מפת הבסיס */
+  for(const [k,b] of STACK){ const B=TMAPS.find(t=>t.key===k), base=b==='mishna'?{x0:0,x1:WW,y0:0}:TMAPS.find(t=>t.key===b); if(!B||!base) continue;
+    shiftTM(B,(base.x0+base.x1)/2-(B.x0+B.x1)/2,base.y0-VGAP-B.y1); }
 }
 function yearX(y){ const T=TLINE; if(y<=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(y<=T[i][0]){ const [a,xa]=T[i-1],[b,xb]=T[i]; return b===a?xb:xa+(xb-xa)*(y-a)/(b-a); } return T[T.length-1][1]-(y-T[T.length-1][0])*14; }
 function xYear(x){ const T=TLINE; for(let i=1;i<T.length;i++){ const [a,xa]=T[i-1],[b,xb]=T[i]; if(x<=xa&&x>=xb) return xa===xb?a:a+(b-a)*(xa-x)/(xa-xb); } return x>T[0][1]?T[0][0]:T[T.length-1][0]+(T[T.length-1][1]-x)/14; }
@@ -413,7 +429,7 @@ function drawRuler(){
     ctx.font='600 12px Assistant,sans-serif'; const lab=e.he+' · '+hebYear(e.y0)+'–'+hebYear(e.y1);
     if(w>ctx.measureText(lab).width+12) halo(lab,cx,Y+hB+10,e.c,true); else if(w>ctx.measureText(e.he).width+8) halo(e.he,cx,Y+hB+10,e.c,true); }
   /* היצירות שעל המפה: סוגריים מעל פס התקופות */
-  const works=[['sun',SUN],['mishna',{x0:0,x1:WW}],...TMAPS.filter(B=>B.work).map(B=>[B.key,B])];
+  const works=[['sun',SUN],['mishna',{x0:0,x1:WW}],...TMAPS.filter(B=>B.work&&!B.stack).map(B=>[B.key,B])];
   for(const [key,o] of works){ const w=WORKS[key], X0=sx(o.x0), X1=sx(o.x1); if(X1<0||X0>W) continue;
     ctx.strokeStyle='rgba(30,33,37,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X0,Y-1); ctx.lineTo(X0,Y-5); ctx.lineTo(X1,Y-5); ctx.lineTo(X1,Y-1); ctx.stroke();
     const cx=(Math.max(X0,0)+Math.min(X1,W))/2, ww=Math.min(X1,W)-Math.max(X0,0);
@@ -900,8 +916,8 @@ function drawScene(only){
 /* ---------- ציר העומק: המפות כגיליונות זה מאחורי זה. מלפנים — המאוחר (השולחן ערוך), ובעומק — המקור (התנ״ך). ---------- */
 let DEPTH=false, ZF=0, DMAPS=[], zAnim=null;
 function depthSetup(){
-  const pick={sa:TMAPS.find(b=>b.key==='sa'),tur:TMAPS.find(b=>b.key==='tur'),rambam:RMB,shm:TMAPS.find(b=>b.key==='shm'),bavli:BAV,yer:TMAPS.find(b=>b.key==='yer'),mishna:{x0:0,x1:WW,y0:0,y1:WH},sun:SUN};
-  DMAPS=['sa','tur','rambam','shm','bavli','yer','mishna','sun'].filter(id=>pick[id]).map((id,z)=>{ const o=pick[id]; return {id,z,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,ox:(o.x0+o.x1)/2-WW/2,w:WORKS[id]}; });
+  const pick={mishna:{x0:0,x1:WW,y0:0,y1:WH},sun:SUN}; for(const B of TMAPS) pick[B.key]=B;
+  DMAPS=['sa','tur','zhr','rambam','shm','agd','rbh','bavli','yer','mhl','tos','mishna','sun'].filter(id=>pick[id]).map((id,z)=>{ const o=pick[id]; return {id,z,x0:o.x0,x1:o.x1,y0:o.y0,y1:o.y1,ox:(o.x0+o.x1)/2-WW/2,w:WORKS[id]}; });
 }
 const DSC=.55, DUP=.085;   /* כמה קטן גיליון בכל צעד לעומק, וכמה הוא עולה במסך */
 function vcam(m){ const d=m.z-ZF, f=1/(1+DSC*d), k=cam.k*f;
@@ -956,7 +972,7 @@ function amudLong(d){ return heNum(parseInt(d)).replace('׳','')+' ע״'+(d.slic
    כל מפה — צורת החטיבות שלה בלבד, בגוון אחיד, ומעליה שם הספר; בלי תוכן ובלי תוויות פנימיות. מתחלף בהדרגה עם המבט הרגיל (OVA). */
 /* שמות החטיבות — גודל אחד בכל המפות (משולם, 19.12.2026: ״גודל הפונט של כותרות החטיבות צריך להיות אחיד״) */
 const secFS=()=>Math.round(Math.max(W<700?14:17,Math.min(30,MINSW*cam.k/2.6)));
-const OVNAME={sun:'תנ״ך',mishna:'משנה',yer:'תלמוד ירושלמי',bavli:'תלמוד בבלי',shm:'ספר המצוות',rambam:'משנה תורה',tur:'טור',sa:'שולחן ערוך'};
+const OVNAME={sun:'תנ״ך',mishna:'משנה',yer:'תלמוד ירושלמי',bavli:'תלמוד בבלי',shm:'ספר המצוות',rambam:'משנה תורה',tur:'טור',sa:'שולחן ערוך',tos:'תוספתא',mhl:'מדרשי הלכה',rbh:'מדרש רבה',agd:'מדרשי אגדה',zhr:'זוהר'};
 function ovMaps(){ const L=[];
   if(SUN) L.push({id:'sun',x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1,bl:SUN.secs.map(s=>[s.x0,SUN.y0+s.y0,s.x1,SUN.y0+s.y1])});
   { const bl=[]; for(let s=0;s<6;s++){ const cs=COLS.filter(c=>c.s===s); if(!cs.length) continue; const ts=TR.filter(t=>t.s===s);
@@ -975,7 +991,7 @@ function overviewLabels(){ const a=OVA; if(a<=.01) return;
   ctx.textBaseline='middle';
   ms.forEach((m,i)=>{ const X=sx((m.x0+m.x1)/2), Y0=sy(m.y0), Y1=sy(m.y1); if(X<-80||X>W+80) return;
     const prev=ms[i-1], next=ms[i+1], w=ctx.measureText(OVNAME[m.id]).width;
-    const near=o=>o&&Math.abs(sx((o.x0+o.x1)/2)-X)<w/2+ctx.measureText(OVNAME[o.id]).width/2+8;
+    const near=o=>o&&o.y0<m.y1&&o.y1>m.y0&&Math.abs(sx((o.x0+o.x1)/2)-X)<w/2+ctx.measureText(OVNAME[o.id]).width/2+8;   /* מפות זו מעל זו — לא צפופות */
     const st=(near(prev)||near(next))?(i%2?-1:1)*fs*.8:0;
     halo(OVNAME[m.id],X,Math.min((Y0+Y1)/2+st,Y1-fs*.6-12,H-140),'#1E2125',true); });   /* לא על סרגל הזמנים */
   /* כותרת־על מעל כל המפות (משולם, 19.12.2026): ״מפת המקורות — התורה כולה, פרוסה לפניך״ */
@@ -1448,7 +1464,7 @@ function fromHash(){
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
   if(h==='learn'){ learnIndex(); return true; }
   if(/^learn-[a-z-]+$/.test(h)){ learnOpen(h.slice(6)); return true; }
-  { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam','mishneh-torah':'rambam',shm:'shm','sefer-hamitzvot':'shm',tur:'tur',sa:'sa','shulchan-aruch':'sa',yer:'yer',yerushalmi:'yer'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
+  { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam','mishneh-torah':'rambam',shm:'shm','sefer-hamitzvot':'shm',tur:'tur',sa:'sa','shulchan-aruch':'sa',yer:'yer',yerushalmi:'yer',tos:'tos',tosefta:'tos',mhl:'mhl','midrash-halakha':'mhl',rbh:'rbh',rabbah:'rbh','midrash-rabbah':'rbh',agd:'agd',aggadah:'agd',zhr:'zhr',zohar:'zhr'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
   const bm=h.match(/^b-([a-z-]+)$/); const bt=bm&&BAV.trs.find(t=>slug(t.en)===bm[1]); if(bt){ flyToBav(bt); openBav({T:bt}); return true; }
   const m=h.match(/^m-([a-z-]+?)-(\d+)-(\d+)$/); if(!m) return false;
   const t=TR.find(t=>slug(t.en)===m[1]); const mm=t&&t.ch[+m[2]-1]&&t.ch[+m[2]-1][+m[3]-1]; if(!mm) return false;
