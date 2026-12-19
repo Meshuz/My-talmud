@@ -404,7 +404,7 @@ function drawRuler(){
 }
 function layoutTM(L,ox,oy,dir){
   const B={kind:L.kind||'bavli',title:L.title||'התלמוד הבבלי',chHead:L.chHead||'',strip:L.strip||'',short:L.short||'',hit:L.hit||'ch',cardBy:L.card||'label',desc:L.desc||'',dir,tiles:L.lay==='tiles',x0:ox,x1:ox+L.W,y0:oy,y1:oy+L.H,secs:L.secs.map(s=>({he:s.he,x0:s.x0+ox,x1:s.x1+ox})),trs:[],source:L.source};
-  L.trs.forEach((t,ti)=>{ const T={B,en:t.en,he:t.he,ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
+  L.trs.forEach((t,ti)=>{ const T={B,en:t.en,he:t.he,sd:t.sd||'',ti,x0:t.x0+ox,x1:t.x1+ox,y0:t.y0+oy,y1:t.y1+oy,chs:[],lines:null,loading:false};
     /* מסכת ארוכה ממשיכה בשורה הבאה: כל חלק — מלבן משלו */
     T.parts=t.parts?t.parts.map(p=>({x0:p[0]+ox,x1:p[1]+ox,y0:p[2]+oy,y1:p[3]+oy})):[{x0:T.x0,x1:T.x1,y0:T.y0,y1:T.y1}];
     let li=0;
@@ -530,6 +530,9 @@ function tmLabels(B){
     B.secs.forEach((s,si)=>{ const a=s.solo?Math.max(aSec,aTr):aSec; if(a<=0.01) return; ctx.globalAlpha=a; const w=(s.x1-s.x0)*k, X=sx((s.x0+s.x1)/2), Y=Math.min(Math.max(sy((B.y0+B.y1)/2),40),H-40); if(X<-w||X>W+w) return;
       ctx.font='600 '+fsS+'px "Noto Serif Hebrew",serif';
       /* חטיבה צרה מהשם: השמות לסירוגין בשתי שורות, כדי שכל השמות ייראו (משולם 14:35: ״לראות את שמות כל 14 הספרים״) */
+      /* חטיבה של שני סדרים (זרעים · מועד, קדשים · טהרות): כל שם מעל המסכתות שלו (משולם, 19.12.2026: ״זרעים מעל מסכת ברכות, טהרות מעל מסכת נידה״) */
+      const nm=s.he.split(' · '), gs=[]; if(nm.length>1) for(const T of B.trs){ if(T.x0<s.x0-1||T.x1>s.x1+1) continue; const g=gs[gs.length-1]; if(g&&g.sd===T.sd){ g.y0=Math.min(g.y0,T.y0); g.y1=Math.max(g.y1,T.y1); } else gs.push({sd:T.sd,y0:T.y0,y1:T.y1}); }
+      if(nm.length>1&&gs.length===nm.length){ gs.sort((p,q)=>p.y0-q.y0); gs.forEach((g,gi)=>{ const Y0=sy(g.y0), Y1=sy(g.y1), Yg=Math.min(Math.max((Y0+Y1)/2,Math.max(Y0,0)+fsS+20),Math.min(Y1,H)-fsS-20); halo(nm[gi],X,Y1-Y0<fsS*2+40?(Y0+Y1)/2:Yg,'#1E2125',true); }); return; }
       const st=ctx.measureText(s.he).width>w*.95?(si%2?1:-1)*fsS*.75:0; halo(s.he,X,Y+st,'#1E2125',true); });
     ctx.globalAlpha=1; }
   const fitTxt=(t,w)=>{ if(ctx.measureText(t).width<=w) return t; let ws=t.replace(/…$/,'').split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w) ws.pop(); return ws.join(' ')+'…'; };

@@ -14,6 +14,7 @@ BGY=150      # רווח בין פרקים
 UGY=260      # רווח בין יחידות (מסכתות) בעמודה
 UGX=260      # רווח בין עמודות של יחידות
 SECG=600     # רווח בין חטיבות
+ORDG=340     # תוספת רווח בין שני סדרים שבאותה חטיבה (זרעים|מועד, קדשים|טהרות — משולם 19.12.2026)
 ROWPEN=900   # ״קנס״ לכל שורה נוספת בפרק: עדיף שכל משניות הפרק יעמדו זו לצד זו
 CHG=200     # רווח בין חטיבות הפרקים בתוך המסכת
 CWS=list(range(200,301,10))   # רוחב העמודה של כל פרק — כדי שכל פרק ימלא את גובה המסכת (העמודות אחידות בתוך הפרק)
@@ -50,7 +51,9 @@ def min_tw(T):
 def sec_h(S,TW):
   hs=[unit(T,TW) for T in S['trs']]
   if any(h is None for h in hs): return float('inf')
-  return sum(h[0] for h in hs)+(len(hs)-1)*UGY
+  return sum(h[0] for h in hs)+(len(hs)-1)*UGY+nbound(S)*ORDG
+def nbound(S):
+  ts=S['trs']; return sum(1 for a,b in zip(ts,ts[1:]) if a.get('sd')!=b.get('sd'))
 def sec_w(S,HS,step=20):
   """הרוחב הקטן ביותר (בצעדים של step) שבו כל מסכתות החטיבה, זו מעל זו, נכנסות בגובה HS"""
   lo=max(min_tw(T) for T in S['trs']); lo=int(math.ceil(lo/step)*step); hi=lo
@@ -97,7 +100,8 @@ def build(secs,OUT,meta,K=16,AR=1.6,log=print,rowpen=None,KM=None):
   for S,TW in zip(secs,ws):
     L['secs'].append({'he':S['he'],'x0':round(xs-TW),'x1':round(xs)})
     n=len(S['trs']); sh=sec_h(S,TW); gy=UGY+((HS-sh)/(n-1) if n>1 else 0); y=0   # המסכתות ממלאות את גובה החטיבה
-    for T in S['trs']:
+    for i,T in enumerate(S['trs']):
+      if i and T.get('sd')!=S['trs'][i-1].get('sd'): y+=ORDG
       T['h'],T['pk']=unit(T,TW); tr=layout_unit(T,xs,y,TW,OUT); L['trs'].append(tr); nlines+=tr['nl']; y+=T['h']+gy
     xs-=TW+SECG
   json.dump(L,open(os.path.join(OUT,'layout.json'),'w'),ensure_ascii=False,separators=(',',':'))
