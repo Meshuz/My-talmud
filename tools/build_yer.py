@@ -15,7 +15,8 @@ D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data')
 CHN=json.load(open(os.path.join(D,'chapters.json')))['t']
 MISH=json.load(open(os.path.join(D,'mishna.json')))['tractates']; MORD={t['he']:i for i,t in enumerate(MISH)}
 def clean(s): return re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',s)).strip()
-SECS=[('זרעים',['Seder Zeraim']),('מועד',['Seder Moed']),('נשים',['Seder Nashim']),('נזיקין וטהרות',['Seder Nezikin','Seder Tahorot'])]
+SECS=[('זרעים',['Seder Zeraim']),('מועד',['Seder Moed']),('נשים',['Seder Nashim']),('נזיקין · טהרות',['Seder Nezikin','Seder Tahorot'])]   # כל שם על המסכתות שלו: טהרות על נדה (משולם 19.12.2026)
+SDHE={'Seder Zeraim':'זרעים','Seder Moed':'מועד','Seder Nashim':'נשים','Seder Nezikin':'נזיקין','Seder Tahorot':'טהרות'}
 files=sorted(glob.glob(os.path.join(SRC,'*__Jerusalem Talmud *.json')))
 secs=[]
 for she,seders in SECS:
@@ -44,7 +45,7 @@ for she,seders in SECS:
       names=CHN.get(he) or []
       nm=names[ci][0] if ci<len(names) and names[ci] and names[ci][0] else tiles[0]['name']
       chs.append({'name':nm,'tiles':tiles})
-    trs.append((MORD[he],{'en':en,'he':he,'sd':she,'W':W,'chs':chs}))
+    trs.append((MORD[he],{'en':en,'he':he,'sd':SDHE[os.path.basename(f).split('__')[0]],'W':W,'chs':chs}))
     print(she,'·',he,len(chs),'פרקים',sum(len(c['tiles']) for c in chs),'הלכות',len(W),'מילים',flush=True)
   trs.sort(key=lambda x:x[0]); secs.append({'he':she,'trs':[t for _,t in trs]})
 nt=sum(len(s['trs']) for s in secs); npk=sum(len(t['chs']) for s in secs for t in s['trs'])

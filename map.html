@@ -532,7 +532,7 @@ function tmLabels(B){
       /* חטיבה צרה מהשם: השמות לסירוגין בשתי שורות, כדי שכל השמות ייראו (משולם 14:35: ״לראות את שמות כל 14 הספרים״) */
       /* חטיבה של שני סדרים (זרעים · מועד, קדשים · טהרות): כל שם מעל המסכתות שלו (משולם, 19.12.2026: ״זרעים מעל מסכת ברכות, טהרות מעל מסכת נידה״) */
       const nm=s.he.split(' · '), gs=[]; if(nm.length>1) for(const T of B.trs){ if(T.x0<s.x0-1||T.x1>s.x1+1) continue; const g=gs[gs.length-1]; if(g&&g.sd===T.sd){ g.y0=Math.min(g.y0,T.y0); g.y1=Math.max(g.y1,T.y1); } else gs.push({sd:T.sd,y0:T.y0,y1:T.y1}); }
-      if(nm.length>1&&gs.length===nm.length){ gs.sort((p,q)=>p.y0-q.y0); gs.forEach((g,gi)=>{ const Y0=sy(g.y0), Y1=sy(g.y1), Yg=Math.min(Math.max((Y0+Y1)/2,Math.max(Y0,0)+fsS+20),Math.min(Y1,H)-fsS-20); halo(nm[gi],X,Y1-Y0<fsS*2+40?(Y0+Y1)/2:Yg,'#1E2125',true); }); return; }
+      if(nm.length>1&&gs.length===nm.length){ gs.sort((p,q)=>p.y0-q.y0); gs.forEach((g,gi)=>{ const Y0=sy(g.y0), Y1=sy(g.y1), Yg=Math.min(Math.max((Y0+Y1)/2,Math.max(Y0,0)+fsS+20),Math.min(Y1,H)-fsS-20); halo(nm[gi],X,Math.min(Y1-Y0<fsS*2+40?(Y0+Y1)/2:Yg,sy(B.y1)-fsS*.6-12),'#1E2125',true); }); return; }
       const st=ctx.measureText(s.he).width>w*.95?(si%2?1:-1)*fsS*.75:0; halo(s.he,X,Y+st,'#1E2125',true); });
     ctx.globalAlpha=1; }
   const fitTxt=(t,w)=>{ if(ctx.measureText(t).width<=w) return t; let ws=t.replace(/…$/,'').split(' '); while(ws.length>1&&ctx.measureText(ws.join(' ')+'…').width>w) ws.pop(); return ws.join(' ')+'…'; };
@@ -922,16 +922,16 @@ function drawOverview(a){ ctx.globalAlpha=a; ctx.fillStyle='rgba(59,63,69,.22)';
   for(const m of ovMaps()) for(const b of m.bl) ctx.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);
   ctx.globalAlpha=1; }
 function overviewLabels(){ const a=OVA; if(a<=.01) return;
-  const ms=ovMaps().sort((p,q)=>q.x1-p.x1), fs=W<700?14:17;   /* מימין לשמאל, כמו ציר הזמן */
+  const ms=ovMaps().sort((p,q)=>q.x1-p.x1), fs=Math.round(Math.max(W<700?14:17,Math.min(24,WW*cam.k/5)));   /* מימין לשמאל, כמו ציר הזמן */
   ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.font='600 '+fs+'px "Noto Serif Hebrew",serif';
   OVL=true; LPRI=3; ctx.globalAlpha=a;
-  /* מפות צפופות: השמות לסירוגין בשתי שורות, וקו דק מהשם אל המפה */
-  ms.forEach((m,i)=>{ const X=sx((m.x0+m.x1)/2), top=sy(m.y0); if(X<-80||X>W+80) return;
+  /* השם על גבי המפה (משולם, 19.12.2026: ״לא מעל המפה, אלא על גבי המפה״), במרכזה; מפות צפופות — לסירוגין מעט למעלה ולמטה */
+  ctx.textBaseline='middle';
+  ms.forEach((m,i)=>{ const X=sx((m.x0+m.x1)/2), Y0=sy(m.y0), Y1=sy(m.y1); if(X<-80||X>W+80) return;
     const prev=ms[i-1], next=ms[i+1], w=ctx.measureText(OVNAME[m.id]).width;
     const near=o=>o&&Math.abs(sx((o.x0+o.x1)/2)-X)<w/2+ctx.measureText(OVNAME[o.id]).width/2+8;
-    const up=(near(prev)||near(next))&&i%2?fs*1.35:0, Y=Math.min(top-8-up, H-130);
-    if(up){ ctx.strokeStyle='rgba(30,33,37,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X,Y+4); ctx.lineTo(X,top-3); ctx.stroke(); }
-    halo(OVNAME[m.id],X,Y,'#1E2125',true); });
+    const st=(near(prev)||near(next))?(i%2?-1:1)*fs*.8:0;
+    halo(OVNAME[m.id],X,Math.min((Y0+Y1)/2+st,Y1-fs*.6-12,H-140),'#1E2125',true); });   /* לא על סרגל הזמנים */
   OVL=false; LPRI=0; ctx.restore(); }
 /* ---------- ציור מפת התנ״ך ---------- */
 const SEC_COL=['#8a6d3b','#6b5a8e','#4f7a6a'], SEC_NAME=['תורה','נביאים','כתובים'];
