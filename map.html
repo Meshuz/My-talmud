@@ -82,7 +82,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #lfab.on{background:var(--action);color:#fff}
 #yfab{right:14px;bottom:72px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
 #yfab.on{background:var(--action);color:#fff}
-#ycard{z-index:7;right:14px;bottom:128px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 160px);overflow:auto;padding:4px 16px 14px;display:none}
+#ycard{z-index:7;right:14px;bottom:182px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 214px);overflow:auto;padding:4px 16px 14px;display:none}
 #ycard.on{display:block}
 #ycard .lhead{display:flex;align-items:center;justify-content:space-between}
 #ycard h3{font:500 18px var(--f-disp);margin:8px 0 0}
@@ -97,6 +97,33 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .ybox .btn{min-height:40px;font-size:14.5px;padding:0 14px}
 .ybox .btn.ydone{background:#3f7f54;border-color:#3f7f54;color:#fff}
 .ybar{height:5px;background:rgba(0,0,0,.07);border-radius:3px;margin-top:10px;overflow:hidden}.ybar i{display:block;height:100%;background:#3f7f54}
+#mfab{right:14px;bottom:126px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
+#mfab.on{background:var(--action);color:#fff}
+#mfab.act:not(.on) svg{fill:#a3262a;stroke:#a3262a}
+#mcard{z-index:7;right:14px;bottom:182px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 214px);overflow:auto;padding:4px 16px 14px;display:none}
+#mcard.on{display:block}
+#mcard .lhead{display:flex;align-items:center;justify-content:space-between}
+#mcard h3{font:500 18px var(--f-disp);margin:8px 0 0}
+.myacct{margin:8px 0 10px;padding:10px 12px;border-radius:4px;background:var(--accent-wash,#f4ece4);font:14px var(--f-ui);color:var(--ink-2)}
+.myacct b{display:block;font-weight:600;color:var(--ink)} .myacct small{display:block;margin:2px 0 8px;line-height:1.45;color:var(--gloss)}
+.myacct .btn{min-height:38px;font-size:14px;padding:0 14px}
+.mychips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.myrow{display:flex;align-items:flex-start;border-top:1px solid var(--rule)}
+.mygo{flex:1;min-width:0;text-align:right;border:0;background:none;padding:9px 2px;cursor:pointer;color:var(--ink);font:14px var(--f-ui)}
+.mygo:hover{background:rgba(176,106,59,.07)}
+.mygo b{font-weight:600}.mygo small{display:block;color:var(--gloss);font:15px/1.5 var(--f-gloss);margin-top:2px}
+.mygo .myn{display:block;color:#2f6f86;margin-top:3px;white-space:pre-wrap;line-height:1.45}
+.mygo .myic{margin-left:6px}
+.mylink{border:0;background:none;padding:0;font:inherit;color:var(--accent-deep);text-decoration:underline;cursor:pointer}
+.mybar{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px}
+.mybtns{display:flex;gap:8px;flex-wrap:wrap}
+.mybtns .btn{min-height:38px;font-size:14px;padding:0 12px}
+.mybtns .btn.myon{background:#a3262a;border-color:#a3262a;color:#fff}
+.mynote{font:14px/1.5 var(--f-ui);color:#244f60;background:#eef5f8;border-right:3px solid #2f6f86;padding:7px 10px;margin-bottom:8px;white-space:pre-wrap;border-radius:3px}
+.mynote b{display:block;font:600 12px var(--f-ui);color:#2f6f86}
+.myedit{margin-top:8px}.myedit textarea{width:100%;box-sizing:border-box;font:15px/1.5 var(--f-ui);padding:8px;border:1px solid var(--rule);border-radius:3px;margin-bottom:6px;resize:vertical;background:#fff;color:var(--ink)}
+.mysync{margin-top:8px}
+#top .za-av{width:32px;height:32px;margin-right:4px}
 #lfab.act::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-deep);margin-right:-4px}
 #lfab.on.act::after{background:#fff}
 #tourcap{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:rgba(251,248,241,.97);border:1px solid #d9cdb6;border-radius:12px;padding:9px 20px;font:600 clamp(16px,2.2vw,22px) "Noto Serif Hebrew",serif;color:#1E2125;box-shadow:0 6px 24px rgba(60,40,20,.15);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
@@ -165,7 +192,9 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   #top .wm{font-size:15px}
   #lcard{bottom:74px;max-height:60vh}
   #yfab{bottom:72px;padding:0 12px}
-  #ycard{bottom:128px;max-height:calc(100vh - 230px);right:8px;width:calc(100vw - 16px)}
+  #mfab{bottom:126px;padding:0 12px}
+  #mcard{bottom:182px;max-height:calc(100vh - 280px);right:8px;width:calc(100vw - 16px)}
+  #ycard{bottom:182px;max-height:calc(100vh - 280px);right:8px;width:calc(100vw - 16px)}
   #top .tag{display:none}
   #panel{max-height:46vh}
   #card{margin-left:0;bottom:80px;max-height:48vh}
@@ -208,6 +237,11 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <div id="ycard" class="float" role="dialog" aria-label="לימוד יומי">
   <div class="lhead"><h3>לימוד יומי</h3><button class="ib" id="yclose" aria-label="סגירה">×</button></div>
   <div id="ybody"><p class="note">טוען…</p></div>
+</div>
+<button id="mfab" class="float" aria-expanded="false" aria-controls="mcard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21Z"/></svg>שלי</button>
+<div id="mcard" class="float" role="dialog" aria-label="הסימניות וההערות שלי">
+  <div class="lhead"><h3>הסימניות וההערות שלי</h3><button class="ib" id="mclose" aria-label="סגירה">×</button></div>
+  <div id="mbody"></div>
 </div>
 <div id="dbar" class="float" aria-label="ציר העומק"></div>
 <div id="zoom" class="float">
@@ -680,13 +714,15 @@ const LMENU=[
     {k:'bha',he:'הלכה ואגדה',d:'בכל הבבלי: קטעי האגדה (לפי עין יעקב) מול קטעי ההלכה',col:BHA.a[1],on:()=>blayer==='ha',tog:()=>{ blayer=blayer==='ha'?'none':'ha'; },x:()=>legendOf({a:BHA.a,h:['הלכה','#b9b4aa']},HANOTE)},
     {k:'bmh',he:'מהלך הסוגיה',d:'בכל הבבלי: שאלה, קושיה, תירוץ, תיובתא, ראיה, פסק הלכה ומעשה — לפי מונחי הגמרא',col:BMH.k[1],on:()=>blayer==='mh',tog:()=>{ blayer=blayer==='mh'?'none':'mh'; },x:()=>legendOf(BMH,MHNOTE)},
     {k:'daf',he:'דפים ועמודים',d:'בבבלי: היכן מתחיל כל דף ועמוד בדפוס וילנא',col:'#874A24',on:()=>bdaf,tog:()=>{ bdaf=!bdaf; bavLoad(BAV.ber); }}]},
+  {id:'mine',he:'שלי',d:'מה שסימנת במפה — נשמר בדפדפן, ובחשבון ציון כשמחוברים',rows:[
+    {k:'my',he:'הסימניות וההערות שלי',d:'סימן אדום — סימניה, כחול — הערה; לחיצה על הסימן פותחת את המקום',col:'#a3262a',def:true,on:()=>MYON,tog:()=>{ MYON=!MYON; },cnt:()=>Object.keys(MY).length}]},
   {id:'links',he:'קווים בין המקורות',d:'קו מכל מקום בתלמוד אל המקבילות, אל הפסוק ואל ההלכה. רחוק — מקובצים, קרוב — כל קישור לבדו',rows:[]}];
 function lmenuRows(){ const L=LMENU.find(g=>g.id==='links');
   if(!L.rows.length) Object.entries(LNK).forEach(([k,o])=>L.rows.push({k:'l-'+k,he:o.he,d:o.d,col:o.col,on:()=>lnkOn[k],tog:()=>{ lnkOn[k]=!lnkOn[k]; if(lnkOn[k]) lnkLoad(k); },cnt:()=>o.D?o.D.n:0})); }
 function renderBLayers(){ lmenuRows();
   document.getElementById('lmenu').innerHTML=LMENU.map(g=>`<div class="lsec"><div class="lmain">${g.he}</div><div class="lgd">${g.d}</div><div class="lrows">${g.rows.map(r=>{ const on=r.on(), n=r.cnt&&r.cnt();
     return lrow('chk',r.k,'data-lm',r.he+(n?`<span class="cnt">${n.toLocaleString('he')}</span>`:''),r.d,on,r.col)+(on&&r.x?`<div class="lx">${r.x()}</div>`:''); }).join('')}</div></div>`).join('');
-  const any=layer!=='none'||LMENU.some(g=>g.rows.some(r=>r.on()));
+  const any=layer!=='none'||LMENU.some(g=>g.rows.some(r=>!r.def&&r.on()));
   document.getElementById('lreset').hidden=!any;
   document.getElementById('lfab').classList.toggle('act',any); }
 document.getElementById('lmenu').onclick=e=>{ const b=e.target.closest('[data-lm]'); if(!b) return; const r=LMENU.flatMap(g=>g.rows).find(r=>r.k===b.dataset.lm); if(r){ r.tog(); renderBLayers(); need=true; } };
@@ -727,6 +763,7 @@ function openBav(h,B0){
   card.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{ const [k,i]=b.dataset.lk.split(':'); lnkGo(k,+i); });
   const bs=card.querySelector('#bsrc'); if(bs) bs.onclick=()=>{ blayer=blayer==='src'?'none':'src'; bavLoad(T); renderBLayers(); openBav(h); };
   const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const t=TR.find(t=>t.en===T.en), ch=t.ch[Math.min(C.ci,t.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
+  myAttach(myAnchorTM(h,T.B));
 }
 function openRmb(h,B){
   if(!h||!h.T){
@@ -745,6 +782,7 @@ function openRmb(h,B){
   card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
   card.querySelector('#hsrcb').onclick=()=>{ hsrc=!hsrc; bavLoad(T); renderBLayers(); need=true; openRmb(h,B); };
   const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const ch=mt.ch[Math.min(C.ci,mt.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
+  myAttach(myAnchorTM(h,B));
 }
 function flyToBav(T){ const B=T||BAV; fitBox({x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1},true); }
 
@@ -802,7 +840,7 @@ function draw(){
   need=false; OVA=DEPTH?0:1-Math.max(0,Math.min(1,(WW*cam.k-60)/50));
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
   if(DEPTH){ drawDepth(); ctx.setTransform(dpr,0,0,dpr,0,0); learnDraw(); }
-  else { LQ=[]; drawScene(null); ctx.setTransform(dpr,0,0,dpr,0,0); linksDraw(); LPRI=2; learnDraw(); yomiLabels(); LPRI=0;
+  else { LQ=[]; drawScene(null); ctx.setTransform(dpr,0,0,dpr,0,0); linksDraw(); myDraw(); LPRI=2; learnDraw(); yomiLabels(); LPRI=0;
     const RY=Math.min(sy(WH)+18, H-(W<700?118:92)); flushLabels(TLINE.length&&RY>=40?[0,(RY-26)*dpr,W*dpr,(RY+46)*dpr]:null); }
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(!DEPTH) drawRuler();
@@ -1179,12 +1217,13 @@ document.getElementById('zdepth').onclick=()=>depthOn(!DEPTH);
 addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; tourStop();
   const s=80/cam.k; if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2,H/2); else if(e.key==='-') zoomAt(1/1.4,W/2,H/2);
   else if(e.key==='ArrowLeft'){cam.x-=s;need=true;} else if(e.key==='ArrowRight'){cam.x+=s;need=true;}
-  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); yomiOpen(false); }
+  else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); yomiOpen(false); myOpen(false); }
   else if(DEPTH&&(e.key==='PageDown'||e.key===']')){ depthGo(Math.round(ZF)+1); } else if(DEPTH&&(e.key==='PageUp'||e.key==='[')){ depthGo(Math.round(ZF)-1); } });
 addEventListener('resize',()=>{ resize(); });
 let hintT=null; function hideHint(){ document.getElementById('hint').style.opacity=0; }
 
 function tap(px,py){
+  { const r=!DEPTH&&myAt(px,py); if(r){ myGo(r.a); return; } }
   if(DEPTH){ const c=vcam(dFocus()); return tapW(c.x+(px-W/2)/c.k, c.y+(py-H/2)/c.k); }
   tapW(cam.x+(px-W/2)/cam.k, cam.y+(py-H/2)/cam.k); }
 function tapW(wx,wy){
@@ -1218,6 +1257,7 @@ function openMish(mm){
   card.querySelector('.x').onclick=closeCard;
   card.querySelector('#prevM').onclick=()=>{ const p=MISH[mm.idx-1]; if(p){openMish(p); flyToMish(p,Math.max(cam.k,.9));} };
   card.querySelector('#nextM').onclick=()=>{ const n=MISH[mm.idx+1]; if(n){openMish(n); flyToMish(n,Math.max(cam.k,.9));} };
+  myAttach(myAnchorMish(mm));
 }
 const TNK_URL='https://mytnk.d-zion.org/map', TNK_ART='https://claude.ai/artifact/2nNDdSJHJDXQXQteEZQnxa';
 function openSun(b){
@@ -1235,7 +1275,7 @@ function closeCard(){ card.classList.remove('on'); sel=null; LSEL=null; need=tru
 /* ---------- חלונית: שכבות, ירחים, ניווט, חיפוש ---------- */
 const lh=document.getElementById('layers'), lx=document.getElementById('lextra');
 const lfab=document.getElementById('lfab'), lcard=document.getElementById('lcard');
-function layersOpen(on){ if(on&&typeof yomiOpen==='function') yomiOpen(false); lcard.classList.toggle('on',on); lfab.classList.toggle('on',on); lfab.setAttribute('aria-expanded',on); if(on&&W<700) document.getElementById('panel').classList.add('shut'); }
+function layersOpen(on){ if(on&&typeof yomiOpen==='function') yomiOpen(false); if(on&&typeof myOpen==='function') myOpen(false); lcard.classList.toggle('on',on); lfab.classList.toggle('on',on); lfab.setAttribute('aria-expanded',on); if(on&&W<700) document.getElementById('panel').classList.add('shut'); }
 lfab.onclick=()=>layersOpen(!lcard.classList.contains('on'));
 document.getElementById('lclose').onclick=()=>layersOpen(false);
 
@@ -1509,6 +1549,7 @@ function fromHash(){
   { const k={aggada:'ha','halakha-aggada':'ha',moves:'mh','mahalach':'mh'}[h]; if(k){ blayer=k; renderBLayers(); flyToBav(); return true; } }
   if(h==='depth'){ depthOn(true); return true; }
   if(h==='yomi'){ yomiOpen(true); return true; }
+  if(h==='mine'||h==='bookmarks'||h==='notes'){ myOpen(true); return true; }
   { const k={'mishna-yomit':'mishna','daf-yomi':'daf','rambam-yomi':'r3','rambam-3':'r3','rambam-1':'r1'}[h]; if(k){ yLoad().then(()=>{ YON=k; YOFF=0; yomiOpen(true); const d=yBuild(k)[yCyc(k,yToday()).i]; if(d&&d.bb) yGo(d); need=true; }); return true; } }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
   if(h==='learn'){ learnIndex(); return true; }
@@ -1618,7 +1659,7 @@ function yGo(d){ if(!d||!d.bb) return;
 /* החלונית */
 const yfab=document.getElementById('yfab'), ycard=document.getElementById('ycard');
 function yomiOpen(on){ ycard.classList.toggle('on',on); yfab.classList.toggle('on',on); yfab.setAttribute('aria-expanded',on);
-  if(on){ layersOpen(false); if(W<700) document.getElementById('panel').classList.add('shut'); yLoad().then(()=>yRender()); } }
+  if(on){ layersOpen(false); if(typeof myOpen==='function') myOpen(false); if(W<700) document.getElementById('panel').classList.add('shut'); yLoad().then(()=>yRender()); } }
 yfab.onclick=()=>yomiOpen(!ycard.classList.contains('on'));
 function yRender(){ if(!YD) return; const a=yToday()+YOFF, body=document.getElementById('ybody');
   const rows=[['',
@@ -1635,7 +1676,8 @@ function yRender(){ if(!YD) return; const a=yToday()+YOFF, body=document.getElem
   body.innerHTML=`<div class="ydate"><button class="ib" id="yprev" aria-label="יום קודם">›</button><div><b>${YOFF===0?'היום':YOFF===1?'מחר':YOFF===-1?'אתמול':esc(yDate(a).toLocaleDateString('he',{weekday:'long'}))}</b><small>${esc(yHeb(a,YOFF!==0&&Math.abs(YOFF)>1?false:false))} · ${esc(yDate(a).toLocaleDateString('he'))}</small></div><button class="ib" id="ynext" aria-label="יום הבא">‹</button></div>
     ${YOFF?'<button class="lrow ytoday" id="ytoday">חזרה להיום</button>':''}
     ${box}<div class="lgh">${YON?'לוח אחר':'בוחרים לוח — והמפה מתחלקת למשבצות של יום'}</div><div class="lrows" role="radiogroup" aria-label="לוח הלימוד">${rows}</div>
-    <p class="note">כל יום משבצת במפה, בגוון מתחלף; המסגרת — הלימוד של היום. לוחות הלימוד המקובלים (משנה יומית, הדף היומי, הרמב״ם היומי), מחושבים לפי התאריך; מיקום הקטעים במפה מקורב. הסימונים נשמרים בדפדפן הזה בלבד.</p>`;
+    <p class="note">כל יום משבצת במפה, בגוון מתחלף; המסגרת — הלימוד של היום. לוחות הלימוד המקובלים (משנה יומית, הדף היומי, הרמב״ם היומי), מחושבים לפי התאריך; מיקום הקטעים במפה מקורב. ${myUser()?'הסימונים נשמרים בחשבון ציון שלך ומסתנכרנים בין המכשירים.':'הסימונים נשמרים בדפדפן הזה. <button class="mylink" data-signin>התחברות לחשבון ציון</button> — כדי לשמור אותם בחשבון ולסנכרן בין מכשירים.'}</p>`;
+  { const sg=body.querySelector('[data-signin]'); if(sg) sg.onclick=()=>window.zionAuth&&zionAuth.open(); }
   body.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ const k=b.dataset.y||null; YON=k; need=true; yRender(); if(k){ const d=yBuild(k)[yCyc(k,a).i]; if(d&&d.bb) fitBox(d.bb.x1-d.bb.x0<300?{x0:d.bb.x0-1500,x1:d.bb.x1+1500,y0:d.bb.y0-1200,y1:d.bb.y1+1200}:d.bb,true); } });
   body.querySelector('#yprev').onclick=()=>{ YOFF--; need=true; yRender(); };
   body.querySelector('#ynext').onclick=()=>{ YOFF++; need=true; yRender(); };
@@ -1647,6 +1689,97 @@ function yRender(){ if(!YD) return; const a=yToday()+YOFF, body=document.getElem
 /* לחיצה על משבצת: היום שלה בחלונית */
 function yomiTap(d){ const now=yCyc(YON,yToday()); YOFF=d.i-now.i; yomiOpen(true); yRender(); need=true; }
 document.getElementById('yclose').onclick=()=>{ yomiOpen(false); YOFF=0; need=true; };
+
+/* ---------- שלי: סימניות, הערות וחשבון ציון (משולם, 19.12.2026: ״להוסיף את הדף לחשבונות המשתמשים של מפת התנ״ך … סימניות, הערות
+   וכמובן מעקב אחרי תוכנית הלימוד״). החשבון = assets/zion-auth.js (העתק זהה מ-Open-tnk; חשבון אחד וכניסה אחת לכל d-zion.org).
+   הנתונים נשמרים במכשיר (localStorage) ו-zion-auth מסנכרן לחשבון את המפתחות שב-data-sync: mytalmud.yomi (״למדתי״) ו-mytalmud.marks.
+   mytalmud.marks = {<עוגן>:{a,t,s,b,n,d,u}} — רשומה שטוחה לכל מקום (merge3 מאחד מכשירים לפי מקום; שינוי בשני הצדדים → החדש).
+   עוגן: m|<מסכת>|<פרק>|<משנה> · l|<מפה>|<חיבור>|<שורה> · c|<מפה>|<חיבור>|<פרק>. b = סימניה, n = טקסט ההערה. */
+const MYKEY='mytalmud.marks';
+let MY={}, MYON=true, MYF='all', MYPTS=[]; const MYPC=new Map();
+try{ MY=JSON.parse(localStorage.getItem(MYKEY)||'{}')||{}; }catch(e){ MY={}; }
+function mySave(){ try{ localStorage.setItem(MYKEY,JSON.stringify(MY)); }catch(e){} need=true; renderBLayers(); if(mcard.classList.contains('on')) myRender(); }
+function mySet(a,o){ const r={...(MY[a]||{a,d:Date.now()}),...o,u:Date.now()}; if(!r.b&&!r.n) delete MY[a]; else MY[a]=r; mySave(); }
+const myTM=k=>TMAPS.find(B=>B.key===k);
+/* העוגן של הכרטיס הפתוח */
+function myAnchorMish(mm){ const t=TR[mm.ti]; return {a:['m',t.en,mm.ci,mm.mi].join('|'),t:refOf(mm),s:mm.txt.split(/\s+/).slice(0,12).join(' ')}; }
+function myAnchorTM(h,B){ const {T,C,L}=h; if(!T) return null; const bk=B.key, pre=(B.kind==='bavli'?'תלמוד בבלי':B.title)+' · '+T.he;
+  if(L) return {a:['l',bk,T.en,L.idx].join('|'),t:pre+(C&&C.name?' · '+C.name:'')+(L.d&&B.kind==='bavli'?' · '+amudHe2(L.d):''),s:L.t.split(/\s+/).slice(0,12).join(' ')};
+  if(C) return {a:['c',bk,T.en,C.ci].join('|'),t:pre+' · '+(C.name||('פרק '+heNum(C.ci+1))),s:''};
+  return null; }
+/* עוגן → מקום בעולם (לפי הפריסה הנוכחית, בלי טקסט) */
+function myPos(a){ const p=a.split('|');
+  if(p[0]==='m'){ const t=TR.find(t=>t.en===p[1]), mm=t&&t.ch[+p[2]]&&t.ch[+p[2]][+p[3]]; if(!mm) return null; const g=mm.segs[0], c=COLS[g.c]; return {x:c.x1,y:g.y0+FS*.6,mm}; }
+  const B=myTM(p[1]), T=B&&B.trs.find(t=>t.en===p[2]); if(!T) return null;
+  if(p[0]==='c'){ const C=T.chs[+p[3]]; return C?{x:C.x1,y:C.y0+LH,B,T,C}:null; }
+  const li=+p[3]; for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs) for(const g of S.segs) if(li>=g.li&&li<g.li+g.n) return {x:g.x1,y:g.y0+(li-g.li+.5)*LH,B,T,C,cx:(g.x0+g.x1)/2};
+  return null; }
+function myGo(a){ const P=myPos(a); if(!P) return;
+  if(P.mm){ openMish(P.mm); flyToMish(P.mm,Math.max(cam.k,1.1)); }
+  else { bavLoad(P.T); const kk=Math.max(cam.k,1.05), x=P.cx||P.x-200; fly(x-(W<700?0:120/kk),P.y+Math.min(H*.2,80)/kk,kk);
+    let n=0; const open=()=>{ const h=bavAt((P.cx||P.x-20),P.y); if(h&&(h.L||n>12)){ h.T.B.kind==='bavli'?openBav(h):openRmb(h,h.T.B); } else if(n++<12) setTimeout(open,250); }; setTimeout(open,700); }
+  if(W<700) myOpen(false); }
+/* הכפתורים בכרטיס */
+function myAttach(A){ if(!A) return; const r=MY[A.a]||{}, acts=card.querySelector('.acts')||card.appendChild(Object.assign(document.createElement('div'),{className:'acts'}));
+  const box=document.createElement('div'); box.className='mybar';
+  box.innerHTML=`${r.n?`<div class="mynote" id="mynshow"><b>ההערה שלי</b>${esc(r.n)}</div>`:''}
+    <div class="mybtns"><button class="btn${r.b?' myon':''}" id="mybm" aria-pressed="${!!r.b}">${r.b?'🔖 בסימניות':'🔖 סימניה'}</button><button class="btn" id="mynote">${r.n?'✎ עריכת ההערה':'✎ הערה'}</button></div>
+    <div class="myedit" hidden><textarea id="myta" rows="3" maxlength="4000" placeholder="מה רציתי לזכור כאן…" aria-label="הערה"></textarea>
+      <div class="mybtns"><button class="btn primary" id="mysave">שמירה</button>${r.n?'<button class="btn" id="mydel">מחיקת ההערה</button>':''}<button class="btn" id="mycancel">ביטול</button></div></div>
+    <p class="note mysync">${myWhere()}</p>`;
+  acts.after(box);
+  const ed=box.querySelector('.myedit'), ta=box.querySelector('#myta');
+  box.querySelector('#mybm').onclick=()=>{ mySet(A.a,{t:A.t,s:A.s,b:r.b?0:1}); myAttach0(A); };
+  box.querySelector('#mynote').onclick=()=>{ ed.hidden=false; ta.value=r.n||''; ta.focus(); };
+  box.querySelector('#mycancel').onclick=()=>{ ed.hidden=true; };
+  box.querySelector('#mysave').onclick=()=>{ mySet(A.a,{t:A.t,s:A.s,n:ta.value.trim()}); myAttach0(A); };
+  const dl=box.querySelector('#mydel'); if(dl) dl.onclick=()=>{ mySet(A.a,{n:''}); myAttach0(A); };
+  const sg=box.querySelector('[data-signin]'); if(sg) sg.onclick=()=>window.zionAuth&&zionAuth.open(); }
+function myAttach0(A){ const o=card.querySelector('.mybar'); if(o) o.remove(); myAttach(A); }
+const myUser=()=>window.zionAuth&&zionAuth.user;
+function myWhere(){ return myUser()?'נשמר בחשבון ציון שלך ומסתנכרן בין המכשירים.':'נשמר בדפדפן הזה. <button class="mylink" data-signin>התחברות לחשבון ציון</button> — כדי לשמור בחשבון ולסנכרן בין מכשירים (אותו חשבון כמו במפת התנ״ך).'; }
+/* הסמנים על המפה — על המסך, ליד תחילת השורה */
+function myDraw(){ MYPTS=[]; if(!MYON||DEPTH) return; const rs=Object.values(MY); if(!rs.length) return; const k=cam.k;
+  ctx.save(); ctx.textBaseline='middle'; ctx.textAlign='left';
+  for(const r of rs){ let P=MYPC.get(r.a); if(P===undefined){ P=myPos(r.a); MYPC.set(r.a,P); } if(!P) continue;
+    const X=sx(P.x)+6, Y=sy(P.y); if(X<-20||X>W+20||Y<-20||Y>H+20) continue; MYPTS.push({X,Y,r});
+    const col=r.n?'#2f6f86':'#a3262a';
+    ctx.fillStyle=col; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.beginPath();
+    if(r.b&&!r.n){ ctx.moveTo(X,Y-8); ctx.lineTo(X+10,Y-8); ctx.lineTo(X+10,Y+8); ctx.lineTo(X+5,Y+4); ctx.lineTo(X,Y+8); ctx.closePath(); }
+    else { ctx.roundRect?ctx.roundRect(X,Y-8,13,16,2):ctx.rect(X,Y-8,13,16); }
+    ctx.fill(); ctx.stroke();
+    if(r.n){ ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=1; ctx.beginPath(); for(let i=0;i<3;i++){ ctx.moveTo(X+3,Y-4+i*4); ctx.lineTo(X+10,Y-4+i*4); } ctx.stroke();
+      if(r.b){ ctx.fillStyle='#a3262a'; ctx.fillRect(X+8,Y-8,4,7); }
+      if(k*FS>=6.2){ ctx.font='600 12.5px Assistant,sans-serif'; const s=r.n.length>40?r.n.slice(0,40)+'…':r.n; ctx.textAlign='left'; haloNow(s,X+17,Y,col,true); } } }
+  ctx.restore(); }
+function myAt(px,py){ if(!MYON) return null; let best=null,bd=16; for(const p of MYPTS){ const d=Math.hypot(px-(p.X+6),py-p.Y); if(d<bd){ bd=d; best=p.r; } } return best; }
+/* החלונית ״שלי״ */
+const mfab=document.getElementById('mfab'), mcard=document.getElementById('mcard');
+function myOpen(on){ mcard.classList.toggle('on',on); mfab.classList.toggle('on',on); mfab.setAttribute('aria-expanded',on);
+  if(on){ layersOpen(false); yomiOpen(false); if(W<700) document.getElementById('panel').classList.add('shut'); myRender(); } }
+mfab.onclick=()=>myOpen(!mcard.classList.contains('on'));
+document.getElementById('mclose').onclick=()=>myOpen(false);
+function myRender(){ const body=document.getElementById('mbody'), u=myUser();
+  const all=Object.values(MY).sort((a,b)=>(b.u||0)-(a.u||0)), nb=all.filter(r=>r.b).length, nn=all.filter(r=>r.n).length;
+  const list=all.filter(r=>MYF==='all'||(MYF==='b'?r.b:r.n));
+  const yd=Object.values(YL).reduce((s,a)=>s+(a?a.length:0),0);
+  const name=u&&((u.user_metadata&&(u.user_metadata.display_name||u.user_metadata.full_name))||u.email);
+  body.innerHTML=`<div class="myacct">${u?`<b>מחובר/ת לחשבון ציון</b><small dir="auto">${esc(name||'')}</small><small>הסימניות, ההערות וסימוני ״למדתי״ בלימוד היומי נשמרים בחשבון ומסתנכרנים בין המכשירים.</small><button class="btn" data-acct>החשבון שלי</button>`
+      :`<b>חשבון ציון</b><small>אותו חשבון כמו במפת התנ״ך שלי. בלי חשבון הכל נשמר רק בדפדפן הזה; עם חשבון — גם בחשבון, ובכל מכשיר שתתחברו ממנו.</small><button class="btn primary" data-acct>התחברות או יצירת חשבון</button>`}</div>
+    <div class="mychips" role="tablist"><button class="chip${MYF==='all'?' on':''}" data-f="all">הכל · ${all.length.toLocaleString('he')}</button><button class="chip${MYF==='b'?' on':''}" data-f="b">סימניות · ${nb.toLocaleString('he')}</button><button class="chip${MYF==='n'?' on':''}" data-f="n">הערות · ${nn.toLocaleString('he')}</button></div>
+    ${list.length?list.map(r=>`<div class="myrow"><button class="mygo" data-go="${esc(r.a)}"><span class="myic">${r.b?'🔖':''}${r.n?'✎':''}</span><b>${esc(r.t||'')}</b>${r.n?`<span class="myn">${esc(r.n)}</span>`:r.s?`<small>${esc(r.s)}…</small>`:''}</button><button class="ib" data-del="${esc(r.a)}" aria-label="מחיקה" title="מחיקה">×</button></div>`).join('')
+      :`<p class="note">${all.length?'אין כאן עדיין.':'עוד אין סימניות או הערות. פותחים משנה, שורה בגמרא או הלכה, ולוחצים בכרטיס על ״🔖 סימניה״ או ״✎ הערה״.'}</p>`}
+    <div class="lgh">הלימוד היומי</div><p class="note" style="margin-top:0">${yd?`סימנת ״למדתי״ ב-${yd.toLocaleString('he')} ימים.`:'עוד לא סימנת ימים.'} <button class="mylink" data-yomi>ללוח הלימוד היומי</button></p>`;
+  body.querySelector('[data-acct]').onclick=()=>window.zionAuth&&zionAuth.open();
+  body.querySelector('[data-yomi]').onclick=()=>yomiOpen(true);
+  body.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ MYF=b.dataset.f; myRender(); });
+  body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>myGo(b.dataset.go));
+  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ const r=MY[b.dataset.del]; if(r&&confirm('למחוק את '+(r.n?'ההערה':'הסימניה')+' ב'+(r.t||'')+'?')){ delete MY[b.dataset.del]; mySave(); } });
+  mfab.classList.toggle('act',all.length>0); }
+/* החשבון: כשמתחברים / מתנתקים — לרענן את החלוניות */
+function myAuthWatch(){ if(!window.zionAuth) return setTimeout(myAuthWatch,300);
+  zionAuth.onChange(()=>{ if(mcard.classList.contains('on')) myRender(); if(ycard.classList.contains('on')) yRender(); const s=card.querySelector('.mysync'); if(s){ s.innerHTML=myWhere(); const b=s.querySelector('[data-signin]'); if(b) b.onclick=()=>zionAuth.open(); } }); }
+myAuthWatch();
 
 /* ---------- סיור מהיר במפה (משולם, 18.12.2026: ״יותר מהיר … להיכנס לתוך האתר ולעשות מהלך … זום אאוט, הדלקה וכיבוי של כמה שכבות,
    הזזה ימינה שמאלה״) — כחצי דקה, בתוך המפה עצמה; כל נגיעה, גלגלת או מקש עוצרים אותו. #tour או הכפתור בחלונית. */
@@ -1691,6 +1824,7 @@ function boot(){
   setTimeout(()=>{ bavLoad(BAV.ber); TMAPS.forEach((B,i)=>{ if(B.key) setTimeout(()=>bavLoad(B.trs[0]),800*i); }); },1500);   /* ברכות — לחיפוש ולשכבות */
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
+  mfab.classList.toggle('act',Object.keys(MY).length>0);
   fromHash();
   setTimeout(hideHint,7000);
   loop();
@@ -1698,5 +1832,7 @@ function boot(){
 }
 </script>
 <script src="assets/pwa.js"></script>
+<script src="assets/zion-db.js"></script>
+<script src="assets/zion-auth.js" defer data-site="my-talmud" data-sync="mytalmud.yomi mytalmud.marks" data-host="#top"></script>
 </body>
 </html>
