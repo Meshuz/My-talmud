@@ -209,6 +209,60 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   #hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- פתיחת סוגיה (משולם, 20.12.2026): הטקסט בצבעי המבנה · צורת הדף מימין · תרשים המבנה ---------- */
+#sv{position:fixed;inset:0;z-index:30;background:var(--cream);display:none;flex-direction:column}
+#sv.on{display:flex}
+#sv header{display:flex;align-items:flex-start;gap:10px;padding:10px 16px 8px;border-bottom:1px solid var(--rule);background:rgba(250,250,248,.97)}
+#sv header .hd{flex:1;min-width:0}
+#sv header .ref{font:600 13px var(--f-ui);color:var(--accent-deep)}
+#sv header h2{font-size:24px;margin:1px 0 2px}
+#sv header .sb{font:15px/1.4 var(--f-ui);color:var(--ink-2)}
+#sv header .ha{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#sv header .ha .btn{min-height:38px;font-size:14.5px;padding:0 14px}
+#sv .svtabs{display:none;gap:4px;padding:6px 12px;border-bottom:1px solid var(--rule);background:rgba(250,250,248,.97)}
+#sv .svtabs button{flex:1;border:1px solid var(--rule);background:var(--white);border-radius:3px;font:600 14px var(--f-ui);color:var(--ink-2);min-height:38px;cursor:pointer}
+#sv .svtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#sv .svb{flex:1;min-height:0;display:flex;gap:0}
+#sv .pane{min-height:0;overflow:auto;padding:14px 16px 24px}
+#sv .pane>h3{font:600 13px var(--f-ui);color:var(--gloss);margin:0 0 8px;letter-spacing:.02em}
+#sv.wide #svdaf{flex-basis:64%}
+#svdaf{flex:0 0 38%;border-left:1px solid var(--rule);background:#efe9dd}
+#svtxt{flex:1}
+#svdia{flex:0 0 330px;border-right:1px solid var(--rule);background:rgba(255,255,255,.5)}
+#svdaf .pg{background:#fff;box-shadow:0 1px 8px rgba(30,33,37,.18);border-radius:2px;overflow:hidden}
+#svdaf .pg{padding:16px 14px;background:#fffdf8;overflow:hidden}
+@media (max-width:700px){ #svdaf .pg{overflow-x:auto;padding:12px 10px} #dafbox{width:560px} }
+#dafbox{color:#2b2a27}
+#dafbox .dh{font-weight:600}
+#dafbox .ow{color:#7d776c}
+#dafbox .sw{cursor:pointer;border-radius:1px}
+#dafbox .sw.on{outline:2px solid #2b2a27}
+.dafwait{font:14px var(--f-ui);color:var(--gloss);padding:30px 0;text-align:center}
+#svdaf .cap{font:12.5px/1.5 var(--f-ui);color:var(--gloss);margin-top:8px}
+#svdaf .cap a{color:var(--accent-deep)}
+#svdaf .amb{display:flex;gap:6px;margin-bottom:8px}
+.svleg{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.svleg span{font:600 12px var(--f-ui);padding:2px 8px;border-radius:2px}
+.svst{position:relative;margin:0 0 6px;padding:6px 12px 8px;border-right:4px solid;border-radius:2px;cursor:pointer;transition:box-shadow .15s}
+.svst .lb{font:600 12.5px var(--f-ui);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.svst .lb i{font-style:normal;font-weight:500;color:var(--ink-2)}
+.svst .tx{font:19px/1.9 var(--f-gloss);color:var(--ink)}
+.svst .dd{font:13.5px/1.5 var(--f-ui);color:var(--ink-2);margin-top:2px}
+.svst.on{box-shadow:0 0 0 2px var(--ink)}
+.svst .am{font:700 11px var(--f-ui);color:#874A24;background:#f3e6d8;border-radius:2px;padding:0 5px;margin:0 3px;vertical-align:2px}
+#svdia svg{display:block}
+#svdia .nd{cursor:pointer}
+#svdia .nd text{font-family:Assistant,system-ui,sans-serif}
+#sv .note{max-width:60em}
+@media (max-width:1000px){
+  #sv .svtabs{display:flex}
+  #sv .svb .pane{display:none;flex:1;border:0}
+  #sv .svb .pane.on{display:block}
+  #sv header{padding:8px 12px 6px}
+  #sv header h2{font-size:20px}
+  #sv header .sb{font-size:13.5px}
+  #sv header .ha .btn{min-height:34px;font-size:13.5px;padding:0 10px}
+}
 </style>
 </head>
 <body>
@@ -264,6 +318,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   <button id="zall" title="הכל: כל המפות על ציר הזמן" aria-label="מבט רחב: כל המפות על ציר הזמן">☉</button>
 </div>
 <div id="card" class="float" role="dialog" aria-live="polite"></div>
+<div id="sv" role="dialog" aria-modal="true" aria-label="סוגיה"></div>
 <div id="hint" class="float">גוללים או צובטים כדי להתקרב עד המילה · מתרחקים כדי לראות את כל המפות · לוחצים על משנה, על סוגיה או על הלכה</div>
 <div id="lpill" class="float"><button id="lpopen">הלכה ממקורה · זמן קריאת שמע</button><button id="lpx" aria-label="סיום">×</button></div>
 <div id="sunnote" class="float">כאן התנ״ך מופיע רק בצורתו. <a href="https://mytnk.d-zion.org/map" target="_blank" rel="noopener">הטקסט המלא — במפת התנ״ך שלי</a></div>
@@ -771,10 +826,11 @@ function openBav(h,B0){
    ${isB&&L?bavTags(L):''}
    ${lnkList(h)}
    <p class="note">${esc(BAV.source)}</p>
-   <div class="acts">${isB?`<button class="btn" id="bsrc">${blayer==='src'?'בלי שכבת המקורות':'להראות את המקורות'}</button>`:''}${C&&TR.find(t=>t.en===T.en)?`<button class="btn" id="bmish">למשנה ${esc(T.he)} ${heNum(C.ci+1)}</button>`:''}</div>`;
+   <div class="acts">${isB&&S?`<button class="btn primary" id="bsv">לפתוח את הסוגיה</button>`:''}${isB?`<button class="btn" id="bsrc">${blayer==='src'?'בלי שכבת המקורות':'להראות את המקורות'}</button>`:''}${C&&TR.find(t=>t.en===T.en)?`<button class="btn" id="bmish">למשנה ${esc(T.he)} ${heNum(C.ci+1)}</button>`:''}</div>`;
   card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
   card.querySelectorAll('[data-lk]').forEach(b=>b.onclick=()=>{ const [k,i]=b.dataset.lk.split(':'); lnkGo(k,+i); });
   const bs=card.querySelector('#bsrc'); if(bs) bs.onclick=()=>{ blayer=blayer==='src'?'none':'src'; bavLoad(T); renderBLayers(); openBav(h); };
+  const bv=card.querySelector('#bsv'); if(bv) bv.onclick=()=>svOpenAt(T,S);
   const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const t=TR.find(t=>t.en===T.en), ch=t.ch[Math.min(C.ci,t.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
   myAttach(myAnchorTM(h,T.B));
 }
@@ -797,6 +853,130 @@ function openRmb(h,B){
   const bm=card.querySelector('#bmish'); if(bm) bm.onclick=()=>{ const ch=mt.ch[Math.min(C.ci,mt.ch.length-1)], mm=ch[0]; openMish(mm); flyToMish(mm,1.1); };
   myAttach(myAnchorTM(h,B));
 }
+/* ---------- פתיחת סוגיה (משולם, 20.12.2026: ״כמה דוגמאות של לחיצה על גמרא, ואז שהסוגיה תיפתח … המבנה של הסוגיה בצבעים,
+   ולצד זה … צורת הדף בצד ימין … וחלון של תרשים של מבנה הסוגיה״). דוגמאות מנוסחות ביד: data/sugya/<id>.json (tools/build_sugya.py);
+   כל סוגיה אחרת — מבנה חישובי ממונחי המשא ומתן (שדה mh). צורת הדף: assets/daf/<מסכת>-<עמוד>.jpg כשיש, אחרת דפוס וילנא מ-HebrewBooks. ---------- */
+const SVK={m:['משנה','#874A24'],q:['שאלה','#3f6688'],s:['מימרא','#2f7f86'],k:['קושיה','#a8442a'],a:['תירוץ','#2f7f5a'],r:['ראיה','#8a7a1e'],
+  x:['מסקנה','#6d3b57'],t:['תיובתא','#6d3b57'],h:['הלכה','#5a4632'],e:['מעשה','#9a5f7d'],b:['ברייתא','#c9962e'],v:['פסוק','#7a5a9e'],g:['פתיחה','#6b665d']};
+const SVSRC={t:['פסוק','#7a5a9e'],m:['משנה','#874A24'],b:['ברייתא','#c9962e'],s:['תוספתא','#2f7f86']};
+const HBN=['Berakhot','Shabbat','Eruvin','Pesachim','Shekalim','Yoma','Sukkah','Beitzah','Rosh Hashanah','Taanit','Megillah','Moed Katan','Chagigah','Yevamot','Ketubot','Nedarim','Nazir','Sotah','Gittin','Kiddushin',
+  'Bava Kamma','Bava Metzia','Bava Batra','Sanhedrin','Makkot','Shevuot','Avodah Zarah','Horayot','Zevachim','Menachot','Chullin','Bekhorot','Arakhin','Temurah','Keritot','Meilah','Kinnim','Tamid','Middot','Niddah'];
+const hbUrl=(en,a)=>`https://hebrewbooks.org/shas.aspx?mesechta=${HBN.indexOf(en)+1}&daf=${parseInt(a)}${a.slice(-1)==='b'?'b':''}&format=pdf`;
+let SV=null, SVIDX=null, SVTAB='txt';
+const svEl=document.getElementById('sv'), svOn=()=>svEl.classList.contains('on');
+function svIndex(){ return SVIDX?Promise.resolve(SVIDX):fetch('data/sugya/index.json').then(r=>r.json()).then(d=>SVIDX=d); }
+function svRaw(T){ return T.raw?Promise.resolve(T.raw):fetch(T.B.dir+'t/'+T.en.replace(/ /g,'_')+'.json').then(r=>r.json()).then(d=>T.raw=d); }
+function svSugs(T){ const a=[]; let li=0; for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs){ const n=S.segs.reduce((s,g)=>s+g.n,0); a.push({C,TL,S,li,n}); li+=n; } return a; }
+/* מבנה חישובי: שלב חדש בכל מונח של המשא ומתן (אות גדולה בשדה mh) */
+function svAuto(MH){ const MAP={q:'q',k:'k',r:'a',x:'t',p:'r',h:'h',s:'e'}, st=[]; let lq=-1, lk=-1;
+  MH.forEach((t,i)=>{ if(!t||t===t.toLowerCase()&&i>0) return; const k=i===0&&t===t.toLowerCase()?'g':MAP[t.toLowerCase()]; if(!k) return;
+    const pv=st[st.length-1]; if(pv&&pv.k===k&&i-pv.w<12) return; if(pv&&i-pv.w<3&&pv.k!=='g'){ st.pop(); }
+    let p=[]; if(k==='a'||k==='r'){ const z=Math.max(lq,lk); if(z>=0&&z<st.length) p=[z]; } else if(k==='t'&&lk>=0&&lk<st.length) p=[lk];
+    st.push({k,w:i,t:'',d:'',p}); if(k==='q') lq=st.length-1; if(k==='k') lk=st.length-1; });
+  if(!st.length||st[0].w>0) st.unshift({k:'g',w:0,t:'',d:'',p:[]});
+  return st; }
+function svOpenAt(T,S){ const all=svSugs(T), i=all.findIndex(o=>o.S===S); if(i<0) return;
+  svIndex().catch(()=>({ex:[]})).then(ix=>{ const e=ix.ex.find(e=>e.en===T.en&&e.k===i);
+    if(e) return svOpen(e.id);
+    svRaw(T).then(d=>svBuild(T,all[i],d,null)); }); }
+function svOpen(id){ fetch('data/sugya/'+id+'.json').then(r=>r.json()).then(ex=>{ const T=BAV.trs.find(t=>t.en===ex.en); if(!T) return; const o=svSugs(T)[ex.k];
+  svRaw(T).then(d=>svBuild(T,o,d,ex)); }).catch(()=>{}); }
+function svBuild(T,o,d,ex){ const {li,n}=o, words=[], TG=[], MH=[], am={};
+  const exp=(s,c)=>{ const r=[]; if(s) s.replace(/([a-zA-Z])(\d+)/g,(_,g,k)=>{ for(let j=0;j<+k;j++) r.push(g); }); while(r.length<c) r.push(''); return r.slice(0,c); };
+  const lw=[]; for(let j=li;j<li+n;j++){ const ws=(d.lines[j]||'').split(' '); lw.push(words.length); words.push(...ws); TG.push(...exp(d.tg&&d.tg[j],ws.length)); MH.push(...exp(d.mh&&d.mh[j],ws.length)); }
+  let a0=null; (d.am||[]).forEach(([l,w,a])=>{ if(l<li||(l===li&&w===0)) a0=a; else if(l<li+n) am[lw[l-li]+w]=a; });
+  if(a0===null){ const f=(d.am||[]).find(([l])=>l>=li); a0=f?f[2]:'2a'; }
+  const ams=[a0,...Object.values(am)].filter((a,i,A)=>A.indexOf(a)===i);
+  const steps=ex?ex.steps:svAuto(MH);
+  steps.forEach((s,i)=>{ if(!s.t){ const w1=i+1<steps.length?steps[i+1].w:words.length; s.t=words.slice(s.w,Math.min(w1,s.w+5)).join(' ').replace(/[.:,]$/,'')+(w1-s.w>5?'…':''); } });
+  const dep=[]; steps.forEach((s,i)=>dep[i]=s.p.length?Math.max(...s.p.map(p=>dep[p]))+1:0);
+  SV={T,o,ex,words,TG,am,a0,ams,amSel:a0,steps,dep,sel:-1};
+  svRender(); }
+function svRender(){ const {T,o,ex,steps}=SV, auto=!ex;
+  const ref=`תלמוד בבלי · מסכת ${esc(T.he)} · פרק ${heNum(o.C.ci+1)} · ${esc(amudHe2(SV.a0))}`;
+  svEl.innerHTML=`<header><div class="hd"><div class="ref">${ref}</div><h2>${esc(ex?ex.title:o.S.t.replace(/…$/,''))}</h2>
+     <div class="sb">${ex?esc(ex.sub):'מבנה חישובי לפי מונחי המשא ומתן — מקורב. בסוגיות לדוגמה המבנה מנוסח ביד.'}</div></div>
+     <div class="ha"><button class="btn" id="svmap">למקום במפה</button><button class="ib x" id="svx" aria-label="סגירה">×</button></div></header>
+   <div class="svtabs" role="tablist"><button data-tab="daf">צורת הדף</button><button data-tab="txt">הסוגיה</button><button data-tab="dia">תרשים</button></div>
+   <div class="svb"><section class="pane" id="svdaf"></section><section class="pane" id="svtxt"></section><section class="pane" id="svdia"></section></div>`;
+  svEl.classList.add('on'); closeCard();
+  svDaf(); svText(); svDia(); svTab(SVTAB);
+  svEl.querySelector('#svx').onclick=svClose;
+  svEl.querySelector('#svmap').onclick=()=>{ const g=o.S.segs; svClose(); fitBox({x0:Math.min(...g.map(z=>z.x0)),x1:Math.max(...g.map(z=>z.x1)),y0:Math.min(...g.map(z=>z.y0)),y1:Math.max(...g.map(z=>z.y1))},true);
+    const L=T.lines&&T.lines[g[0].li]; openBav({T,C:o.C,TL:o.TL,S:o.S,g:g[0],L}); };
+  svEl.querySelector('.svtabs').onclick=e=>{ const b=e.target.closest('[data-tab]'); if(b) svTab(b.dataset.tab); }; }
+function svTab(t){ SVTAB=t; svEl.querySelectorAll('.svtabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); ['daf','txt','dia'].forEach(k=>svEl.querySelector('#sv'+k).classList.toggle('on',k===t)); if(t==='daf') svDafRender(); }
+function svClose(){ dafUnhook(); svEl.classList.remove('on','wide'); svEl.innerHTML=''; SV=null; }
+/* צורת הדף: הגמרא של העמוד באמצע, רש״י בצד הפנימי ותוספות בחיצוני (data/bavli/rt — נוסח וילנא דרך ספריא), מסודרים ב-daf-renderer (MIT).
+   מילות הסוגיה צבועות לפי שלבי המבנה. */
+let DAFLIB=null, DAFRZ=null;
+function dafUnhook(){ if(DAFRZ){ removeEventListener('resize',DAFRZ); DAFRZ=null; } }
+function dafLib(){ if(DAFLIB) return DAFLIB;
+  const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Noto+Rashi+Hebrew:wght@400;600&display=swap'; document.head.appendChild(l);
+  return DAFLIB=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='assets/vendor/daf-renderer.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })
+    .then(()=>Promise.all([document.fonts.load('15px "Frank Ruhl Libre"'),document.fonts.load('11px "Noto Rashi Hebrew"'),document.fonts.load('600 11px "Noto Rashi Hebrew"')]).catch(()=>{})); }
+function dafRT(T){ return T.rt?Promise.resolve(T.rt):fetch(T.B.dir+'rt/'+T.en.replace(/ /g,'_')+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>T.rt=d); }
+function svDaf(){ const P=svEl.querySelector('#svdaf'), {T,ams}=SV, a=SV.amSel, url=hbUrl(T.en,a);
+  P.innerHTML=`<h3 style="display:flex;justify-content:space-between;align-items:center">צורת הדף · ${esc(T.he)} ${esc(amudHe2(a))}${W>1000?`<button class="chip" id="dafwide">${svEl.classList.contains('wide')?'להקטין':'להגדיל'}</button>`:''}</h3>
+   ${ams.length>1?`<div class="amb">${ams.map(x=>`<button class="chip" data-am="${x}"${x===a?' style="background:var(--ink);border-color:var(--ink);color:#fff"':''}>${esc(amudHe2(x))}</button>`).join('')}</div>`:''}
+   <div class="pg"><div class="dafwait">מסדר את הדף…</div><div id="dafbox"></div></div>
+   <div class="cap">הגמרא באמצע, רש״י בצד הפנימי ותוספות בצד החיצוני, כמו בדפוס וילנא; מילות הסוגיה צבועות לפי המבנה. נוסח רש״י ותוספות: דפוס וילנא, דרך ספריא; הסידור: daf-renderer (MIT). צילום הדף המקורי — <a href="${url}" target="_blank" rel="noopener">ב-HebrewBooks</a>.</div>`;
+  P.onclick=e=>{ const b=e.target.closest('[data-am]'); if(b){ SV.amSel=b.dataset.am; svDaf(); } if(e.target.closest('#dafwide')){ svEl.classList.toggle('wide'); svDaf(); } };
+  SV.dafDone=false; if(W<=1000&&SVTAB!=='daf') return; svDafRender(); }
+function svDafRender(){ if(!SV||SV.dafDone) return; SV.dafDone=true; const sv=SV, {T,o}=sv, a=sv.amSel;
+  Promise.all([dafLib(),dafRT(T)]).then(([_,rt])=>{ if(SV!==sv||sv.amSel!==a) return; const box=svEl.querySelector('#dafbox'), P=svEl.querySelector('#svdaf'); if(!box) return;
+    const d=T.raw, am=d.am||[], k=am.findIndex(x=>x[2]===a), st=k>=0?am[k]:[0,0], en=k>=0&&k+1<am.length?am[k+1]:[d.lines.length,0];
+    const lw={}; { let c=0; for(let j=o.li;j<o.li+o.n;j++){ lw[j]=c; c+=(d.lines[j]||'').split(' ').length; } }
+    const stepAt=w=>{ let s=0; for(let i=0;i<sv.steps.length;i++) if(sv.steps[i].w<=w) s=i; return s; };
+    let main='';
+    for(let li=st[0];li<=en[0]&&li<d.lines.length;li++){ const ws=(d.lines[li]||'').split(' ');
+      for(let wi=li===st[0]?st[1]:0;wi<ws.length&&!(li===en[0]&&wi>=en[1]);wi++){ let w=esc(ws[wi]); if(/^(מתני׳|גמ׳)$/.test(ws[wi])) w=`<b class="dh">${w}</b>`;
+        if(lw[li]!==undefined){ const i=stepAt(lw[li]+wi), c=(SVK[sv.steps[i].k]||SVK.g)[1]; main+=`<span class="sw" data-i="${i}" style="background:${rgba(c,.2)};box-shadow:0 2px 0 ${rgba(c,.55)}">${w}</span> `; }
+        else main+=`<span class="ow">${w}</span> `; } }
+    const side=cs=>(cs||[]).map(([h,b])=>h?`<b class="dh">${esc(h)}</b> ${esc(b)}`:esc(b)).join(' ')||'&nbsp;';
+    const R=rt[a]||[[],[]], wd=W<700?560:Math.max(260,Math.floor(box.getBoundingClientRect().width)-2), z=wd/600;
+    box.innerHTML=''; const r=dafRenderer('#dafbox',{contentWidth:wd+'px',mainWidth:'46%',padding:{vertical:Math.round(8*z)+'px',horizontal:Math.round(12*z)+'px'},
+      fontFamily:{inner:'"Noto Rashi Hebrew"',outer:'"Noto Rashi Hebrew"',main:'"Frank Ruhl Libre"'},direction:'rtl',
+      fontSize:{main:(15*z).toFixed(1)+'px',side:(10.2*z).toFixed(1)+'px'},lineHeight:{main:(19*z).toFixed(1)+'px',side:(13.6*z).toFixed(1)+'px'}});
+    dafUnhook(); const ael=window.addEventListener; window.addEventListener=function(t,f,o){ if(t==='resize') DAFRZ=f; return ael.call(this,t,f,o); };
+    try{ r.render(main,side(R[0]),side(R[1]),a.slice(-1)); } finally{ window.addEventListener=ael; }
+    const wt=svEl.querySelector('.dafwait'); if(wt) wt.remove();
+    box.onclick=e=>{ const s=e.target.closest('.sw'); if(s) svSel(+s.dataset.i,'daf'); };
+  }).catch(()=>{ const wt=svEl.querySelector('.dafwait'); if(wt) wt.textContent='לא הצלחנו לסדר את הדף. אפשר לפתוח את צילום הדף בקישור שלמטה.'; }); }
+function svText(){ const P=svEl.querySelector('#svtxt'), {steps,words,TG,am,dep,ex}=SV, mx=W<700?3:5;
+  const kinds=[...new Set(steps.map(s=>s.k))], srcs=[...new Set(TG.filter(g=>SVSRC[g]))];
+  let h=`<h3>הסוגיה בצבעי המבנה</h3><div class="svleg">${kinds.map(k=>`<span style="background:${rgba(SVK[k][1],.14)};color:${SVK[k][1]}">${SVK[k][0]}</span>`).join('')}${srcs.map(g=>`<span style="color:${SVSRC[g][1]};border-bottom:2px solid ${SVSRC[g][1]}">${SVSRC[g][0]} (קו)</span>`).join('')}</div>`;
+  steps.forEach((s,i)=>{ const w1=i+1<steps.length?steps[i+1].w:words.length, [nm,c]=SVK[s.k]||SVK.g; let tx='', run=null;
+    const flush=()=>{ if(run){ tx+=run.g?`<span style="border-bottom:2px solid ${rgba(SVSRC[run.g][1],.75)}">${run.s.join(' ')}</span> `:run.s.join(' ')+' '; run=null; } };
+    for(let j=s.w;j<w1;j++){ if(am[j]){ flush(); tx+=`<span class="am">${esc(amudHe2(am[j]))}</span> `; } const g=SVSRC[TG[j]]?TG[j]:''; if(run&&run.g!==g) flush(); if(!run) run={g,s:[]}; run.s.push(esc(words[j])); }
+    flush();
+    h+=`<div class="svst" data-i="${i}" style="border-color:${c};background:#fff linear-gradient(${rgba(c,.09)},${rgba(c,.09)});margin-right:${Math.min(dep[i],mx)*16}px"><div class="lb" style="color:${c}">${nm}${ex?`<i>${esc(s.t)}</i>`:''}</div><div class="tx">${tx}</div>${s.d?`<div class="dd">${esc(s.d)}</div>`:''}</div>`; });
+  h+=`<p class="note">${ex?esc(ex.note)+' הכותרות וההסברים בניסוח שלנו; הנוסח — ויקיטקסט (CC-BY-SA).':'המבנה מחושב לפי המונחים (מיתיבי, איבעיא להו, לא קשיא, תא שמע, הלכתא…) ולכן מקורב: הוא לא יודע על מה עונה כל תירוץ, וקושיה על תירוץ נראית כקושיה חדשה. הקו מתחת למילים — פסוק, משנה או ברייתא (חישובי).'}</p>
+   <div class="acts" id="svex"></div>`;
+  P.innerHTML=h;
+  P.onclick=e=>{ const b=e.target.closest('[data-i]'); if(b) svSel(+b.dataset.i,'txt'); const x=e.target.closest('[data-ex]'); if(x) svOpen(x.dataset.ex); };
+  svIndex().then(ix=>{ const z=P.querySelector('#svex'); if(!z) return; z.innerHTML=`<span class="note" style="margin:0;width:100%">סוגיות לדוגמה:</span>`+ix.ex.filter(e=>!ex||e.id!==ex.id).map(e=>`<button class="btn" data-ex="${e.id}">${esc(e.he)} · ${esc(e.title)}</button>`).join(''); }).catch(()=>{}); }
+function svDia(){ const P=svEl.querySelector('#svdia'), {steps,dep}=SV;
+  const pw=Math.max(260,(W>1000?330:Math.min(W,560))-32), md=Math.max(1,...dep), NW=Math.min(230,pw-60), DX=Math.min(24,(pw-NW-4)/md), NH=46, GY=10;
+  const mc=document.createElement('canvas').getContext('2d'); mc.font='600 14px Assistant,sans-serif';
+  const fit=s=>{ if(mc.measureText(s).width<=NW-18) return s; while(s.length>1&&mc.measureText(s+'…').width>NW-18) s=s.slice(0,-1); return s+'…'; };
+  const X=i=>pw-2-dep[i]*DX, Y=i=>4+i*(NH+GY);
+  let lines='', nodes='';
+  steps.forEach((s,i)=>{ const [nm,c]=SVK[s.k]||SVK.g, xr=X(i), y=Y(i);
+    s.p.forEach(p=>{ const vx=X(p)-12, y0=Y(p)+NH, ym=y+NH/2; lines+=`<path d="M${vx} ${y0} V${ym} H${xr}" fill="none" stroke="${c}" stroke-width="1.6" stroke-opacity=".75"/><circle cx="${xr}" cy="${ym}" r="2.6" fill="${c}"/>`; });
+    nodes+=`<g class="nd" data-i="${i}"><rect x="${xr-NW}" y="${y}" width="${NW}" height="${NH}" rx="4" fill="${rgba(c,.12)}" stroke="${c}" stroke-width="1.2"/>
+      <text x="${xr-9}" y="${y+17}" direction="rtl" text-anchor="start" font-size="11.5" font-weight="700" fill="${c}">${i+1} · ${nm}</text>
+      <text x="${xr-9}" y="${y+36}" direction="rtl" text-anchor="start" font-size="14" font-weight="600" fill="#2b2a27">${esc(fit(s.t))}</text></g>`; });
+  const hh=Y(steps.length)+4;
+  P.innerHTML=`<h3>תרשים מבנה הסוגיה</h3><svg width="${pw}" height="${hh}" viewBox="0 0 ${pw} ${hh}" role="img" aria-label="תרשים מבנה הסוגיה">${lines}${nodes}</svg>
+   <p class="note">כל שלב קופסה; קו מחבר תשובה לשאלה, ותירוץ לקושיה שהוא מיישב. לחיצה על שלב — מסמנת אותו בטקסט.</p>`;
+  P.onclick=e=>{ const g=e.target.closest('[data-i]'); if(g) svSel(+g.dataset.i,'dia'); }; }
+function svSel(i,from){ SV.sel=i; svEl.querySelectorAll('.svst').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+  svEl.querySelectorAll('#svdia .nd rect').forEach(r=>{ const on=+r.parentNode.dataset.i===i; r.setAttribute('stroke-width',on?3:1.2); r.setAttribute('stroke',on?'#2b2a27':(SVK[SV.steps[+r.parentNode.dataset.i].k]||SVK.g)[1]); });
+  svEl.querySelectorAll('#dafbox .sw').forEach(w=>w.classList.toggle('on',+w.dataset.i===i));
+  if((from==='dia'||from==='daf')&&W<=1000) svTab('txt');
+  const b=svEl.querySelector(`.svst[data-i="${i}"]`), n=svEl.querySelector(`#svdia .nd[data-i="${i}"]`);
+  if(from!=='txt'&&b&&(from!=='daf'||W>1000||true)) b.scrollIntoView({block:'center',behavior:'smooth'}); if(from!=='dia'&&n&&W>1000) n.scrollIntoView({block:'nearest',behavior:'smooth'}); }
 function flyToBav(T){ const B=T||BAV; fitBox({x0:B.x0,x1:B.x1,y0:B.y0,y1:B.y1},true); }
 
 /* ---------- מפת התנ״ך: השמש, רחוק יותר מימין. גודלה לפי מספר המילים בכל פרק ---------- */
@@ -1228,7 +1408,7 @@ document.getElementById('zout').onclick=()=>zoomAt(1/1.8,W/2,H/2);
 document.getElementById('zfit').onclick=()=>{ fit(true); };
 document.getElementById('zall').onclick=()=>{ if(DEPTH) depthOn(false); fitAll(); };
 document.getElementById('zdepth').onclick=()=>depthOn(!DEPTH);
-addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; tourStop();
+addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; if(svOn()){ if(e.key==='Escape') svClose(); return; } tourStop();
   const s=80/cam.k; if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2,H/2); else if(e.key==='-') zoomAt(1/1.4,W/2,H/2);
   else if(e.key==='ArrowLeft'){cam.x-=s;need=true;} else if(e.key==='ArrowRight'){cam.x+=s;need=true;}
   else if(e.key==='ArrowUp'){cam.y-=s;need=true;} else if(e.key==='ArrowDown'){cam.y+=s;need=true;} else if(e.key==='Escape'){ closeCard(); layersOpen(false); yomiOpen(false); myOpen(false); }
@@ -1313,6 +1493,7 @@ lx.onclick=e=>{ const b=e.target.closest('[data-s]'); if(!b) return; sage=b.data
 
 function renderSugList(){
   document.getElementById('moons').innerHTML=
+   `<button class="moonrow" id="tosv"><span><b>סוגיות לדוגמה: הסוגיה בצבעי המבנה</b>צורת הדף מימין, הטקסט לפי שאלה, קושיה ותירוץ, ותרשים של מבנה הסוגיה</span></button>`+
    `<button class="moonrow" id="tolearn"><span><b>כרטיסי לימוד: הלכה ממקורה</b>עשרה נושאים — מהתורה, דרך המשנה, הגמרא, הרמב״ם והטור, ועד השולחן ערוך, עם קווים בין המפות</span></button>`+
    `<button class="moonrow" id="tobav"><span><b>התלמוד הבבלי — כל המסכתות</b>37 מסכתות בארבע חטיבות: זרעים ומועד, נשים, נזיקין, קדשים וטהרות</span></button>`+
    TMAPS.filter(B=>B.kind!=='bavli').map(B=>`<button class="moonrow" data-tm="${B.key}"><span><b>${esc(B.title)}</b>${esc(B.desc.split('. ')[0])}</span></button>`).join('')+
@@ -1320,6 +1501,7 @@ function renderSugList(){
    `<button class="moonrow" id="tosun"><span><b>מפת התנ״ך שלי</b>השמש, רחוק יותר מימין</span></button>`;
 }
 document.getElementById('moons').onclick=e=>{
+  if(e.target.closest('#tosv')){ learnIndex(); setTimeout(()=>{ const z=card.querySelector('#lsv'); if(z) z.scrollIntoView({block:'start'}); },300); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   if(e.target.closest('#tolearn')){ learnIndex(); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
   if(e.target.closest('#tosun')){ fitAll(); openSun(null); return; }
   if(e.target.closest('#tober')){ flyToBav(BAV.ber); openBav({T:BAV.ber}); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
@@ -1384,9 +1566,13 @@ function learnIndex(){
   const show=ix=>{ LIDX=ix; hideHint(); sel=null; if(LEARN){ LEARN=null; LSTEP=-1; document.getElementById('lpill').classList.remove('on'); need=true; }
     card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">כרטיסי לימוד</div><h2>הלכה ממקורה</h2>
      <p style="margin:0 0 8px;font-size:15px">כל כרטיס עוקב אחרי הלכה אחת מן הפסוק, דרך המשנה והגמרא, אל הרמב״ם, הטור והשולחן ערוך — וקו מחבר בין המפות.</p>
-     ${ix.map((c,i)=>`<button class="lstep" data-lc="${c.id}"><span class="ln">${i+1}</span><b>${esc(c.sub)}</b><span class="le">${c.n} שלבים</span></button>`).join('')}`;
+     ${ix.map((c,i)=>`<button class="lstep" data-lc="${c.id}"><span class="ln">${i+1}</span><b>${esc(c.sub)}</b><span class="le">${c.n} שלבים</span></button>`).join('')}
+     <h2 style="margin-top:14px">סוגיות לדוגמה</h2>
+     <p style="margin:0 0 8px;font-size:15px">הסוגיה נפתחת בצבעי המבנה שלה, עם צורת הדף ותרשים. (כל סוגיה אחרת — בלחיצה על הגמרא במפה, ״לפתוח את הסוגיה״.)</p>
+     <div id="lsv"></div>`;
     card.classList.add('on'); card.querySelector('.x').onclick=()=>{ card.onclick=null; closeCard(); };
-    card.onclick=e=>{ const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } };
+    card.onclick=e=>{ const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } const x=e.target.closest('[data-sv]'); if(x) svOpen(x.dataset.sv); };
+    svIndex().then(si=>{ const z=card.querySelector('#lsv'); if(z) z.innerHTML=si.ex.map((e,i)=>`<button class="lstep" data-sv="${e.id}"><span class="ln">${i+1}</span><b>${esc(e.he)} ${esc(amudHe2(e.daf))} · ${esc(e.title)}</b><span class="le">${e.n} שלבים</span><span class="w">${esc(e.sub)}</span></button>`).join(''); }).catch(()=>{});
     if(W<700) document.getElementById('panel').classList.add('shut'); };
   if(LIDX) return show(LIDX);
   fetch('data/learn/index.json').then(r=>r.json()).then(show).catch(()=>{});
@@ -1574,6 +1760,7 @@ function fromHash(){
   { const k={'mishna-yomit':'mishna','daf-yomi':'daf','rambam-yomi':'r3','rambam-3':'r3','rambam-1':'r1'}[h]; if(k){ yLoad().then(()=>{ YON=k; YOFF=0; yomiOpen(true); const d=yBuild(k)[yCyc(k,yToday()).i]; if(d&&d.bb) yGo(d); need=true; }); return true; } }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
   if(h==='learn'){ learnIndex(); return true; }
+  if(/^sugya-[a-z-]+$/.test(h)){ svOpen(h.slice(6)); return true; }
   if(/^learn-[a-z-]+$/.test(h)){ learnOpen(h.slice(6)); return true; }
   { const k={rambam:'rambam',zmanim:'rambam',ahava:'rambam','mishneh-torah':'rambam',shm:'shm','sefer-hamitzvot':'shm',tur:'tur',sa:'sa','shulchan-aruch':'sa',yer:'yer',yerushalmi:'yer',tos:'tos',tosefta:'tos',mhl:'mhl','midrash-halakha':'mhl',rbh:'rbh',rabbah:'rbh','midrash-rabbah':'rbh',agd:'agd',aggadah:'agd',zhr:'zhr',zohar:'zhr'}[h], B=k&&TMAPS.find(b=>b.key===k); if(B){ flyToBav(B); openBav(null,B); return true; } }
   const bm=h.match(/^b-([a-z-]+)$/); const bt=bm&&BAV.trs.find(t=>slug(t.en)===bm[1]); if(bt){ flyToBav(bt); openBav({T:bt}); return true; }
