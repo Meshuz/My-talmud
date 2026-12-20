@@ -65,7 +65,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #sunnote.on{display:flex}
 #top .dev{font:700 11.5px var(--f-ui);background:#5a2e12;color:#fff;border-radius:2px;padding:2px 7px;margin-right:8px;white-space:nowrap;align-self:center}
 #copy{position:fixed;bottom:3px;left:50%;transform:translateX(-50%);font:11px var(--f-ui);color:var(--gloss);pointer-events:none;white-space:nowrap;z-index:4;text-shadow:0 0 3px #f7f4ed,0 0 3px #f7f4ed}
-@media(max-width:700px){#copy{font-size:9.5px;bottom:1px}}
+@media(max-width:700px){#copy{font-size:9.5px;bottom:calc(64px + env(safe-area-inset-bottom))}}
 #lpill{left:50%;top:14px;transform:translateX(-50%);padding:6px 8px 6px 14px;display:none;align-items:center;gap:8px;font:600 14px var(--f-ui)}
 #lpill.on{display:flex}
 #lpill button{border:0;background:none;font:inherit;color:var(--accent-deep);cursor:pointer;padding:6px}
@@ -78,11 +78,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .lstep span.w{display:block;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
 #sunnote a{font-weight:600;color:var(--accent-deep)}
 .moonrow b{font:500 15px var(--f-disp);color:var(--ink);display:block}
-#lfab{right:14px;bottom:18px;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
-#lfab.on{background:var(--action);color:#fff}
-#yfab{right:14px;bottom:72px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
-#yfab.on{background:var(--action);color:#fff}
-#ycard{z-index:7;right:14px;bottom:182px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 214px);overflow:auto;padding:4px 16px 14px;display:none}
+#ycard{z-index:7;right:14px;bottom:96px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 128px);overflow:auto;padding:4px 16px 14px;display:none}
 #ycard.on{display:block}
 #ycard .lhead{display:flex;align-items:center;justify-content:space-between}
 #ycard h3{font:500 18px var(--f-disp);margin:8px 0 0}
@@ -97,10 +93,20 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .ybox .btn{min-height:40px;font-size:14.5px;padding:0 14px}
 .ybox .btn.ydone{background:#3f7f54;border-color:#3f7f54;color:#fff}
 .ybar{height:5px;background:rgba(0,0,0,.07);border-radius:3px;margin-top:10px;overflow:hidden}.ybar i{display:block;height:100%;background:#3f7f54}
-#mfab{right:14px;bottom:126px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:0;cursor:pointer;font:600 15px var(--f-ui);color:var(--ink)}
-#mfab.on{background:var(--action);color:#fff}
+/* התפריט התחתון — כמו במפת התנ״ך (משולם, 20.12.2026): היום · ללמוד · שלי · שכבות · עוד */
+#tabbar{position:fixed;z-index:6;left:0;right:0;bottom:0;display:flex;background:rgba(250,250,248,.97);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(30,33,37,.07);padding-bottom:env(safe-area-inset-bottom)}
+.tb{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;border:0;background:none;padding:7px 2px 6px;cursor:pointer;font:500 13.5px var(--f-ui);color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+.tb svg{width:25px;height:25px;flex:none}
+.tb:hover{color:var(--ink)}
+.tb.on{color:var(--accent-deep)}
+.tb.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2.5px;border-radius:0 0 2px 2px;background:var(--accent-deep)}
 #mfab.act:not(.on) svg{fill:#a3262a;stroke:#a3262a}
-#mcard{z-index:7;right:14px;bottom:182px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 214px);overflow:auto;padding:4px 16px 14px;display:none}
+#lfab.act::after{content:"";position:absolute;top:7px;left:calc(50% - 19px);width:9px;height:9px;border-radius:50%;background:#c2412f;box-shadow:0 0 0 2px rgba(250,250,248,.97)}
+@media(min-width:701px){
+  #tabbar{left:50%;right:auto;transform:translateX(-50%);bottom:20px;border:0;border-radius:3px;box-shadow:0 2px 12px rgba(30,33,37,.16);padding:0 6px}
+  .tb{width:86px;flex:none;min-height:58px}
+}
+#mcard{z-index:7;right:14px;bottom:96px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 128px);overflow:auto;padding:4px 16px 14px;display:none}
 #mcard.on{display:block}
 #mcard .lhead{display:flex;align-items:center;justify-content:space-between}
 #mcard h3{font:500 18px var(--f-disp);margin:8px 0 0}
@@ -124,11 +130,9 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .myedit{margin-top:8px}.myedit textarea{width:100%;box-sizing:border-box;font:15px/1.5 var(--f-ui);padding:8px;border:1px solid var(--rule);border-radius:3px;margin-bottom:6px;resize:vertical;background:#fff;color:var(--ink)}
 .mysync{margin-top:8px}
 #top .za-av{width:32px;height:32px;margin-right:4px}
-#lfab.act::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-deep);margin-right:-4px}
-#lfab.on.act::after{background:#fff}
 #tourcap{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:rgba(251,248,241,.97);border:1px solid #d9cdb6;border-radius:12px;padding:9px 20px;font:600 clamp(16px,2.2vw,22px) "Noto Serif Hebrew",serif;color:#1E2125;box-shadow:0 6px 24px rgba(60,40,20,.15);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
 #tourcap.on{opacity:1}#tourcap small{display:block;font:400 13px var(--f-ui);color:#6b5a45;margin-top:2px}
-#lcard{right:14px;bottom:74px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 110px);overflow:auto;padding:4px 16px 16px;display:none}
+#lcard{z-index:7;right:14px;bottom:96px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 128px);overflow:auto;padding:4px 16px 16px;display:none}
 #lcard.on{display:block}
 #lcard .lhead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-4px;z-index:2;margin:-4px -16px 0;padding:4px 16px 6px;background:rgb(250,250,248);border-bottom:1px solid var(--rule)}   /* הכותרת והסגירה נשארות למעלה גם כשגוללים (משולם, 19.12.2026) */
 #lcard h3{font:500 18px var(--f-disp);margin:8px 0 0}
@@ -172,7 +176,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #dbar button.on{background:#5a2e12;color:#fff}
 #dbar button.on small{color:#f0e2d6}
 @media(max-width:700px){#dbar{top:84px;transform:none;width:auto;flex-direction:row;flex-wrap:wrap;left:8px;right:8px;padding:4px}#dbar .dh,#dbar .dn{display:none}#dbar button{padding:4px 7px}#dbar button small{display:none}}
-#card{left:14px;bottom:18px;width:min(430px,calc(100vw - 28px));max-height:min(62vh,560px);overflow:auto;padding:16px 18px 16px;display:none;margin-left:58px}
+#card{left:14px;bottom:96px;width:min(430px,calc(100vw - 28px));max-height:min(62vh,560px);overflow:auto;padding:16px 18px 16px;display:none;margin-left:58px}
 #card.on{display:block}
 #card .x{position:absolute;top:6px;left:6px}
 #card .ref{font:600 13px var(--f-ui);color:var(--accent-deep)}
@@ -182,22 +186,26 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #card .txt{font:18px/1.85 var(--f-gloss);color:var(--ink)}
 #card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #card .acts .btn{min-height:40px;font-size:14.5px;padding:0 14px}
-#hint{left:50%;transform:translateX(-50%);bottom:18px;padding:8px 14px;font-size:13.5px;color:var(--ink-3);pointer-events:none;transition:opacity .6s}
+#hint{left:50%;transform:translateX(-50%);bottom:96px;padding:8px 14px;font-size:13.5px;color:var(--ink-3);pointer-events:none;transition:opacity .6s}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--cream);z-index:20;font:300 15px var(--f-ui);color:var(--gloss)}
 #load h1{font-size:34px;font-weight:300}
 #bar{width:220px;height:3px;background:var(--rule)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 @media (max-width:700px){
-  #top{top:auto;bottom:18px;left:72px;right:auto;height:44px}
-  #top .tag{display:none} #top .dev{position:absolute;top:-9px;left:10px;font-size:10px;padding:1px 6px}
-  #top .wm{font-size:15px}
-  #lcard{bottom:74px;max-height:60vh}
-  #yfab{bottom:72px;padding:0 12px}
-  #mfab{bottom:126px;padding:0 12px}
-  #mcard{bottom:182px;max-height:calc(100vh - 280px);right:8px;width:calc(100vw - 16px)}
-  #ycard{bottom:182px;max-height:calc(100vh - 280px);right:8px;width:calc(100vw - 16px)}
+  /* בטלפון: החשבון משמאל לחיפוש, כמו במפת התנ״ך; הכפתורים — בתפריט התחתון */
+  #top{top:14px;left:8px;padding:0 6px;height:56px;border-radius:28px}
+  #top .brand,#top .dev{display:none}
+  #top:not(:has(.za-av)){display:none}
+  #top .za-av{margin:0}
+  #panel{right:8px;width:calc(100vw - 80px)}
+  #ptog{display:none}
+  #lcard{bottom:calc(70px + env(safe-area-inset-bottom));max-height:calc(100vh - 160px);right:8px;width:calc(100vw - 16px)}
+  #zoom{left:8px;bottom:calc(78px + env(safe-area-inset-bottom))}
+  #zoom button{width:42px;height:40px;font-size:19px}
+  #mcard{bottom:calc(70px + env(safe-area-inset-bottom));max-height:calc(100vh - 160px);right:8px;width:calc(100vw - 16px)}
+  #ycard{bottom:calc(70px + env(safe-area-inset-bottom));max-height:calc(100vh - 160px);right:8px;width:calc(100vw - 16px)}
   #top .tag{display:none}
   #panel{max-height:46vh}
-  #card{margin-left:0;bottom:80px;max-height:48vh}
+  #card{margin-left:0;bottom:calc(70px + env(safe-area-inset-bottom));max-height:48vh}
   #hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -227,18 +235,22 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   </div>
 </div>
 
-<button id="lfab" class="float" aria-expanded="false" aria-controls="lcard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".55"/></svg>שכבות</button>
+<nav id="tabbar" aria-label="תפריט">
+  <button id="yfab" class="tb" aria-expanded="false" aria-controls="ycard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01" stroke-width="2.2"/></svg>היום</button>
+  <button id="tlearn" class="tb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/><path d="M15 9.5h3M15 12.5h3" stroke-width="1.3"/></svg>ללמוד</button>
+  <button id="mfab" class="tb" aria-expanded="false" aria-controls="mcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4Z"/></svg>שלי</button>
+  <button id="lfab" class="tb" aria-expanded="false" aria-controls="lcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5L12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 16.5 9.5 5 9.5-5" opacity=".55"/></svg>שכבות</button>
+  <button id="tmore" class="tb" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>עוד</button>
+</nav>
 <div id="lcard" class="float" role="dialog" aria-label="שכבות">
   <div class="lhead"><h3>שכבות</h3><span class="lhr"><button class="lreset" id="lreset" hidden>לכבות הכל</button><button class="ib" id="lclose" aria-label="סגירה">×</button></span></div>
   <div class="lsec"><div class="lmain">צבעי המשנה</div><div class="lgd">בחירה אחת: לפי מה לצבוע את המשניות במפת המשנה</div><div class="lrows" id="layers" role="radiogroup" aria-label="צבעי המשנה"></div><div id="lextra"></div></div>
   <div id="lmenu"></div>
 </div>
-<button id="yfab" class="float" aria-expanded="false" aria-controls="ycard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="1.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7 13h3v3H7zM14 13h3v3h-3z" fill="currentColor" stroke="none" opacity=".55"/></svg>לימוד יומי</button>
 <div id="ycard" class="float" role="dialog" aria-label="לימוד יומי">
   <div class="lhead"><h3>לימוד יומי</h3><button class="ib" id="yclose" aria-label="סגירה">×</button></div>
   <div id="ybody"><p class="note">טוען…</p></div>
 </div>
-<button id="mfab" class="float" aria-expanded="false" aria-controls="mcard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21Z"/></svg>שלי</button>
 <div id="mcard" class="float" role="dialog" aria-label="הסימניות וההערות שלי">
   <div class="lhead"><h3>הסימניות וההערות שלי</h3><button class="ib" id="mclose" aria-label="סגירה">×</button></div>
   <div id="mbody"></div>
@@ -1319,6 +1331,12 @@ function renderNav(){
 }
 document.getElementById('nav').onclick=e=>{ const b=e.target.closest('[data-t]'); if(!b) return; const t=TR[+b.dataset.t]; flyToTr(t); if(W<700) document.getElementById('panel').classList.add('shut'); };
 document.getElementById('ptog').onclick=()=>document.getElementById('panel').classList.toggle('shut');
+/* ״עוד״ = החלונית (המפות, המסכתות, הסיור); ״ללמוד״ = כרטיסי הלימוד */
+const tmore=document.getElementById('tmore'), panelEl=document.getElementById('panel');
+function morePaint(){ const on=!panelEl.classList.contains('shut'); tmore.classList.toggle('on',on); tmore.setAttribute('aria-expanded',on); }
+new MutationObserver(morePaint).observe(panelEl,{attributes:true,attributeFilter:['class']}); morePaint();
+tmore.onclick=()=>{ const open=panelEl.classList.contains('shut'); if(open){ layersOpen(false); yomiOpen(false); myOpen(false); } panelEl.classList.toggle('shut',!open); };
+document.getElementById('tlearn').onclick=()=>{ layersOpen(false); yomiOpen(false); myOpen(false); learnIndex(); if(W<700) panelEl.classList.add('shut'); };
 
 const q=document.getElementById('q'), res=document.getElementById('results');
 let qt=null;
