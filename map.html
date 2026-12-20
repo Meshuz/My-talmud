@@ -228,7 +228,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
   </div>
   <div id="pbody">
     <div id="results"></div>
-    <div class="sec"><button class="btn" id="tourbtn" style="width:100%;margin-bottom:10px">▶ סיור של חצי דקה במפה</button><button class="btn" data-install hidden style="width:100%;margin-bottom:10px">📲 התקנה כאפליקציה בנייד</button><p class="note" data-install-tip hidden>באייפון: לחצו על כפתור השיתוף בתחתית ספארי ובחרו ״הוספה למסך הבית״. באנדרואיד: תפריט הדפדפן ⋮ ← ״התקנת האפליקציה״.</p><h3>המפות</h3><div id="moons"></div>
+    <div class="sec"><button class="btn" id="tourbtn" style="width:100%;margin-bottom:10px">▶ סיור של חצי דקה במפה</button><a class="btn" href="/shelf" style="width:100%;margin-bottom:10px">📚 ארון הספרים על ציר הזמן</a><button class="btn" data-install hidden style="width:100%;margin-bottom:10px">📲 התקנה כאפליקציה בנייד</button><p class="note" data-install-tip hidden>באייפון: לחצו על כפתור השיתוף בתחתית ספארי ובחרו ״הוספה למסך הבית״. באנדרואיד: תפריט הדפדפן ⋮ ← ״התקנת האפליקציה״.</p><h3>המפות</h3><div id="moons"></div>
       <p class="note">כל המפות על קנבס אחד, לפי ציר הזמן: התנ״ך מימין, אחריו המשנה, התלמוד, הרמב״ם, הטור והשולחן ערוך. מתרחקים כדי לראות את כולן ואת סרגל התקופות שמתחתן.</p></div>
     <div class="sec"><h3>מסכתות</h3><div id="nav"></div></div>
     <p class="note">נוסח המשנה: תורת אמת, דרך הייצוא הפתוח של ספריא. הסיווגים בשכבות נעשו אוטומטית לפי מילות מפתח או ברמת מסכת, ואינם מדויקים בכל משנה.</p>
@@ -1563,6 +1563,7 @@ function fromHash(){
   if(h==='meeimatai'||h==='s-meeimatai'||h==='berakhot'){ flyToBav(BAV.ber); openBav({T:BAV.ber}); return true; }
   if(h==='bavli'){ flyToBav(); openBav(null); return true; }
   { const k={shas:'shas','masoret-hashas':'shas','torah-or':'torah','ein-mishpat':'ein'}[h]; if(k){ lnkOn[k]=true; lnkLoad(k); renderBLayers(); fitBox({x0:Math.min(BAV.x0,k==='ein'?Math.min(...TMAPS.filter(b=>['rambam','tur','sa'].includes(b.key)).map(b=>b.x0)):BAV.x0),x1:k==='torah'?SUN.x1:BAV.x1,y0:Math.min(BAV.y0,SUN.y0),y1:BAV.y1},true); return true; } }
+  if(h==='mishna'){ fitBox({x0:0,x1:WW,y0:0,y1:WH},true); return true; }
   if(h==='tanakh'||h==='sun'){ fitBox({x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1},true); return true; }
   { const k={aggada:'ha','halakha-aggada':'ha',moves:'mh','mahalach':'mh'}[h]; if(k){ blayer=k; renderBLayers(); flyToBav(); return true; } }
   if(h==='depth'){ depthOn(true); return true; }

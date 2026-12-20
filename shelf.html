@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ארון הספרים על ציר הזמן · התלמוד שלי</title>
+<meta name="claude:search" content="ארון הספרים היהודי על ציר הזמן: כ-160 ספרים מהתנ״ך ועד ימינו, בשורות לפי תחום (משנה ותלמוד, מדרש, פרשנות, הלכה, נושאי כלים, שו״ת, תפילה, מחשבה, קבלה, מוסר, חסידות), מימין לשמאל ובפרופורציה לשנים. לחיצה על ספר מאירה את שרשרת הספרים שהוא ניזון מהם.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#F4F2ED">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&family=Noto+Serif+Hebrew:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/talmud.css">
+<style>
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--paper)}
+#top{display:flex;align-items:center;gap:14px;padding:8px clamp(10px,2vw,20px);border-bottom:1px solid var(--rule);background:var(--cream);flex-wrap:wrap;position:relative;z-index:3}
+#top h1{font:400 clamp(17px,2vw,22px) var(--f-disp);white-space:nowrap}
+#top h1 small{font:400 13px var(--f-ui);color:var(--gloss);margin-inline-start:8px}
+#top .sp{flex:1}
+#top nav{display:flex;gap:14px;font:600 14px var(--f-ui)}
+#top nav a{text-decoration:none;color:var(--ink-2)}
+#q{width:min(240px,46vw);height:34px;border:1px solid var(--rule);border-radius:2px;padding:0 10px;font:15px var(--f-ui);background:#fff;color:var(--ink)}
+#res{position:absolute;top:100%;inset-inline-end:clamp(10px,2vw,20px);width:min(320px,92vw);background:#fff;border:1px solid var(--rule);box-shadow:0 6px 18px rgba(0,0,0,.1);display:none;max-height:60vh;overflow:auto}
+#res button{display:block;width:100%;text-align:right;border:0;background:none;padding:8px 12px;font:15px var(--f-ui);color:var(--ink);cursor:pointer}
+#res button small{color:var(--gloss);margin-inline-start:6px}
+#res button:hover,#res button.on{background:var(--accent-wash)}
+#wrap{flex:1;position:relative;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#cv.drag{cursor:grabbing}
+#zoom{position:absolute;left:12px;bottom:46px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#zoom button{width:40px;height:40px;border:1px solid var(--rule);background:#fff;border-radius:2px;font:600 19px var(--f-ui);color:var(--ink-2);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#zoom button#fit{font-size:12px}
+#top h1 i{display:inline-block;width:16px;height:5px;border-radius:1px;vertical-align:middle;margin-inline-end:5px;background:var(--ink-3)}
+#top h1 i.lg0{background:#fff;border:1.4px solid var(--ink-3);height:6px;margin-inline-start:2px}
+#card.r{left:auto;right:12px}
+#card h2{cursor:pointer}
+#card.min>:not(h2):not(.au):not(.x):not(.acts){display:none}
+#card.min .acts{margin-top:8px}
+#card .fn{font:12.5px/1.5 var(--f-ui);color:var(--gloss);margin:12px 0 0}
+#card{position:absolute;left:62px;bottom:46px;width:min(380px,calc(100% - 80px));max-height:calc(100% - 70px);overflow:auto;background:#fff;border:1px solid var(--rule);box-shadow:0 8px 28px rgba(0,0,0,.12);padding:16px 18px 14px;z-index:4;display:none}
+#card.on{display:block}
+#card h2{font:500 24px/1.2 var(--f-gloss);margin:0 0 2px;padding-inline-end:26px}
+#card .au{font:15px var(--f-ui);color:var(--ink-3)}
+#card .yr{font:600 14px var(--f-ui);color:var(--accent-deep);margin-top:6px}
+#card .ln{font:13px var(--f-ui);color:var(--gloss)}
+#card .nt{font:15.5px/1.6 var(--f-gloss);color:var(--ink-2);margin:8px 0 0}
+#card h3{font:700 13px var(--f-ui);color:var(--ink-3);margin:12px 0 5px}
+#card .chips{display:flex;flex-wrap:wrap;gap:5px}
+#card .chips button{border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:1px 10px;font:14px var(--f-ui);color:var(--ink);cursor:pointer}
+#card .chips button:hover{border-color:var(--accent);background:var(--accent-wash)}
+#card .chips button.d{color:#2f5577}
+#card .x{position:absolute;top:8px;left:10px;border:0;background:none;font:22px var(--f-ui);color:var(--gloss);cursor:pointer;line-height:1}
+#card label{display:flex;gap:6px;align-items:center;font:14px var(--f-ui);margin-top:10px;cursor:pointer}
+#card .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#card .acts a,#card .acts button{min-height:34px;padding:0 12px;font-size:14px}
+#hint{position:absolute;top:40px;left:50%;transform:translateX(-50%);background:rgba(30,33,37,.82);color:#fff;font:14px var(--f-ui);padding:6px 14px;border-radius:16px;z-index:2;pointer-events:none;transition:opacity .6s;width:max-content;max-width:calc(100% - 24px);text-align:center}
+@media (max-width:700px){
+  #top h1 small,#top nav a.lg,#hint .lg{display:none}
+  #card,#card.r{left:0;right:0;bottom:0;width:auto;max-height:50%;border-inline:0;border-bottom:0}
+  #zoom{bottom:44px}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="/" aria-label="התלמוד שלי — דף הבית"><img src="assets/favicon.svg" alt=""></a>
+  <h1>ארון הספרים על ציר הזמן<small><i class="lg1"></i>ממופה בטקסט מלא במפת המקורות · <i class="lg0"></i>עוד לא</small></h1>
+  <span class="sp"></span>
+  <input id="q" type="search" placeholder="חיפוש ספר או מחבר" autocomplete="off" aria-label="חיפוש ספר או מחבר">
+  <nav><a href="/map">מפת המקורות</a><a class="lg" href="/">דף הבית</a></nav>
+  <div id="res" role="listbox"></div>
+</header>
+<div id="wrap">
+  <canvas id="cv" aria-label="תרשים ארון הספרים על ציר הזמן"></canvas>
+  <div id="hint">לחצו על ספר כדי להאיר את הספרים שהוא ניזון מהם<span class="lg"> · גלגלת או צביטה לזום</span></div>
+  <div id="zoom"><button id="zin" aria-label="התקרבות">+</button><button id="zout" aria-label="התרחקות">−</button><button id="fit" aria-label="כל הציר">הכל</button></div>
+  <div id="card" role="dialog" aria-live="polite"></div>
+</div>
+<script>
+/* ארון הספרים על ציר הזמן (משולם, 20.12.2026): כל ספר במקומו בשנים, מימין (מוקדם) לשמאל (מאוחר), בשורה של תחומו.
+   הנתונים: data/shelf.json (tools/build_shelf.py) — לכל ספר ״ניזון מ״ = המקורות הישירים הידועים, לא ניתוח טקסט.
+   לחיצה על ספר: כל השרשרת שהובילה אליו (סגור טרנזיטיבי של ״ניזון מ״) מוארת, עם קווים בין כל ספר למקורותיו. */
+const ERAS=[ /* כמו בסרגל של map.html, בשנים למניינם */
+  {he:'המקרא',y0:-1312,y1:-312,c:'#8a6d3b'},
+  {he:'אנשי כנסת הגדולה והזוגות',y0:-312,y1:0,c:'#9a8a6a'},
+  {he:'התנאים',y0:0,y1:220,c:'#874A24'},
+  {he:'האמוראים',y0:220,y1:500,c:'#6d3b57'},
+  {he:'הסבוראים והגאונים',y0:500,y1:1038,c:'#3f6688'},
+  {he:'הראשונים',y0:1038,y1:1560,c:'#2f7f86'},
+  {he:'האחרונים',y0:1560,y1:2030,c:'#4f7a6a'}];
+const LCOL={tnk:'#8a6d3b',tal:'#874A24',mid:'#b9603f',pm:'#6f8f6b',pt:'#6d3b57',hl:'#3f6688',nk:'#5f86a8',sht:'#2f7f86',tf:'#b8892a',mch:'#55595F',kab:'#7a5a8c',mus:'#4f7a6a',has:'#9a6a34'};
+const YMIN=-1340, YMAX=2032, TOP=30, BOT=34, RH=38, LT=22, LP=6, REF=3;
+const FN='600 14px "Frank Ruhl Libre","Noto Serif Hebrew",serif', FA='12px Assistant,system-ui,sans-serif';
+const C=document.getElementById('cv'), X=C.getContext('2d');
+let BK=[],BY={},LN=[],KIDS={},TOTH=0,W=0,H=0,DPR=1;
+let k=1,cx=340,oy=0,kFit=1,svMin=1,AN={},sel=null,showDesc=false,ANC=new Map(),DES=new Map(),need=true,HITS=[];
+
+/* ---------- שנה עברית ---------- */
+const GU=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],GT=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],GH=['','ק','ר','ש','ת','תק','תר','תש','תת','תתק'];
+function heYear(ce){ const am=ce+3760; const th=Math.floor(am/1000), r=am%1000;
+  let s=GH[Math.floor(r/100)], tu=r%100; s+= tu===15?'טו':tu===16?'טז':GT[Math.floor(tu/10)]+GU[tu%10];
+  const t=GU[th]+'׳'; if(!s) return t; return t+(s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'); }
+const ce=y=>y<0?(-y)+' לפנה״ס':String(y);
+function yrs(b){ return b.y0===b.y1? heYear(b.y0)+' · '+ce(b.y0) : heYear(b.y0)+'–'+heYear(b.y1)+' · '+(b.y0<0&&b.y1<0?(-b.y0)+'–'+(-b.y1)+' לפנה״ס':ce(b.y0)+'–'+ce(b.y1)); }
+const shortA=a=>a.split(';')[0];
+
+/* ---------- טעינה ופריסה ---------- */
+async function load(){
+  const D=await (await fetch('data/shelf.json')).json();
+  LN=D.lanes; BK=D.books; BK.forEach(b=>{ BY[b.i]=b; KIDS[b.i]=[]; });
+  BK.forEach(b=>b.s.forEach(s=>KIDS[s].push(b.i)));
+  BK.forEach(b=>AN[b.i]=walk(b.i,u=>BY[u].s));
+  try{ await document.fonts.ready; }catch(e){}
+  BK.forEach(b=>{ X.font=FN; const nw=X.measureText(b.n).width; X.font=FA; b.tw=Math.max(nw,X.measureText(shortA(b.a)).width)+12; });
+  pack(); resize(); fitAll(); fromHash();
+  setTimeout(()=>document.getElementById('hint').style.opacity=0,5000);
+  loop();
+}
+/* כל תחום = שורה; בתוכה תתי-שורות כך שבזום REF אף תווית לא חופפת */
+function pack(){ let y=0;
+  for(const L of LN){
+    const it=BK.filter(b=>b.l===L.k).sort((a,b)=>a.y0-b.y0||b.p-a.p), ends=[];
+    for(const b of it){ const w=Math.max(b.y1-b.y0,b.tw/REF)+3; let r=ends.findIndex(e=>e<=b.y0); if(r<0){ r=ends.length; ends.push(0); } ends[r]=b.y0+w; b.row=r; }
+    L.rows=Math.max(1,ends.length); L.y=y; L.h=LT+L.rows*RH+LP; y+=L.h;
+    it.forEach(b=>b.yy=L.y+LT+b.row*RH);
+  }
+  TOTH=y;
+}
+function resize(){ const r=C.getBoundingClientRect(); DPR=Math.min(2,devicePixelRatio||1); W=r.width; H=r.height; C.width=W*DPR; C.height=H*DPR; kFit=(W-PR()-PL)/(YMAX-YMIN); svMin=Math.min(1,(AV()-10)/TOTH); clamp(); need=true; }
+addEventListener('resize',resize);
+/* בזום רחוק השורות מתכווצות לגובה (sv) כך שכל המדף במסך; התוויות שלא נכנסות — רק פס */
+const AV=()=>H-TOP-BOT, svOf=k=>Math.max(svMin,Math.min(1,k/REF));
+let sv=1;
+const sx=y=>W/2-(y-cx)*k, yearAt=x=>cx+(W/2-x)/k, sy=yy=>TOP+yy*sv-oy;
+/* מימין נשאר מקום לשמות התחומים, כדי שלא יסתירו את התורה */
+const PL=12, PR=()=>W>700?170:118;
+function clamp(){ k=Math.max(kFit,Math.min(80,k)); const lo=YMIN+(W/2-PR())/k, hi=YMAX-(W/2-PL)/k; cx=k<=kFit*1.0001||lo>hi?lo:Math.max(lo,Math.min(hi,cx));
+  sv=svOf(k); oy=Math.max(0,Math.min(Math.max(0,TOTH*sv-AV()+16),oy)); }
+function fitAll(){ k=kFit; clamp(); need=true; }
+
+/* ---------- בחירה: השרשרת ---------- */
+function walk(id,next){ const m=new Map(), q=[[id,0]];
+  while(q.length){ const [u,d]=q.shift(); for(const v of next(u)) if(!m.has(v)&&v!==id){ m.set(v,d+1); q.push([v,d+1]); } } return m; }
+function select(id,opts={}){
+  sel=id?BY[id]:null;
+  ANC=sel?AN[sel.i]:new Map(); DES=sel?walk(sel.i,u=>KIDS[u]):new Map();
+  history.replaceState(null,'',sel?'#'+sel.i:location.pathname);
+  renderCard(); need=true;
+  if(sel&&opts.fly) fly(sel);
+}
+const inSet=b=>!sel||b===sel||ANC.has(b.i)||(showDesc&&DES.has(b.i));
+
+/* ---------- מעבר מונפש ---------- */
+let anim=null;
+function animTo(k2,cx2,oy2){ anim={t0:performance.now(),k0:k,cx0:cx,oy0:oy,k2,cx2,oy2}; }
+const PH=()=>W<=700&&sel;  /* בטלפון הכרטיס תופס את חצי המסך התחתון */
+function fly(b){ const k2=Math.max(k,REF*1.3), s2=svOf(k2); animTo(k2,b.y0+(b.tw/2)/k2,b.yy*s2-(PH()?AV()*.22:AV()/2)+RH/2); }
+function flyChain(){ if(!sel) return; document.getElementById('card').classList.add('min'); const s=[sel,...[...ANC.keys()].map(i=>BY[i]),...(showDesc?[...DES.keys()].map(i=>BY[i]):[])];
+  const y0=Math.min(...s.map(b=>b.y0)), y1=Math.max(...s.map(b=>b.y0+b.tw/REF));
+  const k2=Math.max(kFit,Math.min(REF*1.3,(W-60)/(y1-y0))), s2=svOf(k2), v0=Math.min(...s.map(b=>b.yy))*s2, v1=(Math.max(...s.map(b=>b.yy))+RH)*s2, av=PH()?AV()*.5:AV();
+  animTo(k2,(y0+y1)/2,v1-v0<av?(v0+v1)/2-av/2:v0-10); }
+
+/* ---------- ציור ---------- */
+function loop(){ if(anim){ const t=Math.min(1,(performance.now()-anim.t0)/550), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    k=anim.k0*Math.pow(anim.k2/anim.k0,e); cx=anim.cx0+(anim.cx2-anim.cx0)*e; sv=svOf(k); oy=anim.oy0+(anim.oy2-anim.oy0)*e; clamp(); need=true; if(t>=1) anim=null; }
+  if(need){ need=false; draw(); } requestAnimationFrame(loop); }
+function rr(x,y,w,h){ X.beginPath(); X.rect(x,y,w,h); }
+function draw(){
+  X.setTransform(DPR,0,0,DPR,0,0); X.fillStyle='#FAFAF8'; X.fillRect(0,0,W,H); X.direction='rtl';
+  /* תקופות */
+  ERAS.forEach((e,i)=>{ const a=sx(e.y1),b=sx(e.y0); if(b<0||a>W) return; X.fillStyle=e.c; X.globalAlpha=i%2?.05:.09; X.fillRect(a,0,b-a,H); X.globalAlpha=.35; X.fillRect(a,0,1,H); X.globalAlpha=1; });
+  /* שורות התחומים */
+  X.save(); X.beginPath(); X.rect(0,TOP,W,H-TOP-BOT); X.clip();
+  LN.forEach((L,i)=>{ const y=sy(L.y); if(y>H||y+L.h*sv<TOP) return; if(i){ X.fillStyle='#E3E1DD'; X.fillRect(0,y,W,1); } });
+  if(sel) drawEdges();
+  HITS=[];
+  /* תוויות: בכל תת-שורה — קודם הנבחרים, אחר כך לפי חשיבות; תווית שחופפת — רק הפס */
+  const vis=BK.filter(b=>{ const y=sy(b.yy); return y<H&&y+RH>TOP&&sx(b.y0)>-10&&sx(b.y0)-Math.max(b.tw,(b.y1-b.y0)*k)<W+10; });
+  const lab=new Set(), occ=[], lh=sv>=.8?RH-2:19;
+  vis.slice().sort((a,b)=>(b===sel)-(a===sel)||(sel?(inSet(b)?1:0)-(inSet(a)?1:0):0)||a.p-b.p||a.y0-b.y0).forEach(b=>{
+    if(b.p===3&&k<REF*.45&&!(sel&&inSet(b))) return;
+    const xr=Math.max(sx(b.y0),Math.min(b.tw+2,sx(b.y0)+b.tw)), x1=xr+2, x0=xr-b.tw, y0=sy(b.yy)+2, y1=y0+lh;
+    if(occ.some(o=>x0<o[2]&&x1>o[0]&&y0<o[3]&&y1>o[1])) return; occ.push([x0,y0,x1,y1]); lab.add(b); });
+  for(const b of vis) drawBook(b,lab.has(b));
+  X.restore();
+  /* שמות התחומים, צמודים לימין */
+  X.font='700 12px Assistant,system-ui,sans-serif'; X.textAlign='right'; X.textBaseline='middle';
+  let ly=-1e9; LN.forEach(L=>{ const y=Math.max(sy(L.y)+11,TOP+11); if(y>H-BOT||y<ly+18||sy(L.y+L.h)<TOP+20) return; ly=y; const w=X.measureText(L.he).width+14;
+    X.fillStyle='rgba(244,242,237,.95)'; X.fillRect(W-w-4,y-9,w,18); X.fillStyle=LCOL[L.k]; X.fillRect(W-4,y-9,3,18); X.fillText(L.he,W-11,y+1); });
+  /* פס התקופות למעלה */
+  X.fillStyle='#F4F2ED'; X.fillRect(0,0,W,TOP); X.fillStyle='#E3E1DD'; X.fillRect(0,TOP-1,W,1);
+  X.textAlign='center'; X.font='600 13px Assistant,system-ui,sans-serif';
+  ERAS.forEach(e=>{ const a=Math.max(0,sx(e.y1)),b=Math.min(W,sx(e.y0)); if(b-a<30) return; const w=X.measureText(e.he).width; if(w>b-a-8) return; X.fillStyle=e.c; X.fillText(e.he,(a+b)/2,TOP/2+1); });
+  drawRuler();
+  if(sel) document.getElementById('card').classList.toggle('r',W>700&&sx(sel.y0)-sel.tw/2<W/2);
+}
+function drawBook(b,label){
+  const y=sy(b.yy), xr=sx(b.y0), xl=sx(b.y1), on=inSet(b), col=LCOL[b.l];
+  X.globalAlpha=on?1:.16;
+  const bw=Math.max(5,xr-xl), by=y+19;
+  if(b===sel){ X.fillStyle='rgba(176,106,59,.14)'; X.fillRect(xr-Math.max(b.tw,bw)-4,y+1,Math.max(b.tw,bw)+8,sv>=.8?RH-3:24); }
+  if(b.m){ X.fillStyle=col; X.fillRect(xr-bw,by,bw,5); } else { X.fillStyle='#fff'; X.fillRect(xr-bw,by,bw,5); X.strokeStyle=col; X.lineWidth=1.4; X.strokeRect(xr-bw+.7,by+.7,bw-1.4,3.6); }
+  if(label){ X.textAlign='right'; X.textBaseline='alphabetic';
+    const xt=Math.max(xr,Math.min(b.tw+2,xr+b.tw));  /* בקצה השמאלי — התווית נכנסת למסך */
+    X.font=FN; X.fillStyle=b===sel?'#874A24':'#1E2125'; X.fillText(b.n,xt,y+15);
+    if(sv>=.8){ X.font=FA; X.fillStyle='#6A6F76'; X.fillText(shortA(b.a),xt,y+34); }
+    HITS.push([xr-Math.max(b.tw,bw),y+2,xr+2,y+(sv>=.8?RH-2:24),b]); }
+  else HITS.push([xr-bw-4,by-6,xr+4,by+11,b]);
+  X.globalAlpha=1;
+}
+function drawEdges(){
+  const E=[], add=(s,t,kind)=>E.push([BY[s],BY[t],kind]);
+  const node=new Set([sel.i,...ANC.keys()]);
+  /* קווי הנבחר — כולם; בשאר השרשרת רק קווים שאין להם דרך עוקפת (כדי שלא ייווצר סבך) */
+  const via=(s,u,ok)=>BY[u].s.some(t=>t!==s&&ok(t)&&AN[t].has(s));
+  for(const u of node) for(const s of BY[u].s) if(node.has(s)&&(u===sel.i||!via(s,u,()=>true))) add(s,u,u===sel.i?2:1);
+  if(showDesc){ const dn=new Set([sel.i,...DES.keys()]); for(const u of dn) for(const c of KIDS[u]) if(dn.has(c)&&(u===sel.i||!via(u,c,t=>dn.has(t)))) add(u,c,u===sel.i?4:3); }
+  E.sort((a,b)=>a[2]===2?1:b[2]===2?-1:0);
+  for(const [s,t,kind] of E){
+    const x1=sx(s.y1), y1=sy(s.yy)+21, x2=sx(t.y0)+1, y2=sy(t.yy)+21, dx=Math.max(30,Math.abs(x1-x2)*.45);
+    X.beginPath(); X.moveTo(x1,y1); X.bezierCurveTo(x1-dx,y1,x2+dx,y2,x2,y2);
+    X.strokeStyle=kind===2?'#B06A3B':kind===1?'rgba(176,106,59,.38)':kind===4?'#3f6688':'rgba(63,102,136,.32)';
+    X.lineWidth=kind===2||kind===4?2.2:1.1; X.stroke();
+    if(kind===2||kind===4){ X.fillStyle=X.strokeStyle; X.beginPath(); X.moveTo(x2,y2); X.lineTo(x2+7,y2-3.5); X.lineTo(x2+7,y2+3.5); X.fill(); }
+  }
+}
+function drawRuler(){
+  const y=H-BOT; X.fillStyle='#F4F2ED'; X.fillRect(0,y,W,BOT); X.fillStyle='#E3E1DD'; X.fillRect(0,y,W,1);
+  const st=[10,25,50,100,250,500,1000].find(s=>s*k>=78)||1000;
+  const a0=Math.ceil((yearAt(W)+3760)/st)*st, a1=yearAt(0)+3760;
+  X.textAlign='center'; X.textBaseline='alphabetic';
+  for(let am=a0;am<=a1;am+=st){ const x=sx(am-3760); X.fillStyle='#55595F'; X.fillRect(x,y,1,5);
+    X.font='600 12.5px Assistant,system-ui,sans-serif'; X.fillText(heYear(am-3760),x,y+17);
+    X.font='10.5px Assistant,system-ui,sans-serif'; X.fillStyle='#6A6F76'; X.fillText(ce(am-3760),x,y+29); }
+  const xn=sx(2026); if(xn>0&&xn<W){ X.fillStyle='#B06A3B'; X.fillRect(xn,TOP,1.5,H-TOP-BOT); }
+}
+
+/* ---------- כרטיס ---------- */
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chip=(i,c)=>`<button class="${c||''}" data-go="${i}">${esc(BY[i].n)}</button>`;
+function renderCard(){
+  const el=document.getElementById('card');
+  if(!sel){ el.classList.remove('on'); el.innerHTML=''; return; }
+  const b=sel, L=LN.find(l=>l.k===b.l), roots=[...ANC.keys()].filter(i=>!BY[i].s.length);
+  el.innerHTML=`<button class="x" aria-label="סגירה" data-close>×</button><h2>${esc(b.n)}</h2><div class="au">${esc(b.a)}</div>
+   <div class="yr">${yrs(b)}</div><div class="ln">${esc(L.he)}</div>${b.d?`<p class="nt">${esc(b.d)}</p>`:''}
+   ${b.s.length?`<h3>ניזון ישירות מ־${b.s.length} ספרים</h3><div class="chips">${b.s.map(i=>chip(i)).join('')}</div>`:''}
+   ${ANC.size>b.s.length?`<h3>כל השרשרת: ${ANC.size} ספרים${roots.length?' · עד '+roots.map(i=>BY[i].n).join(', '):''}</h3>`:''}
+   ${KIDS[b.i].length?`<h3>${KIDS[b.i].length} ספרים ניזונים ממנו ישירות</h3><div class="chips">${KIDS[b.i].slice().sort((x,y)=>BY[x].y0-BY[y].y0).map(i=>chip(i,'d')).join('')}</div>
+   <label><input type="checkbox" id="desc" ${showDesc?'checked':''}> להאיר גם את מה שנבנה עליו (${DES.size})</label>`:''}
+   <div class="acts">${ANC.size?'<button class="btn" data-chain>להציג את כל השרשרת</button>':''}${b.m?`<a class="btn primary" href="/map${b.m}">לטקסט המלא במפת המקורות</a>`:''}</div>
+   <p class="fn">״ניזון מ״ — המקורות הישירים הידועים של הספר, לא ניתוח של הטקסט. התאריכים מקובלים ומקורבים; תאריכי המקרא לפי המסורת.</p>`;
+  el.classList.add('on'); el.classList.remove('min');
+}
+document.getElementById('card').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){ select(g.dataset.go,{fly:true}); return; }
+  if(e.target.closest('[data-close]')) select(null);
+  if(e.target.closest('h2')) e.currentTarget.classList.toggle('min');
+  if(e.target.closest('[data-chain]')) flyChain();
+});
+document.getElementById('card').addEventListener('change',e=>{ if(e.target.id==='desc'){ showDesc=e.target.checked; need=true; } });
+
+/* ---------- חיפוש ---------- */
+const Q=document.getElementById('q'), RES=document.getElementById('res'); let rsel=0, rlist=[];
+const norm=s=>s.replace(/[״׳"'\u0591-\u05C7]/g,'');
+function search(){ const v=norm(Q.value.trim()); if(!v){ RES.style.display='none'; return; }
+  rlist=BK.filter(b=>norm(b.n).includes(v)||norm(b.a).includes(v)).sort((a,b)=>(norm(b.n).startsWith(v))-(norm(a.n).startsWith(v))||a.p-b.p).slice(0,10); rsel=0;
+  RES.innerHTML=rlist.length?rlist.map((b,j)=>`<button data-i="${b.i}" class="${j?'':'on'}">${esc(b.n)}<small>${esc(shortA(b.a))}</small></button>`).join(''):'<button disabled>לא נמצא</button>';
+  RES.style.display='block'; }
+Q.addEventListener('input',search);
+Q.addEventListener('keydown',e=>{ if(e.key==='Enter'&&rlist[rsel]){ pick(rlist[rsel].i); } else if(e.key==='ArrowDown'||e.key==='ArrowUp'){ rsel=(rsel+(e.key==='ArrowDown'?1:-1)+rlist.length)%rlist.length; [...RES.children].forEach((c,j)=>c.classList.toggle('on',j===rsel)); e.preventDefault(); } else if(e.key==='Escape'){ RES.style.display='none'; } });
+RES.addEventListener('click',e=>{ const t=e.target.closest('[data-i]'); if(t) pick(t.dataset.i); });
+function pick(i){ RES.style.display='none'; Q.value=''; Q.blur(); select(i,{fly:true}); }
+document.addEventListener('click',e=>{ if(!e.target.closest('#top')) RES.style.display='none'; });
+
+/* ---------- תנועה: גרירה, גלגלת, צביטה ---------- */
+const P=new Map(); let drag=null, pinch=null;
+function zoomAt(f,x,py){ const y=yearAt(x); py=py==null?TOP+AV()/2:py; const wy=(py-TOP+oy)/sv; k*=f; clamp(); cx=y-(W/2-x)/k; oy=wy*sv-(py-TOP); clamp(); need=true; }
+C.addEventListener('pointerdown',e=>{ C.setPointerCapture(e.pointerId); P.set(e.pointerId,[e.offsetX,e.offsetY]); anim=null;
+  if(P.size===1) drag={x:e.offsetX,y:e.offsetY,cx,oy,moved:false};
+  else if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])*.3,k,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2}; drag=null; } });
+C.addEventListener('pointermove',e=>{ if(!P.has(e.pointerId)){ hover(e); return; } P.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pinch&&P.size===2){ const [a,b]=[...P.values()], d=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])*.3; zoomAt(pinch.k*d/Math.max(20,pinch.d)/k,pinch.mx,pinch.my); return; }
+  if(drag){ const dx=e.offsetX-drag.x, dy=e.offsetY-drag.y; if(Math.abs(dx)+Math.abs(dy)>6){ drag.moved=true; C.classList.add('drag'); }
+    if(drag.moved){ cx=drag.cx+dx/k; oy=drag.oy-dy; clamp(); need=true; } } });
+function up(e){ const was=drag; P.delete(e.pointerId); C.classList.remove('drag'); if(P.size<2) pinch=null;
+  if(was&&!was.moved&&P.size===0){ const b=hitAt(e.offsetX,e.offsetY); select(b?(b===sel?null:b.i):null); }
+  drag=null; }
+C.addEventListener('pointerup',up); C.addEventListener('pointercancel',e=>{ P.delete(e.pointerId); drag=null; pinch=null; });
+C.addEventListener('wheel',e=>{ e.preventDefault(); anim=null;
+  if(e.ctrlKey||Math.abs(e.deltaY)>=Math.abs(e.deltaX)&&!e.shiftKey){ if(e.ctrlKey) zoomAt(Math.exp(-e.deltaY*.01),e.offsetX,e.offsetY); else zoomAt(Math.exp(-e.deltaY*.0022),e.offsetX,e.offsetY); }
+  else { cx-=(e.shiftKey?e.deltaY:e.deltaX)/k*-1; clamp(); need=true; } },{passive:false});
+function hitAt(x,y){ let best=null,bd=1e9;
+  for(const h of HITS){ const [x0,y0,x1,y1,b]=h; if(x>=x0&&x<=x1&&y>=y0&&y<=y1) return b;
+    const d=Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1)); if(d<bd){ bd=d; best=b; } }
+  return bd<12?best:null; }
+function hover(e){ C.style.cursor=hitAt(e.offsetX,e.offsetY)?'pointer':''; }
+document.getElementById('zin').onclick=()=>zoomAt(1.6,W/2);
+document.getElementById('zout').onclick=()=>zoomAt(1/1.6,W/2);
+document.getElementById('fit').onclick=()=>{ anim=null; fitAll(); };
+addEventListener('keydown',e=>{ if(e.target===Q) return;
+  if(e.key==='+'||e.key==='=') zoomAt(1.4,W/2); else if(e.key==='-') zoomAt(1/1.4,W/2);
+  else if(e.key==='ArrowLeft'){ cx+=80/k; clamp(); need=true; } else if(e.key==='ArrowRight'){ cx-=80/k; clamp(); need=true; }
+  else if(e.key==='ArrowUp'){ oy-=60; clamp(); need=true; } else if(e.key==='ArrowDown'){ oy+=60; clamp(); need=true; }
+  else if(e.key==='Escape') select(null); });
+function fromHash(){ const h=decodeURIComponent(location.hash.slice(1)); if(BY[h]) select(h,{fly:true}); }
+addEventListener('hashchange',fromHash);
+load();
+</script>
+</body>
+</html>
