@@ -1795,22 +1795,25 @@ function tourRun(){
     const st=now=>{ if(!alive()) return r(); const u=Math.min(1,(now-t0)/dur), e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2, k=a.k*Math.exp(L*e);
       const f=Math.abs(L)>.2?(1/k-1/a.k)/(1/t.k-1/a.k):e; cam.x=a.x+(t.x-a.x)*f; cam.y=a.y+(t.y-a.y)*f; cam.k=k; need=true; u<1?requestAnimationFrame(st):r(); };
     requestAnimationFrame(st); });
-  const ber=BAV&&BAV.ber, c1=ber&&ber.chs[0], trB=TR.find(t=>t.en==='Berakhot');
-  closeCard(); layersOpen(false); document.getElementById('panel').classList.add('shut');
+  const ber=BAV&&BAV.ber, c1=ber&&ber.chs[0], trB=TR.find(t=>t.en==='Berakhot'), tm=k=>TMAPS.find(B=>B.key===k);
+  const uni=(...bs)=>{ bs=bs.filter(Boolean); return {x0:Math.min(...bs.map(b=>b.x0)),x1:Math.max(...bs.map(b=>b.x1)),y0:Math.min(...bs.map(b=>b.y0)),y1:Math.max(...bs.map(b=>b.y1))}; };
+  closeCard(); layersOpen(false); yomiOpen(false); document.getElementById('panel').classList.add('shut');
+  /* הסיור (משולם, 20.12.2026: לעדכן את דף ההדגמה למצב הנוכחי) — מהמבט הרחוק, דרך המשנה והתוספתא, הבבלי ושכבותיו, הלימוד היומי, ועד ההלכה והמדרש */
   (async()=>{
     const mish={x0:0,x1:WW,y0:0,y1:WH}, sun={x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1};
-    say('ששה סדרי משנה','כל סדר חטיבה, כל מסכת אריח'); await go(mish,900); await wait(1300); if(!alive()) return;
-    say('זום אאוט: כל המפות על ציר הזמן','מהתנ״ך ועד השולחן ערוך'); await go(WB.all,1800); await wait(1500); if(!alive()) return;
-    say('ימינה — התנ״ך','בפריסה של מפת התנ״ך שלי'); await go(sun,1500); await wait(1300); if(!alive()) return;
-    say('שמאלה וזום אין — מסכת ברכות','הפרקים בשמם ובנושאם'); await go(trB,1800); await wait(1300); if(!alive()) return;
-    say('שכבות: מדליקים…','צבע לכל סדר'); await go(mish,1000); layersOpen(true); layer='seder'; renderLayers(); need=true; await wait(1500); if(!alive()) return;
-    say('…מחליפים…','סוג משנה: מחלוקת, מעשה, מקרא'); layer='kind'; renderLayers(); need=true; await wait(1500); if(!alive()) return;
-    say('…ומכבים'); layer='none'; renderLayers(); need=true; await wait(900); layersOpen(false); if(!alive()) return;
-    if(c1){ say('למעלה — התלמוד הבבלי','בכל פרק אריח לכל משנה, ובו הסוגיות'); await go(c1,2000); await wait(1300); if(!alive()) return;
-      say('שכבת המקורות','פסוק · משנה · ברייתא · גמרא — כל אחד בצבעו'); blayer='src'; bavLoad(ber); renderBLayers(); need=true;
-      const t0=c1.tiles[0]; await go({x0:t0.x0,x1:t0.x0+(t0.x1-t0.x0)*.5,y0:t0.y0,y1:t0.y0+300},1500,.9); await wait(1700); blayer='none'; renderBLayers(); need=true; if(!alive()) return; }
-    if(RMB){ say('שמאלה — משנה תורה לרמב״ם','והלאה: הטור והשולחן ערוך'); await go(RMB,1900); await wait(1300); if(!alive()) return; }
-    say('עכשיו תורכם','גוררים כדי לזוז · גלגלת או צביטה לזום · לחיצה פותחת כרטיס'); await go(WB.all,1600); await wait(2600); if(alive()) tourStop();
+    say('מפת המקורות','התורה כולה — כל ספר מפה, על ציר הזמן'); await go(WB.all,900); await wait(1600); if(!alive()) return;
+    say('ששה סדרי משנה','ומעליהם התוספתא ומדרשי ההלכה'); await go(uni(mish,tm('tos'),tm('mhl')),1500); await wait(1200); if(!alive()) return;
+    say('מתקרבים — מסכת ברכות','הפרקים בשמם ובנושאם'); await go(trB,1500); await wait(1100); if(!alive()) return;
+    say('שכבות על המשנה','סוג משנה: מחלוקת, מעשה, מקרא'); layer='kind'; renderLayers(); need=true; await wait(1400); layer='none'; renderLayers(); need=true; if(!alive()) return;
+    if(c1){ say('התלמוד הבבלי','בכל פרק משנה אחר משנה, ובהן הסוגיות'); await go(c1,1700); await wait(1000); if(!alive()) return;
+      const t0=c1.tiles[0]; bavLoad(ber); await go({x0:t0.x0,x1:t0.x0+(t0.x1-t0.x0)*.5,y0:t0.y0,y1:t0.y0+300},1400,.9); if(!alive()) return;
+      say('שכבת המקורות','פסוק · משנה · ברייתא · גמרא — כל אחד בצבעו'); blayer='src'; renderBLayers(); need=true; await wait(1500); if(!alive()) return;
+      say('הלכה ואגדה','קטעי האגדה בכל הש״ס, לפי עין יעקב'); blayer='ha'; renderBLayers(); need=true; await wait(1500); blayer='none'; renderBLayers(); need=true; if(!alive()) return; }
+    say('קווים בין המקורות','מסורת הש״ס: כל סוגיה ומקבילותיה'); lnkOn.shas=true; lnkLoad('shas'); renderBLayers(); need=true; await go(BAV,1600); await wait(1500); lnkOn.shas=false; renderBLayers(); need=true; if(!alive()) return;
+    say('לימוד יומי','דף יומי כלוח שחמט על הבבלי — והיום מסומן'); await yLoad(); if(!alive()) return; YON='daf'; YOFF=0; need=true; await wait(1900); YON=null; need=true; if(!alive()) return;
+    if(RMB){ say('שמאלה — ההלכה','משנה תורה לרמב״ם, הטור והשולחן ערוך'); await go(uni(RMB,tm('tur'),tm('sa')),1700); await wait(1200); if(!alive()) return; }
+    say('ימינה — התנ״ך','בפריסה של מפת התנ״ך שלי'); await go(sun,1700); await wait(1000); if(!alive()) return;
+    say('עכשיו תורכם','גוררים כדי לזוז · גלגלת או צביטה לזום · לחיצה פותחת כרטיס'); await go(WB.all,1500); await wait(2200); if(alive()) tourStop();
   })();
 }
 document.getElementById('tourbtn').onclick=()=>tourRun();
