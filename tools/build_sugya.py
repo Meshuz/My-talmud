@@ -3,7 +3,8 @@
 לכל סוגיה: רשימת שלבים — סוג (שאלה, קושיה, תירוץ…), מילות הפתיחה של השלב (נבדקות מול הנוסח שבמפה), כותרת והסבר בניסוח שלנו,
 ומי ההורה בתרשים (השאלה שהתשובה עונה עליה, הקושיה שהתירוץ מיישב). כל שלב נמשך עד תחילת השלב הבא.
 פלט: data/sugya/<id>.json + data/sugya/index.json. שימוש: python3 tools/build_sugya.py"""
-import json, os, re
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
 D = os.path.join(os.path.dirname(__file__), '..', 'data')
 
 def norm(w):
@@ -112,29 +113,57 @@ EX = [
   ]),
 ]
 
+from sugya_yomi import EX as EX_YOMI
+KINDS['c'] = 'צד בבעיה'
+
+def tr_text(en):
+    return json.load(open(os.path.join(D, 'bavli', 't', en.replace(' ', '_') + '.json')))
+
+def locate(lines, li, q, end=False):
+    """מיקום מילים בשורה: התחלה (end=False) או סוף כולל (end=True); q=None בסוף = עד סוף השורה"""
+    ws = lines[li].split(' ')
+    if q is None: return len(ws)
+    qq = [norm(w) for w in q.split(' ')]; nw = [norm(w) for w in ws]
+    for j in range(len(nw)):
+        if nw[j:j + len(qq)] == qq: return j + len(qq) if end else j
+    raise SystemExit('לא נמצא ״%s״ בשורה %d: %s' % (q, li, lines[li]))
+
 def build(e):
-    T, li, n, name = sugya(e['en'], e['k'])
-    d = json.load(open(os.path.join(D, 'bavli', 't', e['en'].replace(' ', '_') + '.json')))
-    words = ' '.join(d['lines'][li:li + n]).split(' ')
+    d = tr_text(e['en']); T = next(t for t in LAY['trs'] if t['en'] == e['en'])
+    if 'k' in e:
+        _, li, n, name = sugya(e['en'], e['k']); li0, w0, li1 = li, 0, li + n - 1; w1 = len(d['lines'][li1].split(' '))
+    else:
+        li0, w0 = e['s'][0], locate(d['lines'], *e['s']); li1 = e['e'][0]; w1 = locate(d['lines'], li1, e['e'][1], True)
+    words = []
+    for li in range(li0, li1 + 1):
+        ws = d['lines'][li].split(' '); words += ws[(w0 if li == li0 else 0):(w1 if li == li1 else len(ws))]
     nw = [norm(w) for w in words]
-    out, pos = [], 0
-    for i, (k, q, t, why, p) in enumerate(e['steps']):
+    keys = {}; out, pos = [], 0
+    for i, st in enumerate(e['steps']):
+        if len(st) == 6: key, k, q, t, why, p = st
+        else: (k, q, t, why, p), key = st, i
         assert k in KINDS, k
         qq = [norm(w) for w in q.split(' ')]
         at = next((j for j in range(pos, len(nw)) if nw[j:j + len(qq)] == qq), None)
         if at is None: raise SystemExit('%s: לא נמצא ״%s״ אחרי המילה %d' % (e['id'], q, pos))
         ps = [] if p is None else (p if isinstance(p, list) else [p])
-        assert all(0 <= x < i for x in ps), (e['id'], i, ps)
+        ps = [keys[x] if x in keys else x for x in ps] if len(st) == 6 else ps
+        assert all(isinstance(x, int) and 0 <= x < i for x in ps), (e['id'], i, ps)
+        keys[key] = i
         out.append({'k': k, 'w': at, 't': t, 'd': why, 'p': ps})
         pos = at + 1
-    return {'id': e['id'], 'en': e['en'], 'he': T['he'], 'k': e['k'], 'li': li, 'n': n, 'nw': len(words), 'name': name,
-            'daf': e['daf'], 'title': e['title'], 'sub': e['sub'], 'note': e['note'], 'steps': out}
+    am = [a for l, w, a in d['am'] if (l, w) <= (li0, w0)]
+    a0 = am[-1] if am else '2a'
+    a1 = ([a for l, w, a in d['am'] if (l, w) < (li1, w1)] or [a0])[-1]
+    return {'id': e['id'], 'en': e['en'], 'he': T['he'], 'li0': li0, 'w0': w0, 'li1': li1, 'w1': w1, 'nw': len(words),
+            'daf': a0, 'daf1': a1, 'title': e['title'], 'sub': e['sub'], 'note': e['note'], 'steps': out, 'yomi': e.get('yomi', False)}
 
+for e in EX_YOMI: e['yomi'] = True
 os.makedirs(os.path.join(D, 'sugya'), exist_ok=True)
 idx = []
-for e in EX:
+for e in EX + EX_YOMI:
     r = build(e)
     json.dump(r, open(os.path.join(D, 'sugya', e['id'] + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-    idx.append({k: r[k] for k in ('id', 'en', 'he', 'k', 'li', 'daf', 'title', 'sub')} | {'n': len(r['steps'])})
-    print(r['id'], len(r['steps']), 'שלבים', r['nw'], 'מילים')
+    idx.append({k: r[k] for k in ('id', 'en', 'he', 'li0', 'w0', 'li1', 'w1', 'daf', 'daf1', 'title', 'sub', 'yomi')} | {'n': len(r['steps'])})
+    print(r['id'], r['daf'], '–', r['daf1'], len(r['steps']), 'שלבים', r['nw'], 'מילים')
 json.dump({'kinds': KINDS, 'ex': idx}, open(os.path.join(D, 'sugya', 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
