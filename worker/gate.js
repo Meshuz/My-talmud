@@ -28,6 +28,11 @@
      admin-only layers stay closed: they need a Zion admin account, not a password) — with its own cookie
      (zion_pass_<name>, on .d-zion.org, derived from that password). To close one person's access, delete (or change)
      his secret in the three Workers; nobody else is signed out. The main password is not touched.
+   - A shared, limited password (Dec 2026; secret SHARED_PASSWORD, only in the Workers it should open — my-talmud, my-siddur):
+     opens only the addresses the site lists in worker/site.js → shared.pages, minus what is listed in shared.hide. Files of
+     a hidden part are 404 / sent to shared.home here, in the Worker; the page also gets window.ZION_SHARED = {hide:[…]} so its
+     buttons disappear. Its cookie (zion_shared, on .d-zion.org) opens nothing in a Worker without the secret. No secret or no
+     SITE.shared = no such access. To end it, delete or change the secret; to hide more, add a key to shared.hide.
    - Passwords are compared in constant time. Rate-limit /__gate and /__demo with a Cloudflare rule (Security →
      WAF → Rate limiting rules) — a Worker alone cannot count attempts across requests.
    - Every response gets the security headers in SECURITY_HEADERS (below).
@@ -194,6 +199,7 @@ async function handle(request, env) {
       if (env.GALLERY_PASSWORD && await same(form.get('password'), env.GALLERY_PASSWORD)) return gallerySignIn(env);
       if (env.GUEST_PASSWORD && await same(form.get('password'), env.GUEST_PASSWORD)) return guestSignIn(env, next);
       for (const [name, p] of personal(env)) if (await same(form.get('password'), p)) return personSignIn(url, name, p, next);
+      if (env.SHARED_PASSWORD && SITE.shared && await same(form.get('password'), env.SHARED_PASSWORD)) return sharedSignIn(url, env, next);
       return page(next, true);
     }
     if (url.pathname === '/__gate/out') {
@@ -202,6 +208,7 @@ async function handle(request, env) {
       h.append('Set-Cookie', cookie(url.hostname, '', 0, DEMO_COOKIE));
       h.append('Set-Cookie', cookie('', '', 0, GALLERY_COOKIE));
       h.append('Set-Cookie', cookie('', '', 0, GUEST_COOKIE));
+      h.append('Set-Cookie', cookie(url.hostname, '', 0, SHARED_COOKIE));
       for (const name of personCookies(request)) h.append('Set-Cookie', cookie(url.hostname, '', 0, name));
       return new Response(null, { status: 303, headers: h });
     }
@@ -209,6 +216,7 @@ async function handle(request, env) {
     if (await same(readCookie(request, COOKIE), token)) return serve(request, env, url);
     if (await guestOk(request, env)) return serve(request, env, url);
     if (await personOk(request, env)) return serve(request, env, url);
+    if (await sharedOk(request, env)) return sharedServe(request, env, url);
     /* this site's own open addresses (worker/site.js → public), for every visitor, demo and gallery ones included */
     if ((SITE.public || []).some(re => re.test(url.pathname))) return env.ASSETS.fetch(request);
     if (await demoOk(request, env)) {
@@ -315,6 +323,46 @@ async function personSignIn(url, name, p, next) {
 function personCookies(request) {
   return (request.headers.get('Cookie') || '').split(';').map(x => x.trim().split('=')[0])
     .filter(k => /^zion_pass_[a-z0-9_]{1,40}$/.test(k));
+}
+
+/* the shared, limited password (secret SHARED_PASSWORD + SITE.shared — see the top):
+   shared = { home, pages: [regex…], parts: { key: [regex of its files…] }, hide: [key…] } */
+const SHARED_COOKIE = 'zion_shared';
+async function sharedOk(request, env) {
+  return !!(env.SHARED_PASSWORD && SITE.shared) &&
+    await same(readCookie(request, SHARED_COOKIE), await sign(env.SHARED_PASSWORD, 'zion-shared-v1'));
+}
+async function sharedSignIn(url, env, next) {
+  return new Response(null, { status: 303, headers: { 'Cache-Control': 'no-store',
+    'Location': sharedAllowed(new URL(next, url).pathname) ? next : SITE.shared.home,
+    'Set-Cookie': cookie(url.hostname, await sign(env.SHARED_PASSWORD, 'zion-shared-v1'), DAYS * 86400, SHARED_COOKIE) }});
+}
+/* checked on the decoded address, so an encoded letter (/data/%73ugya/) or a doubled slash is no way around a hidden part */
+function sharedAllowed(path) {
+  const S = SITE.shared;
+  try { path = decodeURIComponent(path); } catch (e) { return false; }
+  if (/[%\\\x00-\x1f]|\/\/|\/\.\.?(\/|$)/.test(path)) return false;
+  return S.pages.some(re => re.test(path)) && !(S.hide || []).some(k => ((S.parts || {})[k] || []).some(re => re.test(path)));
+}
+async function sharedServe(request, env, url) {
+  const S = SITE.shared;
+  if (!sharedAllowed(url.pathname)) {
+    if (PUBLIC.some(re => re.test(url.pathname))) return env.ASSETS.fetch(request);
+    if (request.method === 'GET' && /text\/html/.test(request.headers.get('Accept') || '') && url.pathname !== S.home) {
+      return new Response(null, { status: 302, headers: { 'Location': S.home, 'Cache-Control': 'no-store' } });
+    }
+    return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  if (!S.html.test(url.pathname)) return env.ASSETS.fetch(request);
+  /* a page: a fresh GET (a 304 would leave the browser with a copy that hides nothing), with the list of hidden parts */
+  const res = await env.ASSETS.fetch(new Request(url, { method: 'GET' }));
+  if (!res.ok) return res;
+  const tag = '<script>window.ZION_SHARED=' + JSON.stringify({ hide: S.hide || [] }) + '</script>';
+  const html = (await res.text()).replace(/<meta charset="?utf-8"?\s*\/?>/i, m => m + tag);
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', 'private, no-store');
+  headers.delete('ETag');
+  return new Response(html, { status: 200, headers });
 }
 
 /* /app: whatever the gate decides, the file that answers is the app's page (SITE.app) */

@@ -6,5 +6,23 @@
 export default {
   app: '/map',
   moved: ['/sugyot.html', '/sugyot/'],
+  /* הסיסמה המשותפת (סוד SHARED_PASSWORD; משולם, 22.12.2026: ״גישה לאתר התלמוד, טיפה מוגבלת, עם אופציה להסתיר דברים״).
+     להסתיר חלק = להוסיף את המפתח שלו ל-hide; להחזיר = למחוק אותו משם. מי שנכנס בסיסמה הראשית רואה תמיד הכול.
+     מפות: yer ירושלמי · shm ספר המצוות · rambam משנה תורה · tur טור · sa שולחן ערוך · tos תוספתא · mhl מדרשי הלכה ·
+           rbh מדרש רבה · agd מדרשי אגדה · zhr זוהר
+     לימוד: learn הלכה ממקורה · sugya פתיחת סוגיה · kamdat המשנה בשיטת כאמד״ט · yomi לימוד יומי · shelf ארון הספרים
+     קווים: shas מסורת הש״ס · torah תורה אור · ein עין משפט
+     שכבות (רק הכפתור מוסתר, הנתון יושב בתוך קובצי הטקסט): bsrc · hsrc · bha · bmh · daf */
+  shared: {
+    home: '/map',
+    html: /^\/(map|app|shelf)$/,
+    pages: [/^\/(map|app|shelf|sw\.js)$/, /^\/assets\//, /^\/data\//, /^\/img\//],
+    parts: Object.assign(
+      Object.fromEntries(['yer', 'shm', 'rambam', 'tur', 'sa', 'tos', 'mhl', 'rbh', 'agd', 'zhr', 'learn', 'sugya', 'kamdat']
+        .map(k => [k, [new RegExp('^/data/' + k + '/')]])),
+      Object.fromEntries(['shas', 'torah', 'ein'].map(k => [k, [new RegExp('^/data/links/' + k + '\\.json$')]])),
+      { yomi: [/^\/data\/yomi\.json$/], shelf: [/^\/shelf$/, /^\/data\/shelf\.json$/] }),
+    hide: ['learn', 'sugya', 'kamdat', 'shelf']
+  },
   open: [/^\/assets\/(favicon|talmud-mark)\.svg$/, /^\/hello(\.html)?\/?$/, /^\/assets\/talmud\.css$/, /^\/assets\/demo\/[\w.-]+\.(jpg|mp4)$/]
 };
