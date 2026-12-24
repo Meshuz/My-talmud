@@ -131,6 +131,21 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 .mysync{margin-top:8px}
 #top .za-av{width:32px;height:32px;margin-right:4px}
 #tourcap{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:40;background:rgba(251,248,241,.97);border:1px solid #d9cdb6;border-radius:12px;padding:9px 20px;font:600 clamp(16px,2.2vw,22px) "Noto Serif Hebrew",serif;color:#1E2125;box-shadow:0 6px 24px rgba(60,40,20,.15);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw}
+/* ההדגמה המודרכת של הלימוד (#demo): פס בתחתית; כל השאר מתקפל מעליו (--sdh = גובה הפס) */
+#sd{position:fixed;inset:auto 0 0 0;z-index:45;display:none;background:rgba(251,248,241,.98);border-top:3px solid var(--accent-deep);box-shadow:0 -6px 24px rgba(60,40,20,.14);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+#sd.on{display:block}
+#sd .in{max-width:900px;margin-inline:auto;display:flex;gap:18px;align-items:center}
+#sd .tx{flex:1;min-width:0}
+#sd .n{font:600 13px var(--f-ui);color:var(--accent-deep)}
+#sd b.t{display:block;font:600 21px/1.35 "Noto Serif Hebrew",serif;color:#1E2125;margin:1px 0 3px}
+#sd p{margin:0;font:16px/1.55 var(--f-ui);color:var(--ink-2)}
+#sd .bt{display:flex;gap:8px;flex:none}
+#sd .btn{min-height:44px;padding:0 16px;font-size:15.5px}
+#sd .btn[hidden]{display:none}
+body.sdon #tabbar,body.sdon #hint,body.sdon #tourcap{display:none!important}
+body.sdon #sv{bottom:var(--sdh)}
+body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - var(--sdh) - 90px))}
+@media (max-width:700px){#sd{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#sd .in{flex-direction:column;align-items:stretch;gap:9px}#sd b.t{font-size:18px}#sd p{font-size:15px;line-height:1.5}#sd .bt .nx{flex:1}body.sdon #card{max-height:36vh}}
 #tourcap.on{opacity:1}#tourcap small{display:block;font:400 13px var(--f-ui);color:#6b5a45;margin-top:2px}
 #lcard{z-index:7;right:14px;bottom:96px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 128px);overflow:auto;padding:4px 16px 16px;display:none}
 #lcard.on{display:block}
@@ -309,6 +324,7 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 <div id="copy">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות</div>
 
 <div id="tourcap" role="status" aria-live="polite"></div>
+<div id="sd" role="region" aria-label="הדגמה מודרכת"><div class="in"><div class="tx" aria-live="polite"><span class="n"></span><b class="t"></b><p></p></div><div class="bt"><button class="btn x">סיום</button><button class="btn pv">הקודם</button><button class="btn primary nx">הבא ←</button></div></div></div>
 <div id="panel" class="float">
   <div id="phead">
     <input id="q" type="search" placeholder="חיפוש מילה או ביטוי במשנה ובגמרא…" enterkeyhint="search" aria-label="חיפוש במשנה">
@@ -1661,7 +1677,8 @@ function learnOpen(id){
 let LIDX=null;
 function learnIndex(){
   const show=ix=>{ LIDX=ix; hideHint(); sel=null; if(LEARN){ LEARN=null; LSTEP=-1; document.getElementById('lpill').classList.remove('on'); need=true; }
-    card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">כרטיסי לימוד</div>${hid('learn')?'':`<h2>הלכה ממקורה</h2>
+    card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">כרטיסי לימוד</div>
+     <div class="acts" style="margin:6px 0 12px"><button class="btn primary" data-demo="1">הדגמה: איך לומדים כאן</button><a class="btn" href="/study" target="_blank" rel="noopener">מדריך</a></div>${hid('learn')?'':`<h2>הלכה ממקורה</h2>
      <p style="margin:0 0 8px;font-size:15px">כל כרטיס עוקב אחרי הלכה אחת מן הפסוק, דרך המשנה והגמרא, אל הרמב״ם, הטור והשולחן ערוך — וקו מחבר בין המפות.</p>
      ${ix.map((c,i)=>`<button class="lstep" data-lc="${c.id}"><span class="ln">${i+1}</span><b>${esc(c.sub)}</b><span class="le">${c.n} שלבים</span></button>`).join('')}`}
      ${hid('sugya')?'':`<h2 style="margin-top:14px">סוגיות לדוגמה</h2>
@@ -1671,7 +1688,7 @@ function learnIndex(){
      <p style="margin:0 0 8px;font-size:15px">כל משנה מחולקת לכותרת, אומר, מקרה, דין וטעם (שיטת הלימוד של עמותת סולמות), עם צבעים ותרשים.</p>
      <div id="lkm"></div>`}`;
     card.classList.add('on'); card.querySelector('.x').onclick=()=>{ card.onclick=null; closeCard(); };
-    card.onclick=e=>{ const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } const x=e.target.closest('[data-sv]'); if(x) svOpen(x.dataset.sv); const q=e.target.closest('[data-km]'); if(q) kmOpen(q.dataset.km); };
+    card.onclick=e=>{ if(e.target.closest('[data-demo]')) return sdRun(); const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } const x=e.target.closest('[data-sv]'); if(x) svOpen(x.dataset.sv); const q=e.target.closest('[data-km]'); if(q) kmOpen(q.dataset.km); };
     svIndex().then(si=>{ const z=card.querySelector('#lsv'); if(z) z.innerHTML=svList(si.ex); }).catch(()=>{});
     kmIndex().then(ix=>{ const z=card.querySelector('#lkm'); if(z) z.innerHTML=ix.ms.map((e,i)=>`<button class="lstep" data-km="${e.id}"><span class="ln">${i+1}</span><b>${esc(e.he.replace(/^משנה /,''))} · ${esc(e.title)}</b><span class="le">${e.n} חלקים</span></button>`).join(''); }).catch(()=>{});
     if(W<700) document.getElementById('panel').classList.add('shut'); };
@@ -1862,6 +1879,7 @@ function fromHash(){
   if(h==='mine'||h==='bookmarks'||h==='notes'){ myOpen(true); return true; }
   { const k={'mishna-yomit':'mishna','daf-yomi':'daf','rambam-yomi':'r3','rambam-3':'r3','rambam-1':'r1'}[h]; if(k){ yLoad().then(()=>{ YON=k; YOFF=0; yomiOpen(true); const d=yBuild(k)[yCyc(k,yToday()).i]; if(d&&d.bb) yGo(d); need=true; }); return true; } }
   if(h==='tour'){ setTimeout(tourRun,400); return true; }
+  if(h==='demo'){ setTimeout(sdRun,300); return true; }
   if(h==='learn'&&!(hid('learn')&&hid('sugya')&&hid('kamdat'))){ learnIndex(); return true; }
   if(/^sugya-[a-z0-9-]+$/.test(h)){ svOpen(h.slice(6)); return true; }
   if(/^kamdat-[a-z-]+-\d+-\d+$/.test(h)){ kmOpen(h.slice(7)); return true; }
@@ -2139,6 +2157,36 @@ function tourRun(){
   })();
 }
 document.getElementById('tourbtn').onclick=()=>tourRun();
+/* ---------- הדגמה מודרכת ללימוד (משולם, 24.12.2026: ״תוסיף מדריך והדגמה עבור התכנים האלו שפתחנו עכשיו״): הלכה ממקורה, פתיחת סוגיה, כאמד״ט.
+   בקצב של הלומד — הבא / הקודם; כל תחנה בונה את המסך שלה מאפס, כך שאפשר גם לחזור. הקישור לשליחה /map?demo=1 (גם #demo), או הכפתור ב״ללמוד״. המדריך הכתוב: study.html ---------- */
+const sdEl=document.getElementById('sd'); let SDI=-1, SDL=[], SDN=0;
+const sdUntil=(f,run)=>new Promise(r=>{ const t0=performance.now(), z=()=>run!==SDN||performance.now()-t0>9000?r(false):f()?r(true):setTimeout(z,60); z(); });
+const sdLearn=i=>async run=>{ if(svOn()) svClose(); if(!LEARN||LEARN.id!=='shema'){ learnOpen('shema'); await sdUntil(()=>LEARN&&LEARN.id==='shema',run); } if(run!==SDN||!LEARN) return; if(i===-1){ LSTEP=-1; learnCard(); learnAll(); need=true; } else learnGo(i==='last'?LEARN.steps.length-1:i); };
+const sdSug=(tab,i)=>async run=>{ if(LEARN) learnClose(); if(!(SV&&!KM&&svOn()&&SV.ex&&SV.ex.id==='berakhot-tana')){ if(svOn()) svClose(); svOpen('berakhot-tana'); await sdUntil(()=>SV&&svOn(),run); } if(run!==SDN||!SV) return; if(i>=0) svSel(i,''); svTab(tab); if(W<=1000) setTimeout(()=>{ if(run!==SDN) return; const e=tab==='dia'&&svEl.querySelector(`#svdia .nd[data-i="${i}"]`)||tab==='daf'&&svEl.querySelector('#dafbox .sw'); if(e) e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); },tab==='daf'?900:80); };
+const sdKam=(tab,k)=>async run=>{ if(LEARN) learnClose(); if(!(KM&&svOn()&&KM.d.id==='negaim-11-5')){ kmOpen('negaim-11-5'); await sdUntil(()=>KM&&svOn(),run); } if(run!==SDN||!KM) return; svTab(tab); KM.sel=-1; if(k) kmSel(KM.by[k].i,''); else svEl.querySelectorAll('[data-i].on').forEach(e=>e.classList.remove('on')); };
+const SDS=[
+  ['learn','הלכה ממקורה','הלכה אחת, כל הדרך','זמן קריאת שמע: הקו יוצא מהפסוק בספר דברים, עובר במשנה ובגמרא, ומגיע לרמב״ם, לטור ולשולחן ערוך.',sdLearn(-1)],
+  ['learn','הלכה ממקורה','כל שלב במקומו','לוחצים על שלב בכרטיס, והמפה עוברת אל המקור עצמו. כאן: הגמרא שואלת על מה סומכת המשנה — ועונה, על הפסוק.',sdLearn(4)],
+  ['learn','הלכה ממקורה','ועד ההלכה','השלב האחרון הוא הסעיף בשולחן ערוך. ליד כל שלב יש ציטוט והסבר קצר: מה התחדש בו.',sdLearn('last')],
+  ['sugya','פתיחת סוגיה','הסוגיה בצבעים','הסוגיה הראשונה בש״ס, מחולקת לשלבים: שאלה, תירוץ, פסוק וקושיה, כל אחד בצבע שלו ועם הסבר.',sdSug('txt',-1)],
+  ['sugya','פתיחת סוגיה','התרשים','כל שלב הוא קופסה, וקו מחבר כל תירוץ לקושיה שהוא מיישב. לוחצים על שלב, והוא מסומן גם בטקסט.',sdSug('dia',7)],
+  ['sugya','פתיחת סוגיה','צורת הדף','אותה סוגיה בתוך הדף, עם רש״י ותוספות סביבה, באותם צבעים. כל סוגיה במפה נפתחת כך: לוחצים על הגמרא, ואז ״לפתוח את הסוגיה״.',sdSug('daf',-1)],
+  ['kamdat','המשנה בשיטת כאמד״ט','לכל חלק אות וצבע','כ כותרת · א אומר · מ מקרה · ד דין · ט טעם. זו שיטת הלימוד של עמותת סולמות, וכאן היא מוצגת על משנה בנגעים.',sdKam('daf',null)],
+  ['kamdat','המשנה בשיטת כאמד״ט','שורה אחר שורה','המשנה נפרשת לשורות: מה המקרה, מי אומר, ומה הדין. כאן מסומן המקרה שבו נחלקו רבי ישמעאל וחכמים.',sdKam('txt','m4')],
+  ['kamdat','המשנה בשיטת כאמד״ט','ומהשורות — תרשים','מכל מקרה יוצא חץ אל הדין שלו, ולפניו מי שאמר אותו. המחלוקת נראית במבט אחד.',sdKam('dia','m4')],
+  ['','עכשיו תורכם','הכול נמצא ב״ללמוד״','בוחרים הלכה, סוגיה או משנה מהרשימה. אפשר לחזור להדגמה בכל רגע, מהכפתור שבראש הרשימה.',async()=>{ if(svOn()) svClose(); if(LEARN) learnClose(); fitBox(WB.all,true); learnIndex(); card.scrollTop=0; }]];
+function sdFit(){ if(SDI>=0) document.body.style.setProperty('--sdh',sdEl.offsetHeight+'px'); }
+async function sdGo(i){ const S=SDL[i]; if(!S) return; const run=++SDN; SDI=i; const last=i===SDL.length-1, $=q=>sdEl.querySelector(q);
+  $('.n').textContent=S[1]+' · '+(i+1)+' מתוך '+SDL.length; $('.t').textContent=S[2]; $('p').textContent=S[3];
+  $('.pv').hidden=i===0; $('.x').hidden=last; $('.nx').textContent=last?'להתחיל ללמוד':'הבא ←';
+  sdEl.classList.add('on'); document.body.classList.add('sdon'); sdFit(); await S[4](run); if(run===SDN) sdFit(); }
+function sdRun(){ tourStop(); closeCard(); card.onclick=null; clearSearch(); layersOpen(false); yomiOpen(false); myOpen(false); if(DEPTH) depthOn(false); document.getElementById('panel').classList.add('shut'); hideHint();
+  SDL=SDS.filter(s=>!s[0]||!hid(s[0])); if(SDL.length>1) sdGo(0); }
+function sdStop(){ SDN++; SDI=-1; sdEl.classList.remove('on'); document.body.classList.remove('sdon'); if(location.hash==='#demo'||/[?&]demo\b/.test(location.search)) history.replaceState(null,'',location.pathname); }
+sdEl.querySelector('.nx').onclick=()=>SDI===SDL.length-1?sdStop():sdGo(SDI+1);
+sdEl.querySelector('.pv').onclick=()=>sdGo(SDI-1);
+sdEl.querySelector('.x').onclick=()=>{ sdStop(); if(svOn()) svClose(); if(LEARN) learnClose(); learnIndex(); card.scrollTop=0; };
+addEventListener('resize',sdFit);
 /* הכניסות למה שמוסתר (הסיסמה המשותפת) */
 if(HID.size){ const off=q=>document.querySelectorAll(q).forEach(e=>e.style.display='none');
   if(hid('shelf')) off('a[href="/shelf"]'); if(hid('yomi')) off('#yfab'); if(hid('learn')&&hid('sugya')&&hid('kamdat')) off('#tlearn'); }
@@ -2154,7 +2202,7 @@ function boot(){
   if(W<700) document.getElementById('panel').classList.add('shut');
   document.getElementById('load').remove();
   mfab.classList.toggle('act',Object.keys(MY).length>0);
-  fromHash();
+  if(/[?&]demo\b/.test(location.search)) setTimeout(sdRun,300); else fromHash();   /* ?demo=1 ולא רק #demo: ה-# אובד במסך הסיסמה */
   setTimeout(hideHint,7000);
   loop();
 }

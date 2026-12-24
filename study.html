@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מדריך ללימוד במפה · התלמוד שלי</title>
+<meta name="description" content="מדריך קצר והדגמה: הלכה ממקורה, פתיחת סוגיה, והמשנה בשיטת כאמד״ט — שלוש דרכי לימוד במפת המקורות.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="איך לומדים במפת המקורות">
+<meta property="og:description" content="הלכה מהפסוק ועד השולחן ערוך, סוגיה בצבעים ובתרשים, ומשנה בשיטת כאמד״ט — הדגמה קצרה והסבר.">
+<meta property="og:image" content="https://mytalmud.d-zion.org/assets/demo/study-sugya.jpg">
+<meta property="og:url" content="https://mytalmud.d-zion.org/study">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#F4F2ED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="התלמוד שלי">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&family=Noto+Serif+Hebrew:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/talmud.css">
+<style>
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
+.devbar{background:#5a2e12;color:#fff;text-align:center;font:600 13.5px var(--f-ui);padding:6px 12px}
+.mast{border-bottom:1px solid var(--rule)}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.hero{padding-block:clamp(28px,5vw,60px) clamp(20px,3vw,32px)}
+.hero h1{font-weight:300;font-size:clamp(38px,6vw,72px);line-height:1.1}
+.hero h1 span{display:block;color:var(--ink-3);font-size:.4em;line-height:1.45;margin-top:.45em}
+.hero .lead{margin:22px 0 0;max-width:38em;font-size:clamp(17px,1.5vw,20px);line-height:1.8}
+.vid{margin:6px 0 10px;background:#ebe6dc;border:1px solid var(--rule);aspect-ratio:16/9;width:100%}
+.vid video{display:block;width:100%;height:100%}
+.vnote{font:15px var(--f-gloss);color:var(--gloss);margin:0 0 clamp(36px,6vw,64px)}
+.st{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3.5vw,44px);align-items:center;padding-block:clamp(22px,3.5vw,40px);border-top:1px solid var(--rule)}
+.st:nth-of-type(even) .tx{order:2}
+.st .n{font:500 15px var(--f-ui);color:var(--accent-deep);letter-spacing:.02em}
+.st h2{font-size:clamp(26px,2.8vw,34px);margin:6px 0 10px}
+.st p{margin:0 0 10px;line-height:1.85}
+.st ul{margin:0;padding-inline-start:1.1em;line-height:1.8}
+.st figure{margin:0}
+.st img{display:block;width:100%;height:auto;border:1px solid var(--rule);box-shadow:0 10px 30px rgba(60,40,20,.08)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);padding-block:clamp(30px,5vw,56px);border-top:1px solid var(--rule)}
+.how h3{font-size:21px;margin:0 0 6px}
+.how p{margin:0;font-size:16px;line-height:1.8}
+.go{background:var(--accent-wash);padding:clamp(24px,4vw,44px);margin-block:clamp(10px,3vw,30px) clamp(40px,6vw,70px)}
+.go h2{font-size:clamp(26px,3vw,36px);margin:0 0 10px}
+.go p{margin:0 0 16px;max-width:40em}
+.go .row{display:flex;gap:12px;flex-wrap:wrap}
+.src{font-size:14.5px;color:var(--gloss);line-height:1.8;padding-bottom:30px}
+footer{border-top:1px solid var(--rule);padding:22px 0 36px;font-size:14px;color:var(--gloss)}
+@media (max-width:760px){.st{grid-template-columns:1fr}.st:nth-of-type(even) .tx{order:0}.how{grid-template-columns:1fr}}
+.st ol{margin:0 0 12px;padding-inline-start:1.3em;line-height:1.8}.st ol li{margin-bottom:3px}
+.heroacts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.kinds{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;padding:0;list-style:none}.kinds b{display:inline-block;min-width:1.5em;text-align:center;color:#fff;border-radius:3px;margin-inline-end:5px}
+</style>
+</head>
+<body>
+<div class="devbar">גרסה בפיתוח — המפה עדיין משתנה, וייתכנו בה טעויות.</div>
+<header class="mast"><div class="wrap">
+  <span class="brand"><img src="assets/talmud-mark.svg" alt="" width="24" height="24"><span class="wm">התלמוד שלי</span><span class="tag">מבית ציון</span></span>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>איך לומדים במפה<span>הלכה ממקורה · פתיחת סוגיה · המשנה בשיטת כאמד״ט</span></h1>
+    <p class="lead">שלוש דרכים להיכנס אל הטקסט עצמו: ללכת אחרי הלכה אחת מהפסוק ועד השולחן ערוך, לראות איך סוגיה בנויה, ולפרק משנה לחלקיה. שלושתן בכפתור ״ללמוד״ שבתחתית המפה.</p>
+    <div class="heroacts"><a class="btn primary" href="/map?demo=1">להדגמה בתוך המפה ›</a><a class="btn" href="#halacha">למדריך</a></div>
+  </section>
+
+  <div class="vid"><video src="assets/demo/study.mp4" poster="assets/demo/study-poster.jpg" controls playsinline preload="metadata" aria-label="הדגמה של שלוש דרכי הלימוד"></video></div>
+  <p class="vnote">אותה הדגמה נמצאת גם במפה עצמה, בקצב שלכם: עוברים מתחנה לתחנה ב״הבא״, ואפשר ללחוץ על המסך בדרך. הכניסה למפה בסיסמה.</p>
+
+  <section class="st" id="halacha">
+    <div class="tx"><div class="n">1</div><h2>הלכה ממקורה</h2>
+      <p>כרטיס אחד עוקב אחרי הלכה אחת בכל התחנות שלה, וקו על פני המפה מחבר ביניהן. יש עשרה כרטיסים, מקריאת שמע ותפילה ועד סוכה, שופר ומגילה.</p>
+      <ol><li>לוחצים על ״ללמוד״ ובוחרים הלכה.</li>
+        <li>המפה מתרחקת ומראה את כל הדרך.</li>
+        <li>לוחצים על שלב בכרטיס, והמפה עוברת אל המקור עצמו ומסמנת אותו.</li>
+        <li>״כל הדרך במבט אחד״ מחזיר למבט הרחוק.</li></ol>
+      <a class="btn" href="/map?demo=1">לראות בהדגמה</a></div>
+    <figure><img src="assets/demo/study-halacha.jpg" alt="זמן קריאת שמע: הקו בין המקורות על פני המפה" width="1280" height="760"></figure>
+  </section>
+
+  <section class="st" id="sugya">
+    <div class="tx"><div class="n">2</div><h2>פתיחת סוגיה</h2>
+      <p>הסוגיה נפתחת בשלושה חלונות: צורת הדף עם רש״י ותוספות, הטקסט בצבעי המבנה, ותרשים שמראה איזה תירוץ עונה על איזו קושיה. בטלפון עוברים ביניהם בלשוניות.</p>
+      <ol><li>בוחרים סוגיה לדוגמה מ״ללמוד״, או מתקרבים לגמרא במפה, לוחצים על שורה ואז על ״לפתוח את הסוגיה״.</li>
+        <li>לוחצים על שלב בטקסט או בתרשים, והוא מסומן בכל החלונות.</li>
+        <li>״למקום במפה״ מחזיר אל הסוגיה במסכת.</li></ol>
+      <p>בסוגיות לדוגמה, ובהן סוגיות מהדף היומי, המבנה וההסברים נכתבו בניסוח שלנו. בשאר הסוגיות המבנה מחושב לפי מונחי הגמרא, ולכן הוא מקורב.</p></div>
+    <figure><img src="assets/demo/study-sugya.jpg" alt="הסוגיה הראשונה בברכות: צורת הדף, הטקסט בצבעים ותרשים" loading="lazy" width="1280" height="760"></figure>
+  </section>
+
+  <section class="st" id="kamdat">
+    <div class="tx"><div class="n">3</div><h2>המשנה בשיטת כאמד״ט</h2>
+      <p>שיטת הלימוד של <a href="https://www.sulamot.org/" target="_blank" rel="noopener">עמותת סולמות</a>: מחלקים את המשנה לחלקים, ונותנים לכל חלק אות וצבע.</p>
+      <ul class="kinds"><li><b style="background:#6b665d">כ</b>כותרת</li><li><b style="background:#7a4f9e">א</b>אומר</li><li><b style="background:#2f6690">מ</b>מקרה</li><li><b style="background:#b0412a">ד</b>דין</li><li><b style="background:#2f7f5a">ט</b>טעם</li></ul>
+      <ol><li>בוחרים משנה מ״ללמוד״, או לוחצים על ״ללמוד בשיטת כאמד״ט״ בכרטיס של משנה שיש לה תצוגה כזו.</li>
+        <li>קוראים את המשנה בצבעים, אחר כך שורה אחר שורה, ואז בתרשים: מהמקרה אל הדין, עם שם האומר.</li>
+        <li>לחיצה על חלק מסמנת אותו בכל החלונות.</li></ol>
+      <p>בינתיים יש 14 משניות, ממסכת נגעים. החלוקה וההסברים בניסוח שלנו.</p></div>
+    <figure><img src="assets/demo/study-kamdat.jpg" alt="משנה נגעים יא, ה: המשנה בצבעים, בשורות ובתרשים" loading="lazy" width="1280" height="760"></figure>
+  </section>
+
+  <section class="go">
+    <h2>להתחיל</h2>
+    <p>ההדגמה נפתחת בתוך המפה ונמשכת כדקה. בשלב הפיתוח הכניסה למפה בסיסמה.</p>
+    <div class="row"><a class="btn primary" href="/map?demo=1">להדגמה ›</a><a class="btn" href="/hello">על המפה כולה</a></div>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות</div></footer>
+</body>
+</html>
