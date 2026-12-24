@@ -1687,8 +1687,8 @@ function learnIndex(){
      ${hid('kamdat')?'':`<h2 style="margin-top:14px">המשנה היומית בשיטת כאמד״ט</h2>
      <p style="margin:0 0 8px;font-size:15px">כל משנה מחולקת לכותרת, אומר, מקרה, דין וטעם (שיטת הלימוד של עמותת סולמות), עם צבעים ותרשים.</p>
      <div id="lkm"></div>`}`;
-    card.classList.add('on'); card.querySelector('.x').onclick=()=>{ card.onclick=null; closeCard(); };
-    card.onclick=e=>{ if(e.target.closest('[data-demo]')) return sdRun(); const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } const x=e.target.closest('[data-sv]'); if(x) svOpen(x.dataset.sv); const q=e.target.closest('[data-km]'); if(q) kmOpen(q.dataset.km); };
+    card.classList.add('on'); card.scrollTop=0; card.querySelector('.x').onclick=()=>{ card.onclick=null; closeCard(); };
+    card.onclick=e=>{ if(e.target.closest('[data-demo]')) return sdRun(); if(SDI>=0&&e.target.closest('[data-lc],[data-sv],[data-km]')) sdStop();   /* בחרו מהרשימה שבסוף ההדגמה — הפס נסגר */ const b=e.target.closest('[data-lc]'); if(b){ card.onclick=null; learnOpen(b.dataset.lc); } const x=e.target.closest('[data-sv]'); if(x) svOpen(x.dataset.sv); const q=e.target.closest('[data-km]'); if(q) kmOpen(q.dataset.km); };
     svIndex().then(si=>{ const z=card.querySelector('#lsv'); if(z) z.innerHTML=svList(si.ex); }).catch(()=>{});
     kmIndex().then(ix=>{ const z=card.querySelector('#lkm'); if(z) z.innerHTML=ix.ms.map((e,i)=>`<button class="lstep" data-km="${e.id}"><span class="ln">${i+1}</span><b>${esc(e.he.replace(/^משנה /,''))} · ${esc(e.title)}</b><span class="le">${e.n} חלקים</span></button>`).join(''); }).catch(()=>{});
     if(W<700) document.getElementById('panel').classList.add('shut'); };
@@ -1720,7 +1720,7 @@ function learnAll(){ const ps=LEARN.steps.map(s=>s.p).filter(Boolean); if(!ps.le
   fly((b.x0+b.x1)/2-((fx0+fx1)/2-W/2)/k, (b.y0+b.y1)/2-((fy0+fy1)/2-H/2)/k, k); }
 function learnGo(i){ const s=LEARN.steps[i], p=s&&s.p; LSTEP=i; learnCard(); if(!p) return;
   if(p.T) bavLoad(p.T);
-  const k=p.kz||1.05; fly((p.x0+p.x1)/2-(W<700?0:60/k), p.y0+(W<700?H*.18/k:0), k); need=true; }
+  const k=p.kz||1.05; fly((p.x0+p.x1)/2-(W<700?0:60/k), p.y0+(W<700?(H/2-(72+card.getBoundingClientRect().top)/2)/k:0), k); need=true; }   /* בטלפון — הסימון באמצע הרווח שבין החיפוש לכרטיס */
 function learnClose(){ LEARN=null; LSTEP=-1; card.onclick=null; closeCard(); document.getElementById('lpill').classList.remove('on'); need=true; }
 document.getElementById('lpopen').onclick=()=>{ if(LEARN){ learnCard(); document.getElementById('lpill').classList.remove('on'); } };
 document.getElementById('lpx').onclick=learnClose;
@@ -2163,7 +2163,7 @@ const sdEl=document.getElementById('sd'); let SDI=-1, SDL=[], SDN=0;
 const sdUntil=(f,run)=>new Promise(r=>{ const t0=performance.now(), z=()=>run!==SDN||performance.now()-t0>9000?r(false):f()?r(true):setTimeout(z,60); z(); });
 const sdLearn=i=>async run=>{ if(svOn()) svClose(); if(!LEARN||LEARN.id!=='shema'){ learnOpen('shema'); await sdUntil(()=>LEARN&&LEARN.id==='shema',run); } if(run!==SDN||!LEARN) return; if(i===-1){ LSTEP=-1; learnCard(); learnAll(); need=true; } else learnGo(i==='last'?LEARN.steps.length-1:i); };
 const sdSug=(tab,i)=>async run=>{ if(LEARN) learnClose(); if(!(SV&&!KM&&svOn()&&SV.ex&&SV.ex.id==='berakhot-tana')){ if(svOn()) svClose(); svOpen('berakhot-tana'); await sdUntil(()=>SV&&svOn(),run); } if(run!==SDN||!SV) return; if(i>=0) svSel(i,''); svTab(tab); if(W<=1000) setTimeout(()=>{ if(run!==SDN) return; const e=tab==='dia'&&svEl.querySelector(`#svdia .nd[data-i="${i}"]`)||tab==='daf'&&svEl.querySelector('#dafbox .sw'); if(e) e.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}); },tab==='daf'?900:80); };
-const sdKam=(tab,k)=>async run=>{ if(LEARN) learnClose(); if(!(KM&&svOn()&&KM.d.id==='negaim-11-5')){ kmOpen('negaim-11-5'); await sdUntil(()=>KM&&svOn(),run); } if(run!==SDN||!KM) return; svTab(tab); KM.sel=-1; if(k) kmSel(KM.by[k].i,''); else svEl.querySelectorAll('[data-i].on').forEach(e=>e.classList.remove('on')); };
+const sdKam=(tab,k)=>async run=>{ if(LEARN) learnClose(); if(!(KM&&svOn()&&KM.d.id==='negaim-11-5')){ kmOpen('negaim-11-5'); await sdUntil(()=>KM&&svOn(),run); } if(run!==SDN||!KM) return; svTab(tab); KM.sel=-1; if(k){ const i=KM.by[k].i; kmSel(i,''); if(W<=1000) setTimeout(()=>{ if(run!==SDN) return; const e=svEl.querySelector(`.pane.on [data-i="${i}"]`); if(e){ e.style.scrollMarginTop='14px'; e.scrollIntoView({block:'start',behavior:'smooth'}); } },80); } else svEl.querySelectorAll('[data-i].on').forEach(e=>e.classList.remove('on')); };
 const SDS=[
   ['learn','הלכה ממקורה','הלכה אחת, כל הדרך','זמן קריאת שמע: הקו יוצא מהפסוק בספר דברים, עובר במשנה ובגמרא, ומגיע לרמב״ם, לטור ולשולחן ערוך.',sdLearn(-1)],
   ['learn','הלכה ממקורה','כל שלב במקומו','לוחצים על שלב בכרטיס, והמפה עוברת אל המקור עצמו. כאן: הגמרא שואלת על מה סומכת המשנה — ועונה, על הפסוק.',sdLearn(4)],
@@ -2174,7 +2174,7 @@ const SDS=[
   ['kamdat','המשנה בשיטת כאמד״ט','לכל חלק אות וצבע','כ כותרת · א אומר · מ מקרה · ד דין · ט טעם. זו שיטת הלימוד של עמותת סולמות, וכאן היא מוצגת על משנה בנגעים.',sdKam('daf',null)],
   ['kamdat','המשנה בשיטת כאמד״ט','שורה אחר שורה','המשנה נפרשת לשורות: מה המקרה, מי אומר, ומה הדין. כאן מסומן המקרה שבו נחלקו רבי ישמעאל וחכמים.',sdKam('txt','m4')],
   ['kamdat','המשנה בשיטת כאמד״ט','ומהשורות — תרשים','מכל מקרה יוצא חץ אל הדין שלו, ולפניו מי שאמר אותו. המחלוקת נראית במבט אחד.',sdKam('dia','m4')],
-  ['','עכשיו תורכם','הכול נמצא ב״ללמוד״','בוחרים הלכה, סוגיה או משנה מהרשימה. אפשר לחזור להדגמה בכל רגע, מהכפתור שבראש הרשימה.',async()=>{ if(svOn()) svClose(); if(LEARN) learnClose(); fitBox(WB.all,true); learnIndex(); card.scrollTop=0; }]];
+  ['','עכשיו תורכם','הכול נמצא ב״ללמוד״','בוחרים הלכה, סוגיה או משנה מהרשימה. אפשר לחזור להדגמה בכל רגע, מהכפתור שבראש הרשימה.',async()=>{ if(svOn()) svClose(); if(LEARN) learnClose(); fitBox(WB.all,true); learnIndex(); }]];
 function sdFit(){ if(SDI>=0) document.body.style.setProperty('--sdh',sdEl.offsetHeight+'px'); }
 async function sdGo(i){ const S=SDL[i]; if(!S) return; const run=++SDN; SDI=i; const last=i===SDL.length-1, $=q=>sdEl.querySelector(q);
   $('.n').textContent=S[1]+' · '+(i+1)+' מתוך '+SDL.length; $('.t').textContent=S[2]; $('p').textContent=S[3];
@@ -2185,7 +2185,7 @@ function sdRun(){ tourStop(); closeCard(); card.onclick=null; clearSearch(); lay
 function sdStop(){ SDN++; SDI=-1; sdEl.classList.remove('on'); document.body.classList.remove('sdon'); if(location.hash==='#demo'||/[?&]demo\b/.test(location.search)) history.replaceState(null,'',location.pathname); }
 sdEl.querySelector('.nx').onclick=()=>SDI===SDL.length-1?sdStop():sdGo(SDI+1);
 sdEl.querySelector('.pv').onclick=()=>sdGo(SDI-1);
-sdEl.querySelector('.x').onclick=()=>{ sdStop(); if(svOn()) svClose(); if(LEARN) learnClose(); learnIndex(); card.scrollTop=0; };
+sdEl.querySelector('.x').onclick=()=>{ sdStop(); if(svOn()) svClose(); if(LEARN) learnClose(); learnIndex(); };
 addEventListener('resize',sdFit);
 /* הכניסות למה שמוסתר (הסיסמה המשותפת) */
 if(HID.size){ const off=q=>document.querySelectorAll(q).forEach(e=>e.style.display='none');
