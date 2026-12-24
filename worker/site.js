@@ -22,7 +22,7 @@ export default {
         .map(k => [k, [new RegExp('^/data/' + k + '/')]])),
       Object.fromEntries(['shas', 'torah', 'ein'].map(k => [k, [new RegExp('^/data/links/' + k + '\\.json$')]])),
       { yomi: [/^\/data\/yomi\.json$/], shelf: [/^\/shelf$/, /^\/data\/shelf\.json$/] }),
-    hide: ['learn', 'sugya', 'kamdat', 'shelf']
+    hide: ['shelf']
   },
   open: [/^\/assets\/(favicon|talmud-mark)\.svg$/, /^\/hello(\.html)?\/?$/, /^\/assets\/talmud\.css$/, /^\/assets\/demo\/[\w.-]+\.(jpg|mp4)$/]
 };
