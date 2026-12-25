@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>מפת המקורות · התורה כולה – פרוסה לפניך</title>
+<title>מפתלמוד · התורה כולה – פרוסה לפניך</title>
 <meta name="claude:search" content="מפה אינטראקטיבית של כל ששת סדרי המשנה: 63 מסכתות, 525 פרקים ו־4,192 משניות פרוסים כטקסט אחד על קנבס שאפשר להתקרב אליו עד המילה. שכבות צבע לסוג המשנה, לחכמים, לגמרא בבלי וירושלמי ולנושאים, וחיפוש מילים. סביב המשנה, במרחק, שבע סוגיות מן הבבלי פרוסות גם הן כמפות טקסט של נוסח הגמרא, ומפת התנ״ך עומדת רחוק יותר, כמו שמש.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#F4F2ED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="התלמוד שלי">
+<meta name="apple-mobile-web-app-title" content="מפתלמוד">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -205,7 +205,7 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 #card .acts .btn{min-height:40px;font-size:14.5px;padding:0 14px}
 #hint{left:50%;transform:translateX(-50%);bottom:96px;padding:8px 14px;font-size:13.5px;color:var(--ink-3);pointer-events:none;transition:opacity .6s}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--cream);z-index:20;font:300 15px var(--f-ui);color:var(--gloss)}
-#load h1{font-size:34px;font-weight:300}
+#load .lv{width:min(230px,56vw);height:auto;margin-bottom:10px}
 #bar{width:220px;height:3px;background:var(--rule)}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 @media (max-width:700px){
   /* בטלפון: החשבון משמאל לחיפוש, כמו במפת התנ״ך; הכפתורים — בתפריט התחתון */
@@ -315,18 +315,19 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 </style>
 </head>
 <body>
-<div id="load"><img src="assets/talmud-mark.svg" width="54" height="54" alt=""><h1>מפת המקורות</h1><div id="bar"><i></i></div><div id="lmsg">טוען את ששת הסדרים…</div></div>
+<div id="load"><img class="lv" src="assets/logo/logo-vertical.svg?v=2" alt="מפתלמוד"><div id="bar"><i></i></div><div id="lmsg">טוען את ששת הסדרים…</div></div>
 <canvas id="cv" aria-label="מפת ששת סדרי המשנה"></canvas>
 
 <div id="top" class="float">
-  <a class="brand" href="index.html"><img src="assets/talmud-mark.svg" alt=""><span class="wm">מפת המקורות</span><span class="tag">התורה כולה – פרוסה לפניך</span></a><span class="dev">גרסה בפיתוח</span>
+  <a class="brand" href="index.html"><img class="logo" src="assets/logo/logo.svg?v=2" alt="מפתלמוד"><span class="tag">התורה כולה – פרוסה לפניך</span></a><span class="dev">גרסה בפיתוח</span>
 </div>
-<div id="copy">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות</div>
+<div id="copy">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות · מפתלמוד™</div>
 
 <div id="tourcap" role="status" aria-live="polite"></div>
 <div id="sd" role="region" aria-label="הדגמה מודרכת"><div class="in"><div class="tx" aria-live="polite"><span class="n"></span><b class="t"></b><p></p></div><div class="bt"><button class="btn x">סיום</button><button class="btn pv">הקודם</button><button class="btn primary nx">הבא ←</button></div></div></div>
 <div id="panel" class="float">
   <div id="phead">
+    <img class="pmark" src="assets/logo/mark.svg?v=2" alt="" width="28" height="28">
     <input id="q" type="search" placeholder="חיפוש מילה או ביטוי במשנה ובגמרא…" enterkeyhint="search" aria-label="חיפוש במשנה">
     <button class="ib" id="ptog" title="פתיחה וסגירה של החלונית" aria-label="פתיחה וסגירה של החלונית">☰</button>
   </div>

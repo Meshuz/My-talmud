@@ -1,8 +1,8 @@
-/* התלמוד שלי — service worker: מאפשר התקנה כאפליקציה (manifest.webmanifest) ושימוש בלי רשת במה שכבר נטען.
+/* מפתלמוד — service worker: מאפשר התקנה כאפליקציה (manifest.webmanifest) ושימוש בלי רשת במה שכבר נטען.
    רשת קודם, תמיד: כל קובץ שנטען בהצלחה נשמר במטמון, והמטמון משמש רק כשאין רשת — כך כל דחיפה ל-main מגיעה מיד.
    לא נשמרים: דף הסיסמה (401) ושום תשובה שאינה 200, הפניות, כתובות /__ של השער, וקבצים מאתרים אחרים. */
-const CACHE = 'mytalmud-v1';
-const SHELL = ['/map', '/', '/assets/talmud.css', '/assets/meta.js', '/assets/favicon.svg', '/manifest.webmanifest'];
+const CACHE = 'mytalmud-v2-mapatalmud';
+const SHELL = ['/map', '/', '/assets/talmud.css', '/assets/meta.js', '/assets/favicon.svg', '/assets/logo/logo.svg', '/assets/logo/logo-vertical.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u =>

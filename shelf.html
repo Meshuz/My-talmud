@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ארון הספרים על ציר הזמן · התלמוד שלי</title>
+<title>ארון הספרים על ציר הזמן · מפתלמוד</title>
 <meta name="claude:search" content="ארון הספרים היהודי על ציר הזמן: כ-160 ספרים מהתנ״ך ועד ימינו, בשורות לפי תחום (משנה ותלמוד, מדרש, פרשנות, הלכה, נושאי כלים, שו״ת, תפילה, מחשבה, קבלה, מוסר, חסידות), מימין לשמאל ובפרופורציה לשנים. לחיצה על ספר מאירה את שרשרת הספרים שהוא ניזון מהם.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#F4F2ED">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,11 +64,11 @@ body{display:flex;flex-direction:column;background:var(--paper)}
 </head>
 <body>
 <header id="top">
-  <a class="brand" href="/" aria-label="התלמוד שלי — דף הבית"><img src="assets/favicon.svg" alt=""></a>
-  <h1>ארון הספרים על ציר הזמן<small><i class="lg1"></i>ממופה בטקסט מלא במפת המקורות · <i class="lg0"></i>עוד לא</small></h1>
+  <a class="brand" href="/" aria-label="מפתלמוד — דף הבית"><img src="assets/logo/mark.svg?v=2" alt=""></a>
+  <h1>ארון הספרים על ציר הזמן<small><i class="lg1"></i>ממופה בטקסט מלא במפתלמוד · <i class="lg0"></i>עוד לא</small></h1>
   <span class="sp"></span>
   <input id="q" type="search" placeholder="חיפוש ספר או מחבר" autocomplete="off" aria-label="חיפוש ספר או מחבר">
-  <nav><a href="/map">מפת המקורות</a><a class="lg" href="/">דף הבית</a></nav>
+  <nav><a href="/map">למפה</a><a class="lg" href="/">דף הבית</a></nav>
   <div id="res" role="listbox"></div>
 </header>
 <div id="wrap">
@@ -249,7 +249,7 @@ function renderCard(){
    ${ANC.size>b.s.length?`<h3>כל השרשרת: ${ANC.size} ספרים${roots.length?' · עד '+roots.map(i=>BY[i].n).join(', '):''}</h3>`:''}
    ${KIDS[b.i].length?`<h3>${KIDS[b.i].length} ספרים ניזונים ממנו ישירות</h3><div class="chips">${KIDS[b.i].slice().sort((x,y)=>BY[x].y0-BY[y].y0).map(i=>chip(i,'d')).join('')}</div>
    <label><input type="checkbox" id="desc" ${showDesc?'checked':''}> להאיר גם את מה שנבנה עליו (${DES.size})</label>`:''}
-   <div class="acts">${ANC.size?'<button class="btn" data-chain>להציג את כל השרשרת</button>':''}${b.m?`<a class="btn primary" href="/map${b.m}">לטקסט המלא במפת המקורות</a>`:''}</div>
+   <div class="acts">${ANC.size?'<button class="btn" data-chain>להציג את כל השרשרת</button>':''}${b.m?`<a class="btn primary" href="/map${b.m}">לטקסט המלא במפתלמוד</a>`:''}</div>
    <p class="fn">״ניזון מ״ — המקורות הישירים הידועים של הספר, לא ניתוח של הטקסט. התאריכים מקובלים ומקורבים; תאריכי המקרא לפי המסורת.</p>`;
   el.classList.add('on'); el.classList.remove('min');
 }

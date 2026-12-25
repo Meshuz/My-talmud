@@ -24,5 +24,5 @@ export default {
       { yomi: [/^\/data\/yomi\.json$/], shelf: [/^\/shelf$/, /^\/data\/shelf\.json$/] }),
     hide: ['shelf']
   },
-  open: [/^\/assets\/(favicon|talmud-mark)\.svg$/, /^\/(hello|study)(\.html)?\/?$/, /^\/assets\/talmud\.css$/, /^\/assets\/demo\/[\w.-]+\.(jpg|mp4)$/]
+  open: [/^\/assets\/favicon\.svg$/, /^\/assets\/logo\/[\w-]+\.(svg|png)$/, /^\/(hello|study)(\.html)?\/?$/, /^\/assets\/talmud\.css$/, /^\/assets\/demo\/[\w.-]+\.(jpg|mp4)$/]
 };

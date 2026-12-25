@@ -1,4 +1,4 @@
-# התלמוד שלי · My Talmud
+# מפתלמוד · Mapatalmud (לשעבר התלמוד שלי)
 
 אתר סטטי, בלי שלב בנייה, באותה תצורה כמו התנ״ך שלי (Open-tnk): Cloudflare Worker `my-talmud` → https://mytalmud.d-zion.org,
 מתפרסם מכל דחיפה ל-`main`. לפני האתר עומד שער הסיסמה של ציון (`worker/gate.js`, העתק זהה מ-Open-tnk; `worker/site.js` הוא הקובץ של האתר הזה).

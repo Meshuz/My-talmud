@@ -1,4 +1,4 @@
-/* התלמוד שלי · שפת העיצוב של סטודיו ציון, כמו בהתנ״ך שלי:
+/* מפתלמוד · שפת העיצוב של סטודיו ציון, כמו בהתנ״ך שלי:
    נייר בהיר, דיו בגווני גרפיט, נחושת במשורה, וצבע לכל סדר. */
 :root{
   --paper:#FAFAF8; --cream:#F4F2ED; --white:#fff;
@@ -24,5 +24,7 @@ button{font-family:var(--f-ui)}
 .btn.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
 .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
 .brand img{width:24px;height:24px}
+.brand img.logo{width:auto;height:30px}
+h1 .biglogo{display:block;width:min(420px,82vw);height:auto}
 .brand .wm{font:500 19px var(--f-disp)}
 .brand .tag{font:300 12px var(--f-ui);color:var(--gloss)}

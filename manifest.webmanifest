@@ -1,7 +1,7 @@
 {
-  "name": "מפת המקורות · התלמוד שלי",
-  "short_name": "התלמוד שלי",
-  "description": "מפת המקורות — התורה כולה פרוסה לפניך: התנ״ך, המשנה, הירושלמי והבבלי, הרמב״ם, הטור והשולחן ערוך על מפה אחת.",
+  "name": "מפתלמוד",
+  "short_name": "מפתלמוד",
+  "description": "מפתלמוד — התורה כולה פרוסה לפניך: התנ״ך, המשנה, הירושלמי והבבלי, הרמב״ם, הטור והשולחן ערוך על מפה אחת.",
   "lang": "he",
   "dir": "rtl",
   "id": "/map",
@@ -13,8 +13,8 @@
   "theme_color": "#F4F2ED",
   "categories": ["education", "books"],
   "icons": [
-    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/img/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
