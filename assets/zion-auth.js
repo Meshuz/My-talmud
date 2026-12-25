@@ -272,7 +272,7 @@
   /* the Zion services shown in the personal area. key = what that service saves (and syncs); url = the service's app
      (every Zion site: /app = the app, /map = the map) */
   const SVCS = [
-    { site:'open-tnk', key:'tnk-read-v2', color:'#7f9a7c', letter:'ת', name:{he:'התנ״ך שלי', en:'My TNK'}, url:'https://mytnk.d-zion.org/app' },
+    { site:'open-tnk', key:'tnk-read-v2', color:'#7f9a7c', letter:'ת', name:{he:'מפתנ״ך', en:'Mapatanach'}, url:'https://mytnk.d-zion.org/app' },
     { site:'siddur', key:'sz-app4', color:'#3f6688', letter:'ש', name:{he:'סידור שיר ציון', en:'Shir Zion Siddur'}, url:'https://mysiddur.d-zion.org/app' },
     { site:'zion-studio', key:null, color:'#b9603f', letter:'צ', name:{he:'ציון · חנות', en:'Zion · Store'}, url:'https://d-zion.org/store' }
   ];

@@ -12,14 +12,14 @@
      all three sites (d-zion.org, mytnk., mysiddur.) for 30 days.
    - Changing the password signs everyone out (the cookie is derived from it).
    - A second, demo password (secret DEMO_PASSWORD — the same value in my-tnk and zion-studio; the siddur is not part
-     of the demo, so my-siddur has no such secret and ignores the demo cookie) opens My TNK and Zion (the store and
+     of the demo, so my-siddur has no such secret and ignores the demo cookie) opens Mapatanach and Zion (the store and
      the gallery) for the people a demo is shared with (cookie zion_demo, also on .d-zion.org), except the full map of
-     My TNK (/map, /classic, /read-v1), which sends them to the map's demo (/demo). It is accepted on the regular
+     Mapatanach (/map, /classic, /read-v1), which sends them to the map's demo (/demo). It is accepted on the regular
      sign-in page and on the demo's own. Either password works anywhere; no DEMO_PASSWORD = no demo access
      (the demo then opens only with the main password).
    - A third, view-only password (secret GALLERY_PASSWORD — only in zion-studio; no secret = no such access) opens the
      gallery page of d-zion.org and nothing else: other addresses return to /gallery, and the cookie (zion_gallery) stays on
-     d-zion.org only, so My TNK and the siddur still ask for a password. The Worker adds assets/gallery-view.js to the page,
+     d-zion.org only, so Mapatanach and the siddur still ask for a password. The Worker adds assets/gallery-view.js to the page,
      which takes the links off it. To end this access, delete or change the secret.
    - A guest password (secret GUEST_PASSWORD, in ONE Worker only — e.g. my-siddur) opens that whole site and nothing else:
      its cookie (zion_guest) is host-only, so the other sites never see it. The main password still opens everything.
@@ -51,14 +51,14 @@ const PUBLIC = [/^\/robots\.txt$/, /^\/manifest\.webmanifest$/, /^\/favicon/, /^
                 /* the legal pages (d-zion.org) are readable before signing in — the sign-up form links to them */
                 /^\/(privacy|terms|accessibility|credits)(\.html)?$/, /^\/assets\/(zion-bar|style)\.css$/, /^\/assets\/zion-logo\.jpg$/];
 
-/* Share pages (My TNK): an interpretation shared by link (/share?t=<token>) opens for anyone who has the link,
+/* Share pages (Mapatanach): an interpretation shared by link (/share?t=<token>) opens for anyone who has the link,
    even while the site is closed — together with only the files that page needs. The page also gets its
    link-preview title/description (og:*) filled from the shared item, so WhatsApp/Facebook/Telegram show it.
    In the other Zion sites these paths do not exist, so this changes nothing there. */
 const SHARE_PAGE = /^\/share(\.html)?$/;
 const SHARE_PUBLIC = [SHARE_PAGE, /^\/books\.js$/, /^\/Json\/[a-z_]+\.json$/, /^\/assets\/(zion|site)\.css$/,
   /^\/assets\/zion-(db|auth|community)\.js$/, /^\/assets\/vendor\/supabase\.js$/, /^\/assets\/zion-logo\//, /^\/book\/fonts\/[\w-]+\.woff2$/];
-/* Demo of the map (My TNK): /demo opens even while the site is closed — with the demo password (DEMO_PASSWORD, see
+/* Demo of the map (Mapatanach): /demo opens even while the site is closed — with the demo password (DEMO_PASSWORD, see
    above; no secret = /demo is open to anyone with the link). The main password (GATE_PASSWORD) also opens the demo. There is no second copy of the
    map — the Worker serves map.html itself and adds window.TNK_DEMO + assets/map-demo.js, which hides everything not
    in the demo (see that file). Only the files the demo needs go through without the password: the text, the per-book
@@ -80,7 +80,7 @@ const SUPA = 'https://kthejmulogubopcsxywj.supabase.co', SUPA_KEY = 'sb_publisha
 const BOOK_HE = {"genesis":"בראשית","exodus":"שמות","leviticus":"ויקרא","numbers":"במדבר","deuteronomy":"דברים","joshua":"יהושע","judges":"שופטים","i_samuel":"שמואל א","ii_samuel":"שמואל ב","i_kings":"מלכים א","ii_kings":"מלכים ב","isaiah":"ישעיהו","jeremiah":"ירמיהו","ezekiel":"יחזקאל","hosea":"הושע","joel":"יואל","amos":"עמוס","obadiah":"עובדיה","jonah":"יונה","micah":"מיכה","nahum":"נחום","habakkuk":"חבקוק","zephaniah":"צפניה","haggai":"חגי","zechariah":"זכריה","malachi":"מלאכי","psalms":"תהילים","proverbs":"משלי","job":"איוב","song_of_songs":"שיר השירים","ruth":"רות","lamentations":"איכה","ecclesiastes":"קהלת","esther":"אסתר","daniel":"דניאל","ezra":"עזרא","nehemiah":"נחמיה","i_chronicles":"דברי הימים א","ii_chronicles":"דברי הימים ב"};
 const KIND_HE = { chidush:'חידוש', question:'שאלה', link:'קישור בין פסוקים', note:'הערה', route:'מסלול' };
 
-/* Admin-only layers (My TNK): layers whose sources have not yet given permission (Nov 2026 legal review) are served
+/* Admin-only layers (Mapatanach): layers whose sources have not yet given permission (Nov 2026 legal review) are served
    only to a platform admin (public.platform_admins in Supabase). The page asks Supabase public.am_i_admin() with the
    signed-in user's token and, if true, POSTs the token to /__admin; the Worker checks it again with Supabase and sets an
    HttpOnly cookie (tnk_admin, signed with ADMIN_SECRET, or GATE_PASSWORD if unset). Without it these files are 404,
@@ -230,8 +230,8 @@ async function handle(request, env) {
 
 /* the demo's own password: null = let the request through, otherwise the response to send */
 const DEMO_COOKIE = 'zion_demo';
-const DEMO_TEXT = { action: '/__demo', title: 'מפת התנ״ך שלי · הדגמה', h1: 'מפת התנ״ך שלי · הדגמה',
-  p: 'הכניסה להדגמה בסיסמה שקיבלתם.', en: 'My TNK map — demo. Please enter the password you received.',
+const DEMO_TEXT = { action: '/__demo', title: 'מפתנ״ך · הדגמה', h1: 'מפתנ״ך · הדגמה',
+  p: 'הכניסה להדגמה בסיסמה שקיבלתם.', en: 'Mapatanach map — demo. Please enter the password you received.',
   ph: 'סיסמה · Password', btn: 'כניסה · Enter', hash: true };
 async function demoGate(request, env, url) {
   const dpass = env.DEMO_PASSWORD;
@@ -493,10 +493,10 @@ function demoFile(path) {
 async function demoPage(request, env) {
   const url = new URL(request.url);
   if (url.pathname !== '/demo') return Response.redirect(url.origin + '/demo' + url.search + url.hash, 301);
-  return demoRender(url, env, 'מפת התנ״ך שלי · הדגמה',
+  return demoRender(url, env, 'מפתנ״ך · הדגמה',
     'כל התנ״ך כמשטח אחד — לזום החוצה אל 39 הספרים ופנימה עד הפסוק, עם זיקות, תקבולות ותרי״ג מצוות. The whole Tanakh as one map.');
 }
-/* a demo link (SITE.demoLink, e.g. My TNK's /parasha?p=<id> — the weekly quiz on the map): the demo at its own address,
+/* a demo link (SITE.demoLink, e.g. Mapatanach's /parasha?p=<id> — the weekly quiz on the map): the demo at its own address,
    its preview text from SITE.demoLinkMeta, and a cookie that lets this browser load the demo's files. The cookie is
    host-only (not .d-zion.org): it opens the demo of this site and nothing else — not the full map, not the store. */
 const DEMO_LINK_COOKIE = 'zion_demolink';
@@ -507,7 +507,7 @@ async function demoLinkOk(request, env) {
 }
 async function demoLinkPage(request, env, url) {
   const meta = (SITE.demoLinkMeta && await SITE.demoLinkMeta(url, env)) || {};
-  const res = await demoRender(url, env, meta.title || 'מפת התנ״ך שלי', meta.desc || '');
+  const res = await demoRender(url, env, meta.title || 'מפתנ״ך', meta.desc || '');
   const k = demoLinkKey(env);
   if (res.ok && k) res.headers.append('Set-Cookie', cookie('', await sign(k, 'zion-demolink-v1'), DAYS * 86400, DEMO_LINK_COOKIE));
   return res;
@@ -550,10 +550,10 @@ async function sharePage(request, env) {
   const title = named || `${KIND_HE[d.kind] || 'פרשנות'}${ref ? ' על ' + ref : ''}`;
   const by = d.author ? ` · ${d.author}` : '';
   const body = String(d.body || p.note || '').replace(/\s+/g, ' ').trim();
-  const desc = (body ? (body.length > 180 ? body.slice(0, 178) + '…' : body) + ' — ' : '') + `${ref ? ref + by + ' · ' : ''}התנ״ך שלי`;
+  const desc = (body ? (body.length > 180 ? body.slice(0, 178) + '…' : body) + ' — ' : '') + `${ref ? ref + by + ' · ' : ''}מפתנ״ך`;
   const set = v => ({ element(e) { e.setAttribute('content', v); } });
   return new HTMLRewriter()
-    .on('title', { element(e) { e.setInnerContent(`${title} · התנ״ך שלי`); } })
+    .on('title', { element(e) { e.setInnerContent(`${title} · מפתנ״ך`); } })
     .on('meta[property="og:title"]', set(title))
     .on('meta[property="og:description"]', set(desc))
     .on('head', { element(e) { e.append(`<meta property="og:url" content="${esc(url.origin + '/share?t=' + t)}">`, { html: true }); } })

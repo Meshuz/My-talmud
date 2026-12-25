@@ -371,7 +371,7 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 <div id="sv" role="dialog" aria-modal="true" aria-label="סוגיה"></div>
 <div id="hint" class="float">גוללים או צובטים כדי להתקרב עד המילה · מתרחקים כדי לראות את כל המפות · לוחצים על משנה, על סוגיה או על הלכה</div>
 <div id="lpill" class="float"><button id="lpopen">הלכה ממקורה · זמן קריאת שמע</button><button id="lpx" aria-label="סיום">×</button></div>
-<div id="sunnote" class="float">כאן התנ״ך מופיע רק בצורתו. <a href="https://mytnk.d-zion.org/map" target="_blank" rel="noopener">הטקסט המלא — במפת התנ״ך שלי</a></div>
+<div id="sunnote" class="float">כאן התנ״ך מופיע רק בצורתו. <a href="https://mytnk.d-zion.org/map" target="_blank" rel="noopener">הטקסט המלא — במפתנ״ך</a></div>
 
 <script src="assets/meta.js"></script>
 <script>
@@ -1420,8 +1420,8 @@ function sunLabels(){
   for(const s_ of S.secs){ ctx.font='600 '+secFS()+'px "Noto Serif Hebrew",serif'; put(s_.x0,s_.x1,s_.y0,s_.y1,s_.he,secFS(),1-aBooks,600); }
   /* כותרת השמש כשרואים אותה מרחוק */
   const w=(S.x1-S.x0)*k;
-  if(w<W*1.2){ const X=(X0+X1)/2, Y=sy(S.y1)+26; if(Y<H+30){ ctx.font='500 '+Math.max(15,Math.min(26,w/14))+'px "Noto Serif Hebrew",serif'; if(DEPTH){ LPRI=1; halo('מפת התנ״ך שלי',X,Y,'#1E2125'); LPRI=0; }
-      ctx.font='600 12px Assistant,sans-serif'; halo('הטקסט המלא — באתר התנ״ך שלי',X,Y+22,'#5a2e12'); } }
+  if(w<W*1.2){ const X=(X0+X1)/2, Y=sy(S.y1)+26; if(Y<H+30){ ctx.font='500 '+Math.max(15,Math.min(26,w/14))+'px "Noto Serif Hebrew",serif'; if(DEPTH){ LPRI=1; halo('מפתנ״ך',X,Y,'#1E2125'); LPRI=0; }
+      ctx.font='600 12px Assistant,sans-serif'; halo('הטקסט המלא — באתר מפתנ״ך',X,Y+22,'#5a2e12'); } }
   /* קרוב: אין כאן טקסט, יש קישור */
   if(k*FS>=4){ const cx=cam.x, cy=cam.y; if(cx>S.x0&&cx<S.x1&&cy>S.y0-200&&cy<S.y1+200) sunNote(true); else sunNote(false); } else sunNote(false);
 }
@@ -1570,10 +1570,10 @@ const TNK_URL='https://mytnk.d-zion.org/map', TNK_ART='https://claude.ai/artifac
 function openSun(b){
   sel=null; need=true; hideHint();
   const tot=SUN.books.reduce((a,x)=>a+x.words,0);
-  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">מפת התנ״ך שלי</div><h2>${b?esc(b.he):'התנ״ך'}</h2>
+  card.innerHTML=`<button class="ib x" aria-label="סגירה">×</button><div class="ref">מפתנ״ך</div><h2>${b?esc(b.he):'התנ״ך'}</h2>
    <div class="tags">${b?`<span class="tag">${esc(SEC_NAME[b.sec])}</span><span class="tag">${b.nch} פרקים · ${b.words.toLocaleString('he')} מילים</span>`:`<span class="tag">39 ספרים · ${tot.toLocaleString('he')} מילים</span>`}</div>
-   <p style="margin:0;font-size:16px">התנ״ך הוא השמש של המפה הזאת: המשנה והגמרא סובבות סביבו. כאן הוא מופיע רק בצורתו, ספר אחר ספר לפי מספר המילים. הטקסט המלא, עם כל השכבות, נמצא במפת התנ״ך שלי.</p>
-   <div class="acts"><a class="btn primary" href="${TNK_URL}${b?'#'+b.slug+'/1':''}" target="_blank" rel="noopener">לפתוח במפת התנ״ך שלי</a><a class="btn" href="${TNK_ART}" target="_blank" rel="noopener">בקלוד</a></div>`;
+   <p style="margin:0;font-size:16px">התנ״ך הוא השמש של המפה הזאת: המשנה והגמרא סובבות סביבו. כאן הוא מופיע רק בצורתו, ספר אחר ספר לפי מספר המילים. הטקסט המלא, עם כל השכבות, נמצא במפתנ״ך.</p>
+   <div class="acts"><a class="btn primary" href="${TNK_URL}${b?'#'+b.slug+'/1':''}" target="_blank" rel="noopener">לפתוח במפתנ״ך</a><a class="btn" href="${TNK_ART}" target="_blank" rel="noopener">בקלוד</a></div>`;
   card.classList.add('on'); card.querySelector('.x').onclick=closeCard;
 }
 let sunOn=false; function sunNote(on){ if(on===sunOn) return; sunOn=on; document.getElementById('sunnote').classList.toggle('on',on); }
@@ -1611,7 +1611,7 @@ function renderSugList(){
    `<button class="moonrow" id="tobav"><span><b>התלמוד הבבלי — כל המסכתות</b>37 מסכתות בארבע חטיבות: זרעים ומועד, נשים, נזיקין, קדשים וטהרות</span></button>`+
    TMAPS.filter(B=>B.kind!=='bavli').map(B=>`<button class="moonrow" data-tm="${B.key}"><span><b>${esc(B.title)}</b>${esc(B.desc.split('. ')[0])}</span></button>`).join('')+
    `<button class="moonrow" id="tober"><span><b>מסכת ברכות</b>עם שכבות המקורות (תנ״ך, משנה, תוספתא, ברייתא, גמרא) והדפים</span></button>`+
-   `<button class="moonrow" id="tosun"><span><b>מפת התנ״ך שלי</b>השמש, רחוק יותר מימין</span></button>`;
+   `<button class="moonrow" id="tosun"><span><b>מפתנ״ך</b>השמש, רחוק יותר מימין</span></button>`;
 }
 document.getElementById('moons').onclick=e=>{
   if(e.target.closest('#tosv')){ learnIndex(); setTimeout(()=>{ const z=card.querySelector('#lsv'); if(z) z.scrollIntoView({block:'start'}); },300); if(W<700) document.getElementById('panel').classList.add('shut'); return; }
@@ -2105,7 +2105,7 @@ function myRender(){ const body=document.getElementById('mbody'), u=myUser();
   const yd=Object.values(YL).reduce((s,a)=>s+(a?a.length:0),0);
   const name=u&&((u.user_metadata&&(u.user_metadata.display_name||u.user_metadata.full_name))||u.email);
   body.innerHTML=`<div class="myacct">${u?`<b>מחובר/ת לחשבון ציון</b><small dir="auto">${esc(name||'')}</small><small>הסימניות, ההערות וסימוני ״למדתי״ בלימוד היומי נשמרים בחשבון ומסתנכרנים בין המכשירים.</small><button class="btn" data-acct>החשבון שלי</button>`
-      :`<b>חשבון ציון</b><small>אותו חשבון כמו במפת התנ״ך שלי. בלי חשבון הכל נשמר רק בדפדפן הזה; עם חשבון — גם בחשבון, ובכל מכשיר שתתחברו ממנו.</small><button class="btn primary" data-acct>התחברות או יצירת חשבון</button>`}</div>
+      :`<b>חשבון ציון</b><small>אותו חשבון כמו במפתנ״ך. בלי חשבון הכל נשמר רק בדפדפן הזה; עם חשבון — גם בחשבון, ובכל מכשיר שתתחברו ממנו.</small><button class="btn primary" data-acct>התחברות או יצירת חשבון</button>`}</div>
     <div class="mychips" role="tablist"><button class="chip${MYF==='all'?' on':''}" data-f="all">הכל · ${all.length.toLocaleString('he')}</button><button class="chip${MYF==='b'?' on':''}" data-f="b">סימניות · ${nb.toLocaleString('he')}</button><button class="chip${MYF==='n'?' on':''}" data-f="n">הערות · ${nn.toLocaleString('he')}</button></div>
     ${list.length?list.map(r=>`<div class="myrow"><button class="mygo" data-go="${esc(r.a)}"><span class="myic">${r.b?'🔖':''}${r.n?'✎':''}</span><b>${esc(r.t||'')}</b>${r.n?`<span class="myn">${esc(r.n)}</span>`:r.s?`<small>${esc(r.s)}…</small>`:''}</button><button class="ib" data-del="${esc(r.a)}" aria-label="מחיקה" title="מחיקה">×</button></div>`).join('')
       :`<p class="note">${all.length?'אין כאן עדיין.':'עוד אין סימניות או הערות. פותחים משנה, שורה בגמרא או הלכה, ולוחצים בכרטיס על ״🔖 סימניה״ או ״✎ הערה״.'}</p>`}
@@ -2152,7 +2152,7 @@ function tourRun(){
     if(!hid('shas')){ say('קווים בין המקורות','מסורת הש״ס: כל סוגיה ומקבילותיה'); lnkOn.shas=true; lnkLoad('shas'); renderBLayers(); need=true; await go(BAV,1600); await wait(1500); lnkOn.shas=false; renderBLayers(); need=true; if(!alive()) return; }
     if(!hid('yomi')){ say('לימוד יומי','דף יומי כלוח שחמט על הבבלי — והיום מסומן'); await yLoad(); if(!alive()) return; YON='daf'; YOFF=0; need=true; await wait(1900); YON=null; need=true; if(!alive()) return; }
     if(RMB){ say('שמאלה — ההלכה','משנה תורה לרמב״ם, הטור והשולחן ערוך'); await go(uni(RMB,tm('tur'),tm('sa')),1700); await wait(1200); if(!alive()) return; }
-    say('ימינה — התנ״ך','בפריסה של מפת התנ״ך שלי'); await go(sun,1700); await wait(1000); if(!alive()) return;
+    say('ימינה — התנ״ך','בפריסה של מפתנ״ך'); await go(sun,1700); await wait(1000); if(!alive()) return;
     say('עכשיו תורכם','גוררים כדי לזוז · גלגלת או צביטה לזום · לחיצה פותחת כרטיס'); await go(WB.all,1500); await wait(2200); if(alive()) tourStop();
   })();
 }
