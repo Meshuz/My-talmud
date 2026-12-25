@@ -27,7 +27,8 @@ html,body{height:100%;overflow:hidden;background:var(--cream)}
 #panel{top:14px;right:14px;width:min(360px,calc(100vw - 28px));max-height:calc(100vh - 100px);display:flex;flex-direction:column;overflow:hidden}
 #panel.shut #pbody{display:none}
 #phead{display:flex;align-items:center;gap:8px;padding:8px 10px}
-#q{flex:1;font:16px var(--f-ui);border:0;background:rgba(176,106,59,.07);border-radius:3px;padding:9px 12px;color:var(--ink);outline:none;min-height:40px}
+.plogo{flex:none;display:flex}.plogo img{display:block;height:27px;width:auto}
+#q{flex:1;min-width:0;font:16px var(--f-ui);border:0;background:rgba(176,106,59,.07);border-radius:3px;padding:9px 12px;color:var(--ink);outline:none;min-height:40px}
 #q:focus{box-shadow:0 0 0 2px rgba(176,106,59,.35)}
 .ib{width:40px;height:40px;border:0;border-radius:3px;background:none;color:var(--ink-2);font-size:18px;cursor:pointer;flex:none}
 .ib:hover{background:rgba(0,0,0,.05)}
@@ -319,7 +320,7 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 <canvas id="cv" aria-label="מפת ששת סדרי המשנה"></canvas>
 
 <div id="top" class="float">
-  <a class="brand" href="index.html"><img class="logo" src="assets/logo/logo.svg?v=2" alt="מפתלמוד"><span class="tag">התורה כולה – פרוסה לפניך</span></a><span class="dev">גרסה בפיתוח</span>
+  <a class="brand" href="index.html"><span class="tag">התורה כולה – פרוסה לפניך</span></a><span class="dev">גרסה בפיתוח</span>
 </div>
 <div id="copy">© 2026 משולם זוסמן · כל הזכויות שמורות, חוץ מנוסחי המקורות · מפתלמוד™</div>
 
@@ -327,8 +328,8 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 <div id="sd" role="region" aria-label="הדגמה מודרכת"><div class="in"><div class="tx" aria-live="polite"><span class="n"></span><b class="t"></b><p></p></div><div class="bt"><button class="btn x">סיום</button><button class="btn pv">הקודם</button><button class="btn primary nx">הבא ←</button></div></div></div>
 <div id="panel" class="float">
   <div id="phead">
-    <img class="pmark" src="assets/logo/mark.svg?v=2" alt="" width="28" height="28">
-    <input id="q" type="search" placeholder="חיפוש מילה או ביטוי במשנה ובגמרא…" enterkeyhint="search" aria-label="חיפוש במשנה">
+    <a class="plogo" href="index.html" title="מפתלמוד — דף הבית"><img src="assets/logo/logo.svg?v=2" alt="מפתלמוד" height="27"></a>
+    <input id="q" type="search" placeholder="חיפוש…" enterkeyhint="search" aria-label="חיפוש במשנה">
     <button class="ib" id="ptog" title="פתיחה וסגירה של החלונית" aria-label="פתיחה וסגירה של החלונית">☰</button>
   </div>
   <div id="pbody">
@@ -2191,7 +2192,7 @@ addEventListener('resize',sdFit);
 /* הכניסות למה שמוסתר (הסיסמה המשותפת) */
 if(HID.size){ const off=q=>document.querySelectorAll(q).forEach(e=>e.style.display='none');
   if(hid('shelf')) off('a[href="/shelf"]'); if(hid('yomi')) off('#yfab'); if(hid('learn')&&hid('sugya')&&hid('kamdat')) off('#tlearn'); }
-if(window.ZION_SHARED) document.querySelector('#top .brand').setAttribute('href','/map');
+if(window.ZION_SHARED) document.querySelectorAll('#top .brand,.plogo').forEach(a=>a.setAttribute('href','/map'));
 addEventListener('hashchange',fromHash);
 
 function boot(){

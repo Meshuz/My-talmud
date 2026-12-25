@@ -273,7 +273,7 @@
      (every Zion site: /app = the app, /map = the map) */
   const SVCS = [
     { site:'open-tnk', key:'tnk-read-v2', color:'#7f9a7c', letter:'ת', name:{he:'מפתנ״ך', en:'Mapatanach'}, url:'https://mytnk.d-zion.org/app' },
-    { site:'siddur', key:'sz-app4', color:'#3f6688', letter:'ש', name:{he:'סידור שיר ציון', en:'Shir Zion Siddur'}, url:'https://mysiddur.d-zion.org/app' },
+    { site:'siddur', key:'sz-app4', color:'#3f6688', letter:'ש', name:{he:'מפתפילה', en:'Mapatefila'}, url:'https://mysiddur.d-zion.org/app' },
     { site:'zion-studio', key:null, color:'#b9603f', letter:'צ', name:{he:'ציון · חנות', en:'Zion · Store'}, url:'https://d-zion.org/store' }
   ];
   const BOOKS = {"genesis":"בראשית","exodus":"שמות","leviticus":"ויקרא","numbers":"במדבר","deuteronomy":"דברים","joshua":"יהושע","judges":"שופטים","i_samuel":"שמואל א","ii_samuel":"שמואל ב","i_kings":"מלכים א","ii_kings":"מלכים ב","isaiah":"ישעיהו","jeremiah":"ירמיהו","ezekiel":"יחזקאל","hosea":"הושע","joel":"יואל","amos":"עמוס","obadiah":"עובדיה","jonah":"יונה","micah":"מיכה","nahum":"נחום","habakkuk":"חבקוק","zephaniah":"צפניה","haggai":"חגי","zechariah":"זכריה","malachi":"מלאכי","psalms":"תהילים","proverbs":"משלי","job":"איוב","song_of_songs":"שיר השירים","ruth":"רות","lamentations":"איכה","ecclesiastes":"קהלת","esther":"אסתר","daniel":"דניאל","ezra":"עזרא","nehemiah":"נחמיה","i_chronicles":"דברי הימים א","ii_chronicles":"דברי הימים ב"};
