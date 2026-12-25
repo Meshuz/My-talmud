@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>מפתלמוד · התורה כולה – פרוסה לפניך</title>
 <meta name="claude:search" content="מפה אינטראקטיבית של כל ששת סדרי המשנה: 63 מסכתות, 525 פרקים ו־4,192 משניות פרוסים כטקסט אחד על קנבס שאפשר להתקרב אליו עד המילה. שכבות צבע לסוג המשנה, לחכמים, לגמרא בבלי וירושלמי ולנושאים, וחיפוש מילים. סביב המשנה, במרחק, שבע סוגיות מן הבבלי פרוסות גם הן כמפות טקסט של נוסח הגמרא, ומפת התנ״ך עומדת רחוק יותר, כמו שמש.">
-<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="img/icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#F4F2ED">
@@ -328,7 +329,7 @@ body.sdon #card{bottom:calc(var(--sdh) + 12px);max-height:min(48vh,calc(100vh - 
 <div id="sd" role="region" aria-label="הדגמה מודרכת"><div class="in"><div class="tx" aria-live="polite"><span class="n"></span><b class="t"></b><p></p></div><div class="bt"><button class="btn x">סיום</button><button class="btn pv">הקודם</button><button class="btn primary nx">הבא ←</button></div></div></div>
 <div id="panel" class="float">
   <div id="phead">
-    <a class="plogo" href="index.html" title="מפתלמוד — דף הבית"><img src="assets/logo/logo.svg?v=2" alt="מפתלמוד" height="27"></a>
+    <a class="plogo" href="index.html" title="מפתלמוד — דף הבית"><img src="assets/logo/logo.svg?v=3" alt="מפתלמוד" height="27"></a>
     <input id="q" type="search" placeholder="חיפוש…" enterkeyhint="search" aria-label="חיפוש במשנה">
     <button class="ib" id="ptog" title="פתיחה וסגירה של החלונית" aria-label="פתיחה וסגירה של החלונית">☰</button>
   </div>
@@ -1372,11 +1373,11 @@ function overviewLabels(){ const a=OVA; if(a<=.01) return;
     if(nm.includes(' ')&&w>sw*1.05&&Y1-Y0>=fs*2.6){ const i0=nm.indexOf(' '), Yc=Math.min((Y0+Y1)/2,Y1-fs*1.15-12,H-140); halo(nm.slice(0,i0),X,Yc-fs*.55,'#1E2125',true); halo(nm.slice(i0+1),X,Yc+fs*.55,'#1E2125',true); return; }
     const st=(near(prev)||near(next))?(i%2?-1:1)*fs*.8:0;
     halo(nm,X,Math.min((Y0+Y1)/2+st,Y1-fs*.6-12,H-140),'#1E2125',true); });   /* לא על סרגל הזמנים */
-  /* כותרת־על מעל כל המפות (משולם, 19.12.2026): ״מפת המקורות — התורה כולה, פרוסה לפניך״ */
+  /* כותרת־על מעל כל המפות: הלוגו מפתלמוד (משולם, 25.12.2026; קודם ״מפת המקורות״) ומתחתיו ״התורה כולה – פרוסה לפניך״ */
   { const x0=sx(Math.min(...ms.map(m=>m.x0))), x1=sx(Math.max(...ms.map(m=>m.x1))), top=Math.min(...ms.map(m=>sy(m.y0)));
     const X=Math.min(Math.max((Math.max(x0,0)+Math.min(x1,W))/2,140),W-140), f1=Math.round(fs*1.9), Y=Math.max(top-fs*3.2,W<700?120:110);
-    if(x1>0&&x0<W){ LPRI=4; ctx.font='700 '+f1+'px "Noto Serif Hebrew",serif'; halo('מפת המקורות',X,Y,'#1E2125',true);
-      ctx.font='500 '+Math.round(fs*1.05)+'px "Noto Serif Hebrew",serif'; halo('התורה כולה – פרוסה לפניך',X,Y+f1*.95,'#5a2e12',true); } }
+    if(x1>0&&x0<W){ LPRI=4; logoLabel(X,Y-f1*.1,f1*1.4);
+      ctx.font='500 '+Math.round(fs*1.05)+'px "Noto Serif Hebrew",serif'; halo('התורה כולה – פרוסה לפניך',X,Y+f1*1.1,'#13244A',true); } }
   OVL=false; LPRI=0; ctx.restore(); }
 /* ---------- ציור מפת התנ״ך ---------- */
 const SEC_COL=['#8a6d3b','#6b5a8e','#4f7a6a'], SEC_NAME=['תורה','נביאים','כתובים'];
@@ -1430,17 +1431,22 @@ function sunLabels(){
 /* תוויות בלי חפיפה (משולם, 18.12.2026): בזמן ציור המפה התוויות נאספות, ואז מצוירות מהגדולה לקטנה — תווית שחופפת תווית שכבר צוירה (או את סרגל הזמנים) מושמטת */
 let LQ=null, LPRI=0, OVA=0, OVL=false; const MAINCTX=ctx;
 function halo(txt,x,y,col,light){ if(LQ&&ctx===MAINCTX&&txt){ LQ.push({txt,x,y,col,light,font:ctx.font,al:ctx.textAlign,bl:ctx.textBaseline,ga:ctx.globalAlpha*(OVL?1:1-OVA),tf:ctx.getTransform(),i:LQ.length,p:LPRI}); return; } haloNow(txt,x,y,col,light); }
+/* הלוגו כתווית על המפה: h = גובה הקובץ כולו בפיקסלים; נכנס לתור התוויות כמו כל שם */
+const LOGO=new Image(); LOGO.onload=()=>{ need=true; }; LOGO.src='assets/logo/logo.svg?v=3';
+function logoLabel(x,y,h){ if(!LOGO.complete||!LOGO.naturalWidth) return; const w=h*LOGO.naturalWidth/LOGO.naturalHeight;
+  if(LQ&&ctx===MAINCTX) LQ.push({img:LOGO,w,h,txt:'',x,y,font:Math.round(h)+'px serif',al:'center',bl:'middle',ga:ctx.globalAlpha*(OVL?1:1-OVA),tf:ctx.getTransform(),i:LQ.length,p:LPRI});
+  else ctx.drawImage(LOGO,x-w/2,y-h/2,w,h); }
 function flushLabels(block){ const q=LQ; LQ=null; if(!q||!q.length) return;
   const fsz=f=>{ const m=/(\d+(?:\.\d+)?)px/.exec(f); return m?+m[1]:12; };
   q.forEach(L=>{ L.fs=fsz(L.font); });
   q.sort((a,b)=>(b.p-a.p)||(b.fs*Math.min(1,b.ga*2))-(a.fs*Math.min(1,a.ga*2))||a.i-b.i);
   const boxes=block?[block]:[]; ctx.save();
-  for(const L of q){ if(L.ga<.04) continue; ctx.setTransform(L.tf); ctx.font=L.font; const w=ctx.measureText(L.txt).width, h=L.fs*.82, t=L.tf;
+  for(const L of q){ if(L.ga<.04) continue; ctx.setTransform(L.tf); ctx.font=L.font; const w=L.img?L.w:ctx.measureText(L.txt).width, h=L.img?L.h:L.fs*.82, t=L.tf;
     let x0=L.al==='center'?L.x-w/2:(L.al==='right'||L.al==='end')?L.x-w:L.x;
     let y0=L.bl==='middle'?L.y-h/2:L.bl==='top'||L.bl==='hanging'?L.y:L.bl==='bottom'?L.y-h:L.y-h*.85;
     const b=[t.a*x0+t.e-2, t.d*y0+t.f-1, t.a*(x0+w)+t.e+2, t.d*(y0+h)+t.f+1];
     if(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])) continue;
-    boxes.push(b); ctx.textAlign=L.al; ctx.textBaseline=L.bl; ctx.globalAlpha=L.ga; haloNow(L.txt,L.x,L.y,L.col,L.light); }
+    boxes.push(b); ctx.textAlign=L.al; ctx.textBaseline=L.bl; ctx.globalAlpha=L.ga; if(L.img) ctx.drawImage(L.img,x0,y0,w,h); else haloNow(L.txt,L.x,L.y,L.col,L.light); }
   ctx.restore(); }
 function haloNow(txt,x,y,col,light){ ctx.lineWidth=light?3:4; ctx.strokeStyle=light?'rgba(250,250,248,.85)':'rgba(244,242,237,.92)'; ctx.lineJoin='round'; ctx.strokeText(txt,x,y); ctx.fillStyle=col; ctx.fillText(txt,x,y); }
 /* קו המתאר של פרק: מתחיל באמצע עמודה A, ממלא את העמודות שביניהן, ונגמר באמצע עמודה B (בכיוון הקריאה, מימין לשמאל) */
@@ -2143,7 +2149,7 @@ function tourRun(){
   /* הסיור (משולם, 20.12.2026: לעדכן את דף ההדגמה למצב הנוכחי) — מהמבט הרחוק, דרך המשנה והתוספתא, הבבלי ושכבותיו, הלימוד היומי, ועד ההלכה והמדרש */
   (async()=>{
     const mish={x0:0,x1:WW,y0:0,y1:WH}, sun={x0:SUN.x0,x1:SUN.x1,y0:SUN.y0,y1:SUN.y1};
-    say('מפת המקורות','התורה כולה — כל ספר מפה, על ציר הזמן'); await go(WB.all,900); await wait(1600); if(!alive()) return;
+    say('מפתלמוד','התורה כולה — כל ספר מפה, על ציר הזמן'); await go(WB.all,900); await wait(1600); if(!alive()) return;
     say('ששה סדרי משנה','ומעליהם התוספתא ומדרשי ההלכה'); await go(uni(mish,tm('tos'),tm('mhl')),1500); await wait(1200); if(!alive()) return;
     say('מתקרבים — מסכת ברכות','הפרקים בשמם ובנושאם'); await go(trB,1500); await wait(1100); if(!alive()) return;
     say('שכבות על המשנה','סוג משנה: מחלוקת, מעשה, מקרא'); layer='kind'; renderLayers(); need=true; await wait(1400); layer='none'; renderLayers(); need=true; if(!alive()) return;
