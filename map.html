@@ -656,7 +656,7 @@ function bavMaterialize(T,d){ const lines=[]; let dd=null;
     const idx=g.li+j; lines.push({T,C,TL,S,col:g,y:g.y0+j*LH,t:d.lines[idx]||'',last:g.last&&j===g.n-1,tg:d.tg?d.tg[idx]:null,ha:d.ha?d.ha[idx]:null,mh:d.mh?d.mh[idx]:null,am:null,idx}); }
   (d.am||[]).forEach(([li,wi,a])=>{ const L=lines[li]; if(L) (L.am=L.am||[]).push({wi,d:a}); });
   T.amudim=[]; lines.forEach(L=>{ L.plain=plainHe(L.t); if(L.am){ L.am.forEach(a=>T.amudim.push({d:a.d,L})); dd=L.am[0].wi===0?L.am[L.am.length-1].d:dd; L.d0=dd; dd=L.am[L.am.length-1].d; } else L.d0=dd; L.d=dd; });
-  T.lines=lines; }
+  T.lines=lines; myMend(T); }
 const MWC=new Map(); let MWX=null, MWSP=0;
 function mwid(w){ let v=MWC.get(w); if(v===undefined){ if(!MWX){ MWX=document.createElement('canvas').getContext('2d'); MWX.font=FONT; MWSP=MWX.measureText(' ').width; } v=MWX.measureText(w).width; MWC.set(w,v); } return v; }
 /* גאומטריית השורה: מיקום כל מילה, יישור לשני הצדדים (חוץ מהשורה האחרונה בסוגיה), רצפי המקורות */
@@ -2054,6 +2054,22 @@ function myPos(a){ const p=a.split('|');
   if(p[0]==='c'){ const C=T.chs[+p[3]]; return C?{x:C.x1,y:C.y0+LH,B,T,C}:null; }
   const li=+p[3]; for(const C of T.chs) for(const TL of C.tiles) for(const S of TL.sugs) for(const g of S.segs) if(li>=g.li&&li<g.li+g.n) return {x:g.x1,y:g.y0+(li-g.li+.5)*LH,B,T,C,cx:(g.x0+g.x1)/2};
   return null; }
+/* אחרי בנייה מחדש של פריסה מספרי השורות זזים. כל רשומה שומרת את מילות השורה (s), ולכן כשהטקסט של החיבור נטען —
+   רשומה שהמילים שלה כבר לא בשורה שלה עוברת לשורה שבה הן נמצאות (הקרובה ביותר למקום הקודם). לא נמצאו — נשארת במקומה. */
+function myMend(T){ const pre='l|'+T.B.key+'|'+T.en+'|', rs=Object.values(MY).filter(r=>r.s&&r.a.startsWith(pre)); if(!rs.length) return;
+  let ws=null, at=null, ch=false;
+  for(const r of rs){ const li=+r.a.slice(pre.length), q=r.s.split(' '), L=T.lines[li];
+    if(L&&L.t.split(/\s+/).slice(0,q.length).join(' ')===r.s) continue;
+    if(!ws){ ws=[]; at=[]; T.lines.forEach(L=>L.t.split(/\s+/).forEach(w=>{ ws.push(w); at.push(L.idx); })); }
+    let best=-1; for(const n of new Set([q.length,Math.min(q.length,6),Math.min(q.length,4)])){
+      for(let i=0;i+n<=ws.length;i++){ let j=0; while(j<n&&ws[i+j]===q[j]) j++; if(j===n&&(best<0||Math.abs(at[i]-li)<Math.abs(best-li))) best=at[i]; }
+      if(best>=0) break; }
+    if(best<0||best===li) continue;
+    const a=pre+best, o=MY[a]; delete MY[r.a]; ch=true;
+    MY[a]=o?{...o,b:o.b||r.b,n:[o.n,r.n].filter(Boolean).join('\n')}:{...r,a,s:T.lines[best].t.split(/\s+/).slice(0,12).join(' ')}; }
+  if(ch){ MYPC.clear(); mySave(); } }
+/* הרמב״ם נבנה מחדש ב-25.12.2026 (השלמת הלכות) — מי שסימן בו, הטקסט נטען מיד בפתיחה כדי שהסימון יעבור למקומו */
+function myMendStart(){ const B=myTM('rambam'); if(B) B.trs.forEach(T=>{ if(Object.keys(MY).some(a=>a.startsWith('l|rambam|'+T.en+'|'))) bavLoad(T); }); }
 function myGo(a){ const P=myPos(a); if(!P) return;
   if(P.mm){ openMish(P.mm); flyToMish(P.mm,Math.max(cam.k,1.1)); }
   else { bavLoad(P.T); const kk=Math.max(cam.k,1.05), x=P.cx||P.x-200; fly(x-(W<700?0:120/kk),P.y+Math.min(H*.2,80)/kk,kk);
@@ -2200,7 +2216,7 @@ function boot(){
   renderLayers(); renderBLayers(); renderSugList(); renderNav(); renderDbar();
   setTimeout(()=>{ bavLoad(BAV.ber); TMAPS.forEach((B,i)=>{ if(B.key) setTimeout(()=>bavLoad(B.trs[0]),800*i); }); },1500);   /* ברכות — לחיפוש ולשכבות */
   if(W<700) document.getElementById('panel').classList.add('shut');
-  document.getElementById('load').remove();
+  document.getElementById('load').remove(); myMendStart();
   mfab.classList.toggle('act',Object.keys(MY).length>0);
   if(/[?&]demo\b/.test(location.search)) setTimeout(sdRun,300); else fromHash();   /* ?demo=1 ולא רק #demo: ה-# אובד במסך הסיסמה */
   setTimeout(hideHint,7000);
